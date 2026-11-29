@@ -45,9 +45,8 @@ export function PerformanceSEOContent({
           Our rating methodology evaluates the craft of acting independently from the overall film quality.
         </p>
         <p>
-          Rate this acting performance across five professional criteria: Emotional Range &amp; Depth,
-          Character Believability, Technical Skill &amp; Authenticity, Screen Presence &amp; Impact, and
-          Chemistry &amp; Interaction. Each criterion is scored on a 0-100 scale internally, then averaged
+          Rate this acting performance across five professional criteria: Emotional Impact,
+          Character Depth, Technical Skill, Screen Presence, and Originality. Each criterion is scored on a 0-100 scale internally, then averaged
           and converted into a final score out of 10 for clarity and consistency. Your performance rating
           will contribute to the community&apos;s aggregated score, helping identify career-defining roles
           and overlooked performances.

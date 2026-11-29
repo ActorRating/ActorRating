@@ -135,7 +135,7 @@ export default async function Home() {
         name: "What is ActorRating?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "ActorRating is a community-driven platform to rate and analyze 570K+ acting performances and 208K+ actors. Rate with a quick single slider or across five Oscar-inspired criteria: emotional range, character believability, technical skill, screen presence, and chemistry."
+          text: "ActorRating is a community-driven platform to rate and analyze 570K+ acting performances and 208K+ actors. Rate with a quick single slider or across five Oscar-inspired criteria: Emotional Impact, Character Depth, Technical Skill, Screen Presence, and Originality."
         }
       },
       {
@@ -143,7 +143,7 @@ export default async function Home() {
         name: "How does ActorRating work?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Users select an actor's performance in a film, then rate it with a quick single-slider score or across five criteria: Emotional Range & Depth, Character Believability, Technical Skill & Authenticity, Screen Presence & Impact, and Chemistry & Interaction. Scores are aggregated for comprehensive performance ratings."
+          text: "Users select an actor's performance in a film, then rate it with a quick single-slider score or across five criteria: Emotional Impact, Character Depth, Technical Skill, Screen Presence, and Originality. Scores are aggregated for comprehensive performance ratings."
         }
       },
       {
@@ -181,7 +181,7 @@ export default async function Home() {
       {
         "@type": "HowToStep",
         name: "Rate: Quick or 5 Criteria",
-        text: "Use the quick single-slider score or evaluate across: Emotional Range & Depth, Character Believability, Technical Skill & Authenticity, Screen Presence & Impact, and Chemistry & Interaction",
+        text: "Use the quick single-slider score or evaluate across: Emotional Impact, Character Depth, Technical Skill, Screen Presence, and Originality",
         position: 2
       },
       {
