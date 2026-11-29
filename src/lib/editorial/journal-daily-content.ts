@@ -22,7 +22,7 @@ function roleLabel(facts: PerformanceFactsPack): string {
 
 function rateHref(facts: PerformanceFactsPack): string | null {
   if (!facts.actorSlug || !facts.movieSlug) return null
-  return `/rate/${facts.actorSlug}/${facts.movieSlug}`
+  return `/rate/${facts.movieSlug}/${facts.actorSlug}`
 }
 
 function rateLink(facts: PerformanceFactsPack): string {

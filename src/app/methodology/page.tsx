@@ -5,6 +5,7 @@ import { breadcrumbJsonLd } from "@/lib/seo/breadcrumb-jsonld"
 import { BAYESIAN_M, BAYESIAN_PRIOR_FALLBACK } from "@/lib/movie-best-performances/ranking"
 import { MIN_COMMUNITY_RATINGS_FOR_INDEX } from "@/lib/rate-page-seo"
 import { COMMUNITY_STAT_FIELDS } from "@/lib/ratings/community-stats"
+import { pageSocial } from "@/lib/seo/social"
 
 export const revalidate = 86400
 
@@ -31,11 +32,15 @@ const REVALIDATE_SECONDS = {
   methodology: 86400,
 } as const
 
+const TITLE = "Methodology — how ActorRating scores work";
+const DESCRIPTION = "How ActorRating community scores are computed: five craft criteria, signed-in averages, Bayesian hub ranking, TMDB attribution, and refresh intervals.";
+const URL = `${BASE}/methodology`;
+
 export const metadata: Metadata = {
-  title: "Methodology — how ActorRating scores work",
-  description:
-    "How ActorRating community scores are computed: five craft criteria, signed-in averages, Bayesian hub ranking, TMDB attribution, and refresh intervals.",
-  alternates: { canonical: `${BASE}/methodology` },
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: URL },
+  ...pageSocial({ title: TITLE, description: DESCRIPTION, url: URL }),
 }
 
 export default function MethodologyPage() {

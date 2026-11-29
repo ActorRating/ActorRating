@@ -9,6 +9,7 @@ import {
 import { isRatePageIndexable } from "@/lib/rate-page-seo"
 import { SYSTEM_USER_ID } from "@/lib/movie-ingestion"
 import { HomeLayout } from "@/components/layout"
+import { pageSocial } from "@/lib/seo/social"
 
 export const revalidate = 1800
 
@@ -37,10 +38,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!dim) {
     return { title: "Craft leaderboard", robots: { index: false, follow: true } }
   }
+  const title = `Highest ${dim.shortLabel} Performances`
+  const description = `Discover acting performances with the highest community ${dim.label} scores on ActorRating.`
+  const url = `${BASE}/craft/${dim.slug}`
   return {
-    title: `Highest ${dim.shortLabel} Performances`,
-    description: `Discover acting performances with the highest community ${dim.label} scores on ActorRating.`,
-    alternates: { canonical: `${BASE}/craft/${dim.slug}` },
+    title,
+    description,
+    alternates: { canonical: url },
+    ...pageSocial({ title, description, url }),
   }
 }
 
