@@ -157,8 +157,9 @@ export default function MethodologyPage() {
                 pair has at least{" "}
                 <strong className="text-white">
                   {MIN_COMMUNITY_RATINGS_FOR_INDEX} community ratings
-                </strong>{" "}
-                (signed + guest rows for that gate). Live rating still works when noindex.
+                </strong>
+                . Performances with very few ratings may not appear in search engines yet, but can
+                still be rated and viewed on the site.
               </p>
             </section>
 
