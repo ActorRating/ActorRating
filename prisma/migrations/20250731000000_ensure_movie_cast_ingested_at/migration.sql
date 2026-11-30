@@ -1,9 +1,10 @@
--- Ensure missing Movie columns exist
--- This migration handles columns added via db push that never had migrations:
--- castIngestedAt, isFeaturette, posterUrl
+-- Ensure missing Movie and User columns exist
+-- This migration handles columns added via db push or dropped then re-added:
+-- Movie: castIngestedAt, isFeaturette, posterUrl
+-- User: onboardingCompleted (dropped in 20250911, but exists in schema.prisma)
 DO $$
 BEGIN
-  -- Add castIngestedAt if missing
+  -- Add Movie.castIngestedAt if missing
   IF EXISTS (
     SELECT FROM information_schema.tables 
     WHERE table_schema = 'public' 
@@ -17,7 +18,7 @@ BEGIN
     ALTER TABLE "Movie" ADD COLUMN "castIngestedAt" TIMESTAMP(3);
   END IF;
   
-  -- Add isFeaturette if missing
+  -- Add Movie.isFeaturette if missing
   IF EXISTS (
     SELECT FROM information_schema.tables 
     WHERE table_schema = 'public' 
@@ -31,7 +32,7 @@ BEGIN
     ALTER TABLE "Movie" ADD COLUMN "isFeaturette" BOOLEAN NOT NULL DEFAULT false;
   END IF;
   
-  -- Add posterUrl if missing
+  -- Add Movie.posterUrl if missing
   IF EXISTS (
     SELECT FROM information_schema.tables 
     WHERE table_schema = 'public' 
@@ -43,5 +44,19 @@ BEGIN
     AND column_name = 'posterUrl'
   ) THEN
     ALTER TABLE "Movie" ADD COLUMN "posterUrl" TEXT;
+  END IF;
+  
+  -- Add User.onboardingCompleted if missing (dropped in 20250911 but in schema)
+  IF EXISTS (
+    SELECT FROM information_schema.tables 
+    WHERE table_schema = 'public' 
+    AND table_name = 'User'
+  ) AND NOT EXISTS (
+    SELECT FROM information_schema.columns 
+    WHERE table_schema = 'public' 
+    AND table_name = 'User'
+    AND column_name = 'onboardingCompleted'
+  ) THEN
+    ALTER TABLE "User" ADD COLUMN "onboardingCompleted" BOOLEAN NOT NULL DEFAULT false;
   END IF;
 END $$;
