@@ -13,7 +13,7 @@ module.exports = {
     '^next/og$': '<rootDir>/src/__mocks__/next/og.ts',
   },
   testMatch: ['**/?(*.)+(spec|test).[tj]s?(x)'],
-  setupFilesAfterEnv: [],
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   maxWorkers: 1,
   testTimeout: 30000,
 }

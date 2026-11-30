@@ -16,7 +16,7 @@ import { ArrowLeft, User, Film, Star, Search, CheckCircle, Share2, Sparkles, Tro
 import Link from 'next/link'
 import Image from 'next/image'
 import { PerformanceRatingClientWrapper } from '@/components/rating/PerformanceRatingClientWrapper'
-import { useRecaptchaV3 } from '@/components/auth/ReCaptcha'
+import { useTurnstileToken } from '@/hooks/useTurnstileToken'
 import { CelebrationConfetti } from '@/components/ui/Confetti'
 import { SignUpToSaveModal } from '@/components/auth/SignUpToSaveModal'
 import { BouncingBallsLoader } from '@/components/ui/BouncingBallsLoader'
@@ -62,7 +62,7 @@ function RatePageContent() {
   const [searchResults, setSearchResults] = useState<SearchResult | null>(null)
   const [searching, setSearching] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const { executeRecaptcha } = useRecaptchaV3()
+  const { getTurnstileToken } = useTurnstileToken()
   const [showSignUpModal, setShowSignUpModal] = useState(false)
   const [pendingRatingData, setPendingRatingData] = useState<any>(null)
   const { count: guestCount, addRating: addGuestRating } = useGuestRatings()
@@ -267,8 +267,14 @@ function RatePageContent() {
     setSubmitting(true)
     setError(null)
     try {
-      const recaptchaToken = user ? '' : await executeRecaptcha('submit_rating')
-
+      let turnstileToken = ""
+      try {
+        turnstileToken = await getTurnstileToken()
+      } catch (turnstileError) {
+        console.error("Failed to get Turnstile token:", turnstileError)
+        setError("Verification failed. Please try again.")
+        return
+      }
       const created: Rating = await ratingsApi.create({
         actorId: actor.id,
         movieId: movie.id,
@@ -279,7 +285,7 @@ function RatePageContent() {
         chemistryInteraction: rating.chemistryInteraction,
         comment: rating.comment ?? null,
         isSpoiler: Boolean(rating.isSpoiler),
-        recaptchaToken,
+        turnstileToken,
       })
       setLastRatingId(created.id)
       setSubmittedRating(created)
@@ -405,13 +411,17 @@ function RatePageContent() {
       }
 
       console.log('Submitting rating with data:', {
-        actorId: actor.id,
-        movieId: movie.id,
+      let turnstileToken = ""
+      try {
+        turnstileToken = await getTurnstileToken()
+      } catch (turnstileError) {
+        console.error("Failed to get Turnstile token:", turnstileError)
+        throw new Error("Verification failed. Please try again.")
+      }
         ...apiRatingData,
-        hasRecaptcha: true
+        hasTurnstile: true
       })
 
-      const recaptchaToken = user ? '' : await executeRecaptcha('submit_rating')
 
       let result: Rating
 
@@ -430,7 +440,7 @@ function RatePageContent() {
             chemistryInteraction: apiRatingData.chemistryInteraction,
             comment: apiRatingData.comment || undefined,
             isSpoiler: Boolean(apiRatingData.isSpoiler),
-            recaptchaToken,
+            turnstileToken,
           }),
         })
 
@@ -453,7 +463,7 @@ function RatePageContent() {
           chemistryInteraction: apiRatingData.chemistryInteraction,
           comment: apiRatingData.comment || undefined,
           isSpoiler: Boolean(apiRatingData.isSpoiler),
-          recaptchaToken,
+          turnstileToken,
         })
       }
 

@@ -7,12 +7,14 @@ import { CheckCircle } from 'lucide-react'
 import { BouncingBallsLoader } from '@/components/ui/BouncingBallsLoader'
 import { trackSignIn } from '@/lib/analytics'
 import { clearGuestRatingsStorage, readGuestRatings, type GuestRating } from '@/hooks/useGuestRatings'
+import { useTurnstileToken } from '@/hooks/useTurnstileToken'
 
 export default function SigninSuccessPage() {
   const router = useRouter()
   const { user, isInitialized, loading } = useSession()
   const [isSubmittingRating, setIsSubmittingRating] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const { getTurnstileToken } = useTurnstileToken()
 
   useEffect(() => {
     const handlePendingRating = async () => {
@@ -49,6 +51,13 @@ export default function SigninSuccessPage() {
         setIsSubmittingRating(true)
         await new Promise(resolve => setTimeout(resolve, 500))
         try {
+          let turnstileToken = ''
+          try {
+            turnstileToken = await getTurnstileToken()
+          } catch (turnstileError) {
+            console.error('Failed to get Turnstile token:', turnstileError)
+          }
+          
           await Promise.allSettled(
             guestRatings.map((r) =>
               fetch('/api/ratings', {
@@ -63,7 +72,7 @@ export default function SigninSuccessPage() {
                   screenPresence: r.screenPresence,
                   chemistryInteraction: r.chemistryInteraction,
                   comment: r.comment,
-                  recaptchaToken: 'bypass',
+                  turnstileToken,
                 }),
               })
             )
@@ -87,6 +96,18 @@ export default function SigninSuccessPage() {
         try {
           const ratingData = JSON.parse(pendingRating)
           
+          // Get Turnstile token before submitting
+          let turnstileToken = ''
+          try {
+            turnstileToken = await getTurnstileToken()
+          } catch (turnstileError) {
+            console.error('Failed to get Turnstile token:', turnstileError)
+            // If we can't get the token, keep the pending rating and redirect to rate page
+            const rateUrl = `/rate?actor=${ratingData.actorId}&movie=${ratingData.movieId}`
+            router.push(rateUrl)
+            return
+          }
+          
           // Map the rating data fields (modal uses shorter names)
           const apiRatingData = {
             actorId: ratingData.actorId,
@@ -97,7 +118,7 @@ export default function SigninSuccessPage() {
             screenPresence: ratingData.screenPresence,
             chemistryInteraction: ratingData.chemistryInteraction ?? ratingData.chemistry,
             comment: ratingData.comment,
-            recaptchaToken: 'bypass' // Skip reCAPTCHA for post-signin submission
+            turnstileToken
           }
           
           // Retry logic for rating submission

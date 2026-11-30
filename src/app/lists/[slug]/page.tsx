@@ -9,6 +9,7 @@ import { loadListBySlug, loadAllLists, renderMarkdownToHtml } from "@/lib/lists/
 import { enrichListEntries } from "@/lib/lists/enrich-entries"
 import { computeRelatedLists } from "@/lib/lists/related-lists"
 import { upgradeActorImageRes } from "@/lib/tmdb"
+import { RatePerformanceCTA } from "@/components/rating/RatePerformanceCTA"
 
 /** Always enrich from live DB — never bake slug fallbacks into static HTML/JSON-LD at build. */
 export const dynamic = "force-dynamic"
@@ -267,35 +268,37 @@ export default async function ListPage({ params }: Props) {
                         )}
                       </h2>
 
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm mb-5 text-zinc-400">
-                        <Link
-                          href={entry.ratePath}
-                          className="text-[#FFD700] hover:underline underline-offset-2 font-medium"
-                        >
-                          Rate this performance →
-                        </Link>
-                        {entry.communityAvg10 != null && entry.communityRatingCount > 0 ? (
-                          <span>
-                            Community{" "}
-                            <span className="text-white font-semibold tabular-nums">
-                              {entry.communityAvg10}/10
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm mb-5">
+                        <RatePerformanceCTA
+                          rateUrl={entry.ratePath}
+                          variant="inline"
+                          performanceId={`${entry.movieSlug}:${entry.actorSlug}`}
+                          className="flex-shrink-0"
+                        />
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-zinc-400">
+                          {entry.communityAvg10 != null && entry.communityRatingCount > 0 ? (
+                            <span>
+                              Community{" "}
+                              <span className="text-white font-semibold tabular-nums">
+                                {entry.communityAvg10}/10
+                              </span>
+                              <span className="text-zinc-600">
+                                {" "}
+                                ({entry.communityRatingCount})
+                              </span>
                             </span>
+                          ) : (
+                            <span className="text-zinc-600">Community: not yet rated</span>
+                          )}
+                          {entry.movieCriticAggregate != null && (
                             <span className="text-zinc-600">
-                              {" "}
-                              ({entry.communityRatingCount})
+                              Film Critic Aggregate{" "}
+                              <span className="tabular-nums text-zinc-400">
+                                {entry.movieCriticAggregate.toFixed(1)}
+                              </span>
                             </span>
-                          </span>
-                        ) : (
-                          <span className="text-zinc-600">Community: not yet rated</span>
-                        )}
-                        {entry.movieCriticAggregate != null && (
-                          <span className="text-zinc-600">
-                            Film Critic Aggregate{" "}
-                            <span className="tabular-nums text-zinc-400">
-                              {entry.movieCriticAggregate.toFixed(1)}
-                            </span>
-                          </span>
-                        )}
+                          )}
+                        </div>
                       </div>
 
                       {commentaryHtml && (
