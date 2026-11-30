@@ -59,6 +59,14 @@ describe("internal traffic exclusion", () => {
     expect(isAdminAnalyticsEmail(null)).toBe(false)
   })
 
+  it("matches comma-separated ADMIN_EMAIL list", () => {
+    process.env.ADMIN_EMAIL = "admin@actorrating.com,second@actorrating.com"
+    expect(isAdminAnalyticsEmail("admin@actorrating.com")).toBe(true)
+    expect(isAdminAnalyticsEmail("second@actorrating.com")).toBe(true)
+    expect(isAdminAnalyticsEmail("other@example.com")).toBe(false)
+    process.env.ADMIN_EMAIL = "admin@actorrating.com"
+  })
+
   it("skips storage when cookie is present", () => {
     const r = req("/api/analytics/pageview", {
       cookie: `${INTERNAL_TRAFFIC_COOKIE}=${INTERNAL_TRAFFIC_COOKIE_VALUE}`,

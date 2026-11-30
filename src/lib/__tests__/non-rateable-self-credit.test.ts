@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest"
 import { isSelfOnlyCreditPair, isSelfOrArchiveCredit } from "../non-rateable"
 
 describe("isSelfOrArchiveCredit", () => {

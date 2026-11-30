@@ -118,11 +118,6 @@ export default async function Home() {
     name: "ActorRating",
     url: "https://actorrating.com",
     description: "Community-driven platform for rating 570K+ acting performances and 208K+ actors. Quick single-slider or 5-criteria ratings.",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: "https://actorrating.com/search?q={search_term_string}",
-      "query-input": "required name=search_term_string",
-    },
   };
 
   // FAQ Schema for AI Q&A optimization

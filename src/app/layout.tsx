@@ -80,7 +80,6 @@ export const metadata: Metadata = {
     title: "ActorRating — Acting Performance Ratings & Reviews",
     description:
       "Community-driven platform to rate 570K+ performances and 208K+ actors. Quick rate or 5-criteria breakdown. Discover and rank the best acting performances.",
-    url: "https://actorrating.com",
     siteName: "ActorRating",
     images: [DEFAULT_OG_IMAGE],
     locale: "en_US",

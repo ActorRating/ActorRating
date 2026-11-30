@@ -4,13 +4,13 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth"
 import { normalizeInviteCode } from "@/lib/invites"
+import { isAdminEmail } from "@/lib/admin/requireAdmin"
 
 async function requireAdmin() {
   const session = await auth()
-  const adminEmail = process.env.ADMIN_EMAIL?.toLowerCase().trim()
-  const email = session?.user?.email?.toLowerCase().trim()
-  if (!email || !adminEmail || email !== adminEmail) return null
-  return prisma.user.findUnique({ where: { email }, select: { id: true } })
+  const email = session?.user?.email
+  if (!isAdminEmail(email)) return null
+  return prisma.user.findUnique({ where: { email: email! }, select: { id: true } })
 }
 
 /**

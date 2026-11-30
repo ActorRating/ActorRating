@@ -3,16 +3,16 @@ export const dynamic = "force-dynamic"
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth"
+import { isAdminEmail } from "@/lib/admin/requireAdmin"
 
 async function requireAdmin() {
   const session = await auth()
-  const adminEmail = process.env.ADMIN_EMAIL?.toLowerCase().trim()
-  const email = session?.user?.email?.toLowerCase().trim()
-  if (!email || !adminEmail || email !== adminEmail) {
+  const email = session?.user?.email
+  if (!isAdminEmail(email)) {
     return null
   }
   const user = await prisma.user.findUnique({
-    where: { email },
+    where: { email: email! },
     select: { id: true },
   })
   return user
