@@ -17,6 +17,7 @@ import { SignUpToSaveModal } from '@/components/auth/SignUpToSaveModal'
 import { PerformanceSEOContent } from '@/components/seo/PerformanceSEOContent'
 import { BouncingBallsLoader } from '@/components/ui/BouncingBallsLoader'
 import { useGuestRatings } from '@/hooks/useGuestRatings'
+import { usePendingRatingRestore } from '@/hooks/usePendingRatingRestore'
 import { trackPerformanceViewed } from '@/lib/analytics'
 
 type RatePageClientProps = {
@@ -130,6 +131,14 @@ export default function RatePageClient({
   const { executeRecaptcha } = useRecaptchaV3()
   const { count: guestCount, addRating: addGuestRating } = useGuestRatings()
   const hasTrackedPerformanceViewed = useRef(false)
+
+  // Safeguard: auto-submit pendingRating if user signs in and returns to this page
+  // without going through /auth/signup-success or /auth/signin-success
+  usePendingRatingRestore({
+    actorId: actor?.id,
+    movieId: movie?.id,
+    onSubmit: handleSubmit,
+  })
 
   useEffect(() => {
     if (authLoading || !actor || !movie || hasTrackedPerformanceViewed.current) return
