@@ -4,6 +4,7 @@
 import "server-only"
 import { prisma } from "@/lib/prisma"
 import { isRatePageIndexable } from "@/lib/rate-page-seo"
+import { hubBestPerformancesPath } from "@/lib/movie-best-performances/hub-allowlist"
 import type { ListEntryFrontmatter } from "./load-lists"
 
 const SYSTEM_USER_ID = "uuid-from-auth-users"
@@ -18,6 +19,8 @@ export type EnrichedListEntry = {
   moviePosterUrl: string | null
   /** Film-level Critic Aggregate (TMDB), when present */
   movieCriticAggregate: number | null
+  actorPath: string
+  hubPath: string | null
   ratePath: string
   communityAvg10: number | null
   communityRatingCount: number
@@ -90,6 +93,8 @@ export async function enrichListEntries(
         actorImageUrl: null,
         moviePosterUrl: null,
         movieCriticAggregate: null,
+        actorPath: `/actors/${entry.actorSlug}`,
+        hubPath: null,
         ratePath: `/rate/${entry.movieSlug}/${entry.actorSlug}`,
         communityAvg10: null,
         communityRatingCount: 0,
@@ -149,9 +154,12 @@ export async function enrichListEntries(
     }
     if (warning) console.warn(warning)
 
+    const actorSlug = actor.slug ?? entry.actorSlug
+    const movieSlug = movie.slug ?? entry.movieSlug
+
     out.push({
-      actorSlug: actor.slug ?? entry.actorSlug,
-      movieSlug: movie.slug ?? entry.movieSlug,
+      actorSlug,
+      movieSlug,
       actorName: actor.name,
       movieTitle: movie.title,
       movieYear: movie.year,
@@ -159,6 +167,8 @@ export async function enrichListEntries(
       moviePosterUrl: movie.posterUrl ?? null,
       movieCriticAggregate:
         typeof movie.tmdbRating === "number" ? movie.tmdbRating : null,
+      actorPath: `/actors/${actorSlug}`,
+      hubPath: hubBestPerformancesPath(movieSlug),
       ratePath: `/rate/${movie.slug ?? movie.id}/${actor.slug ?? actor.id}`,
       communityAvg10,
       communityRatingCount,

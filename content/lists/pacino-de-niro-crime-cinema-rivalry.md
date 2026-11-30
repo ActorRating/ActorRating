@@ -15,6 +15,9 @@ entries:
     movieSlug: heat-1995
   - actorSlug: robert-de-niro
     movieSlug: heat-1995
+mentions:
+  - actorSlug: marlon-brando
+    movieSlug: the-godfather-1972
 ---
 
 For fifty years, Pacino and De Niro have been treated like a single myth with two faces. ActorRating is a better tool than the myth: same five dimensions, different roles, no obligation to declare a winner before you've scored the work.

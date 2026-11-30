@@ -15,6 +15,9 @@ entries:
     movieSlug: everything-everywhere-all-at-once
   - actorSlug: robert-de-niro
     movieSlug: killers-of-the-flower-moon-2023
+mentions:
+  - actorSlug: leonardo-dicaprio
+    movieSlug: killers-of-the-flower-moon-2023
 ---
 
 Awards season loves a supporting category because it's where movies hide their sharpest knives. These six turns come from cohort films already on ActorRating — no padding, no Parasite placeholders waiting on cast ingest. Score them as performances that had to share the poster and still changed the temperature.

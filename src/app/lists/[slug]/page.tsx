@@ -5,8 +5,9 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { connection } from "next/server"
 import { HomeLayout } from "@/components/layout"
-import { loadListBySlug, renderMarkdownToHtml } from "@/lib/lists/load-lists"
+import { loadListBySlug, loadAllLists, renderMarkdownToHtml } from "@/lib/lists/load-lists"
 import { enrichListEntries } from "@/lib/lists/enrich-entries"
+import { computeRelatedLists } from "@/lib/lists/related-lists"
 import { upgradeActorImageRes } from "@/lib/tmdb"
 
 /** Always enrich from live DB — never bake slug fallbacks into static HTML/JSON-LD at build. */
@@ -244,19 +245,26 @@ export default async function ListPage({ params }: Props) {
                       </p>
                       <h2 className="text-xl sm:text-2xl font-bold text-white mb-3 leading-snug">
                         <Link
-                          href={entry.ratePath}
+                          href={entry.actorPath}
                           className="hover:text-[#FFD700] transition-colors"
                         >
                           {entry.actorName}
                         </Link>
                         <span className="text-zinc-600 font-medium"> in </span>
-                        <Link
-                          href={entry.ratePath}
-                          className="hover:text-[#FFD700] transition-colors"
-                        >
-                          {entry.movieTitle}
-                          {yearPart}
-                        </Link>
+                        {entry.hubPath ? (
+                          <Link
+                            href={entry.hubPath}
+                            className="hover:text-[#FFD700] transition-colors"
+                          >
+                            {entry.movieTitle}
+                            {yearPart}
+                          </Link>
+                        ) : (
+                          <span>
+                            {entry.movieTitle}
+                            {yearPart}
+                          </span>
+                        )}
                       </h2>
 
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm mb-5 text-zinc-400">
@@ -288,11 +296,6 @@ export default async function ListPage({ params }: Props) {
                             </span>
                           </span>
                         )}
-                        {!entry.indexable && (
-                          <span className="text-xs text-amber-700">
-                            (SEO: may be noindex)
-                          </span>
-                        )}
                       </div>
 
                       {commentaryHtml && (
@@ -307,7 +310,90 @@ export default async function ListPage({ params }: Props) {
               })}
             </ol>
 
+            {/* Related actors block */}
             <div className="mt-16 pt-8 border-t border-white/[0.07]">
+              <h3 className="text-sm font-bold tracking-wider uppercase text-zinc-500 mb-4">
+                Related Actors
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {enriched
+                  .filter((e) => e.exists)
+                  .reduce((unique, entry) => {
+                    if (!unique.some((u) => u.actorSlug === entry.actorSlug)) {
+                      unique.push(entry)
+                    }
+                    return unique
+                  }, [] as typeof enriched)
+                  .map((entry) => (
+                    <Link
+                      key={entry.actorSlug}
+                      href={entry.actorPath}
+                      className="px-3 py-1.5 text-sm bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-[#FFD700] rounded transition-colors ring-1 ring-white/5"
+                    >
+                      {entry.actorName}
+                    </Link>
+                  ))}
+              </div>
+            </div>
+
+            {/* Related lists block */}
+            {(() => {
+              const allLists = loadAllLists()
+              const excludeSlugs =
+                list.slug === "how-to-rate-an-acting-performance"
+                  ? []
+                  : ["how-to-rate-an-acting-performance"]
+
+              const relatedLists = computeRelatedLists(list, allLists, {
+                maxCount: 3,
+                excludeSlugs,
+              })
+
+              const standingLinks = [
+                { slug: "methodology", title: "Methodology", href: "/methodology" },
+                ...(list.slug !== "how-to-rate-an-acting-performance"
+                  ? [
+                      {
+                        slug: "how-to-rate-an-acting-performance",
+                        title: "How to Rate an Acting Performance",
+                        href: "/lists/how-to-rate-an-acting-performance",
+                      },
+                    ]
+                  : []),
+              ]
+
+              return (
+                <div className="mt-12 pt-8 border-t border-white/[0.07]">
+                  <h3 className="text-sm font-bold tracking-wider uppercase text-zinc-500 mb-4">
+                    Related Lists
+                  </h3>
+                  <ul className="space-y-2.5">
+                    {standingLinks.map((link) => (
+                      <li key={link.slug}>
+                        <Link
+                          href={link.href}
+                          className="text-sm text-zinc-400 hover:text-[#FFD700] transition-colors underline-offset-2 hover:underline"
+                        >
+                          {link.title}
+                        </Link>
+                      </li>
+                    ))}
+                    {relatedLists.map((related) => (
+                      <li key={related.slug}>
+                        <Link
+                          href={`/lists/${related.slug}`}
+                          className="text-sm text-zinc-400 hover:text-[#FFD700] transition-colors underline-offset-2 hover:underline"
+                        >
+                          {related.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            })()}
+
+            <div className="mt-12 pt-8 border-t border-white/[0.07]">
               <Link
                 href="/lists"
                 className="text-sm text-zinc-500 hover:text-[#FFD700] transition-colors"

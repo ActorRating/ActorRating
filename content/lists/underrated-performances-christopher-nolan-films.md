@@ -17,6 +17,9 @@ entries:
     movieSlug: oppenheimer-2023
   - actorSlug: emily-blunt
     movieSlug: oppenheimer-2023
+mentions:
+  - actorSlug: heath-ledger
+    movieSlug: the-dark-knight-2008
 ---
 
 Christopher Nolan casts like a director who expects the second and third chairs to do real work. The internet usually collapses those films into one lead and one villain. ActorRating is for the rest of the frame — the district attorney, the father figure, the scientist, the spouse — the performances that make the set pieces mean something.
