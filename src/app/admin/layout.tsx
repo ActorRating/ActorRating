@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import AdminNav from "@/components/admin/AdminNav"
 import { AdminInternalTrafficCookie } from "@/components/admin/AdminInternalTrafficCookie"
 import { geistMono } from "@/lib/fonts-mono"
+import { isAdminEmail } from "@/lib/admin/requireAdmin"
 
 export const dynamic = "force-dynamic"
 
@@ -18,9 +19,8 @@ export default async function AdminLayout({
   children: React.ReactNode
 }) {
   const session = await auth()
-  const adminEmail = process.env.ADMIN_EMAIL?.toLowerCase().trim()
 
-  if (!session || !session.user?.email || session.user.email.toLowerCase().trim() !== adminEmail) {
+  if (!session || !isAdminEmail(session.user?.email)) {
     redirect("/auth/signin")
   }
 
