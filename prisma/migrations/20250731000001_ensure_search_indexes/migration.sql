@@ -52,26 +52,42 @@ BEGIN
 END $$;
 
 -- RPCs from 20250225100000_add_suggestions_similarity_rpc
-CREATE OR REPLACE FUNCTION search_actors_similarity(term text)
-RETURNS TABLE(id text, name text, slug text)
-LANGUAGE sql
-STABLE
-AS $$
-  SELECT a.id::text, a.name, a.slug
-  FROM "Actor" a
-  WHERE similarity(lower(a.name), term) > 0.15
-  ORDER BY similarity(lower(a.name), term) DESC
-  LIMIT 5;
-$$;
+-- Only create if slug columns exist (they may have been added via db push, not migrations)
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT FROM information_schema.columns 
+    WHERE table_schema = 'public' 
+    AND table_name = 'Actor'
+    AND column_name = 'slug'
+  ) AND EXISTS (
+    SELECT FROM information_schema.columns 
+    WHERE table_schema = 'public' 
+    AND table_name = 'Movie'
+    AND column_name = 'slug'
+  ) THEN
+    CREATE OR REPLACE FUNCTION search_actors_similarity(term text)
+    RETURNS TABLE(id text, name text, slug text)
+    LANGUAGE sql
+    STABLE
+    AS $func$
+      SELECT a.id::text, a.name, a.slug
+      FROM "Actor" a
+      WHERE similarity(lower(a.name), term) > 0.15
+      ORDER BY similarity(lower(a.name), term) DESC
+      LIMIT 5;
+    $func$;
 
-CREATE OR REPLACE FUNCTION search_movies_similarity(term text)
-RETURNS TABLE(id text, title text, slug text, year integer)
-LANGUAGE sql
-STABLE
-AS $$
-  SELECT m.id::text, m.title, m.slug, m.year
-  FROM "Movie" m
-  WHERE similarity(lower(m.title), term) > 0.15
-  ORDER BY similarity(lower(m.title), term) DESC
-  LIMIT 5;
-$$;
+    CREATE OR REPLACE FUNCTION search_movies_similarity(term text)
+    RETURNS TABLE(id text, title text, slug text, year integer)
+    LANGUAGE sql
+    STABLE
+    AS $func$
+      SELECT m.id::text, m.title, m.slug, m.year
+      FROM "Movie" m
+      WHERE similarity(lower(m.title), term) > 0.15
+      ORDER BY similarity(lower(m.title), term) DESC
+      LIMIT 5;
+    $func$;
+  END IF;
+END $$;

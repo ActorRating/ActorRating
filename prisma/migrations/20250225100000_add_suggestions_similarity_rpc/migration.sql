@@ -1,10 +1,20 @@
 -- RPCs for Edge suggestions API: trigram similarity search (used when prefix returns < 5).
 -- Requires pg_trgm (already enabled in add_search_extensions).
--- Idempotent: only runs if tables exist
+-- Idempotent: only runs if tables AND slug columns exist (slug may be added later via migrations)
 
 DO $$
 BEGIN
-  IF EXISTS (SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'Actor') THEN
+  IF EXISTS (
+    SELECT FROM information_schema.columns 
+    WHERE table_schema = 'public' 
+    AND table_name = 'Actor'
+    AND column_name = 'slug'
+  ) AND EXISTS (
+    SELECT FROM information_schema.columns 
+    WHERE table_schema = 'public' 
+    AND table_name = 'Movie'
+    AND column_name = 'slug'
+  ) THEN
     CREATE OR REPLACE FUNCTION search_actors_similarity(term text)
     RETURNS TABLE(id text, name text, slug text)
     LANGUAGE sql
@@ -16,9 +26,7 @@ BEGIN
       ORDER BY similarity(lower(a.name), term) DESC
       LIMIT 5;
     $func$;
-  END IF;
-  
-  IF EXISTS (SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'Movie') THEN
+    
     CREATE OR REPLACE FUNCTION search_movies_similarity(term text)
     RETURNS TABLE(id text, title text, slug text, year integer)
     LANGUAGE sql
