@@ -1,5 +1,5 @@
 /**
- * Security tests for reCAPTCHA bypass token removal
+ * Security tests for Turnstile verification (bypass token removal)
  */
 
 import { NextRequest } from 'next/server'
@@ -31,8 +31,8 @@ jest.mock('@/lib/rateLimit', () => ({
   checkRatingSubmissionLimits: jest.fn(),
 }))
 
-jest.mock('@/lib/recaptcha', () => ({
-  verifyRecaptchaV3: jest.fn(),
+jest.mock('@/lib/turnstile', () => ({
+  verifyTurnstileToken: jest.fn(),
 }))
 
 jest.mock('@/lib/rating-submission', () => ({
@@ -54,12 +54,12 @@ jest.mock('next/headers', () => ({
 
 import { getAuthenticatedUserId } from '@/lib/authUser'
 import { checkRatingSubmissionLimits } from '@/lib/rateLimit'
-import { verifyRecaptchaV3 } from '@/lib/recaptcha'
+import { verifyTurnstileToken } from '@/lib/turnstile'
 import { validateRatingTarget, upsertUserRating } from '@/lib/rating-submission'
 
 const mockGetAuthenticatedUserId = getAuthenticatedUserId as jest.MockedFunction<typeof getAuthenticatedUserId>
 const mockCheckRatingSubmissionLimits = checkRatingSubmissionLimits as jest.MockedFunction<typeof checkRatingSubmissionLimits>
-const mockVerifyRecaptchaV3 = verifyRecaptchaV3 as jest.MockedFunction<typeof verifyRecaptchaV3>
+const mockVerifyTurnstileToken = verifyTurnstileToken as jest.MockedFunction<typeof verifyTurnstileToken>
 const mockValidateRatingTarget = validateRatingTarget as jest.MockedFunction<typeof validateRatingTarget>
 const mockUpsertUserRating = upsertUserRating as jest.MockedFunction<typeof upsertUserRating>
 
@@ -72,7 +72,7 @@ function createMockRequest(body: any): NextRequest {
   } as unknown as NextRequest
 }
 
-describe('Rating API - reCAPTCHA Security', () => {
+describe('Rating API - Turnstile Security', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockGetAuthenticatedUserId.mockResolvedValue('test-user-id')
@@ -115,17 +115,17 @@ describe('Rating API - reCAPTCHA Security', () => {
         technicalSkill: 90,
         screenPresence: 88,
         chemistryInteraction: 82,
-        recaptchaToken: 'bypass',
+        turnstileToken: 'bypass',
       })
 
-      mockVerifyRecaptchaV3.mockResolvedValue({ success: false, error: 'Invalid token' })
+      mockVerifyTurnstileToken.mockResolvedValue({ success: false, error: 'Invalid token' })
 
       const response = await POST(req)
       const data = await response.json()
 
       expect(response.status).toBe(403)
-      expect(data.error).toBe('reCAPTCHA verification failed')
-      expect(mockVerifyRecaptchaV3).toHaveBeenCalledWith('bypass', 'submit_rating', 0.5)
+      expect(data.error).toBe('Verification failed')
+      expect(mockVerifyTurnstileToken).toHaveBeenCalledWith('bypass', '127.0.0.1')
     })
 
     it('should reject "dev_mock_token_submit_rating_123" in production', async () => {
@@ -137,20 +137,20 @@ describe('Rating API - reCAPTCHA Security', () => {
         technicalSkill: 90,
         screenPresence: 88,
         chemistryInteraction: 82,
-        recaptchaToken: 'dev_mock_token_submit_rating_123',
+        turnstileToken: 'dev_mock_token_submit_rating_123',
       })
 
-      mockVerifyRecaptchaV3.mockResolvedValue({ success: false, error: 'Invalid token' })
+      mockVerifyTurnstileToken.mockResolvedValue({ success: false, error: 'Invalid token' })
 
       const response = await POST(req)
       const data = await response.json()
 
       expect(response.status).toBe(403)
-      expect(data.error).toBe('reCAPTCHA verification failed')
-      expect(mockVerifyRecaptchaV3).toHaveBeenCalled()
+      expect(data.error).toBe('Verification failed')
+      expect(mockVerifyTurnstileToken).toHaveBeenCalled()
     })
 
-    it('should reject missing recaptchaToken in production', async () => {
+    it('should reject missing turnstileToken in production', async () => {
       const req = createMockRequest({
         actorId: 'actor-1',
         movieId: 'movie-1',
@@ -165,11 +165,11 @@ describe('Rating API - reCAPTCHA Security', () => {
       const data = await response.json()
 
       expect(response.status).toBe(400)
-      expect(data.error).toBe('reCAPTCHA token required')
-      expect(mockVerifyRecaptchaV3).not.toHaveBeenCalled()
+      expect(data.error).toBe('Verification token required')
+      expect(mockVerifyTurnstileToken).not.toHaveBeenCalled()
     })
 
-    it('should reject empty recaptchaToken in production', async () => {
+    it('should reject empty turnstileToken in production', async () => {
       const req = createMockRequest({
         actorId: 'actor-1',
         movieId: 'movie-1',
@@ -178,17 +178,17 @@ describe('Rating API - reCAPTCHA Security', () => {
         technicalSkill: 90,
         screenPresence: 88,
         chemistryInteraction: 82,
-        recaptchaToken: '',
+        turnstileToken: '',
       })
 
       const response = await POST(req)
       const data = await response.json()
 
       expect(response.status).toBe(400)
-      expect(data.error).toBe('reCAPTCHA token required')
+      expect(data.error).toBe('Verification token required')
     })
 
-    it('should accept valid verified token in production', async () => {
+    it('should accept valid verified Turnstile token in production', async () => {
       const req = createMockRequest({
         actorId: 'actor-1',
         movieId: 'movie-1',
@@ -197,16 +197,16 @@ describe('Rating API - reCAPTCHA Security', () => {
         technicalSkill: 90,
         screenPresence: 88,
         chemistryInteraction: 82,
-        recaptchaToken: 'valid-token-123',
+        turnstileToken: 'valid-turnstile-token-123',
       })
 
-      mockVerifyRecaptchaV3.mockResolvedValue({ success: true, score: 0.9, action: 'submit_rating' })
+      mockVerifyTurnstileToken.mockResolvedValue({ success: true })
 
       const response = await POST(req)
       const data = await response.json()
 
       expect(response.status).toBe(201)
-      expect(mockVerifyRecaptchaV3).toHaveBeenCalledWith('valid-token-123', 'submit_rating', 0.5)
+      expect(mockVerifyTurnstileToken).toHaveBeenCalledWith('valid-turnstile-token-123', '127.0.0.1')
       expect(mockUpsertUserRating).toHaveBeenCalled()
     })
   })
@@ -222,7 +222,7 @@ describe('Rating API - reCAPTCHA Security', () => {
       process.env.NODE_ENV = originalEnv
     })
 
-    it('should allow dev_mock_token_ prefix in development', async () => {
+    it('should allow dev-turnstile-bypass in development', async () => {
       const req = createMockRequest({
         actorId: 'actor-1',
         movieId: 'movie-1',
@@ -231,14 +231,14 @@ describe('Rating API - reCAPTCHA Security', () => {
         technicalSkill: 90,
         screenPresence: 88,
         chemistryInteraction: 82,
-        recaptchaToken: 'dev_mock_token_submit_rating_123',
+        turnstileToken: 'dev-turnstile-bypass',
       })
 
       const response = await POST(req)
       const data = await response.json()
 
       expect(response.status).toBe(201)
-      expect(mockVerifyRecaptchaV3).not.toHaveBeenCalled()
+      expect(mockVerifyTurnstileToken).not.toHaveBeenCalled()
       expect(mockUpsertUserRating).toHaveBeenCalled()
     })
 
@@ -251,14 +251,14 @@ describe('Rating API - reCAPTCHA Security', () => {
         technicalSkill: 90,
         screenPresence: 88,
         chemistryInteraction: 82,
-        recaptchaToken: 'some-other-token',
+        turnstileToken: 'some-other-token',
       })
 
-      mockVerifyRecaptchaV3.mockResolvedValue({ success: true, score: 0.9 })
+      mockVerifyTurnstileToken.mockResolvedValue({ success: true })
 
       const response = await POST(req)
       
-      expect(mockVerifyRecaptchaV3).toHaveBeenCalledWith('some-other-token', 'submit_rating', 0.5)
+      expect(mockVerifyTurnstileToken).toHaveBeenCalledWith('some-other-token', '127.0.0.1')
     })
   })
 
@@ -283,16 +283,16 @@ describe('Rating API - reCAPTCHA Security', () => {
         technicalSkill: 90,
         screenPresence: 88,
         chemistryInteraction: 82,
-        recaptchaToken: 'bypass',
+        turnstileToken: 'bypass',
       })
 
-      mockVerifyRecaptchaV3.mockResolvedValue({ success: false, error: 'Invalid token' })
+      mockVerifyTurnstileToken.mockResolvedValue({ success: false, error: 'Invalid token' })
 
       const response = await PUT(req)
       const data = await response.json()
 
       expect(response.status).toBe(403)
-      expect(data.error).toBe('reCAPTCHA verification failed')
+      expect(data.error).toBe('Verification failed')
     })
   })
 })

@@ -6,14 +6,14 @@ import { useSession } from '@/components/providers/SessionProvider'
 import { CheckCircle } from 'lucide-react'
 import { BouncingBallsLoader } from '@/components/ui/BouncingBallsLoader'
 import { clearGuestRatingsStorage, readGuestRatings, type GuestRating } from '@/hooks/useGuestRatings'
-import { useRecaptchaV3 } from '@/components/auth/ReCaptcha'
+import { useTurnstileToken } from '@/hooks/useTurnstileToken'
 
 export default function SignupSuccessPage() {
   const router = useRouter()
   const { user, isInitialized, loading } = useSession()
   const [isSubmittingRating, setIsSubmittingRating] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const { executeRecaptcha } = useRecaptchaV3()
+  const { getTurnstileToken } = useTurnstileToken()
 
   useEffect(() => {
     const handlePendingRating = async () => {
@@ -41,11 +41,11 @@ export default function SignupSuccessPage() {
         setIsSubmittingRating(true)
         await new Promise(resolve => setTimeout(resolve, 500))
         try {
-          let recaptchaToken = ''
+          let turnstileToken = ''
           try {
-            recaptchaToken = await executeRecaptcha('submit_rating')
-          } catch (recaptchaError) {
-            console.error('Failed to get reCAPTCHA token:', recaptchaError)
+            turnstileToken = await getTurnstileToken()
+          } catch (turnstileError) {
+            console.error('Failed to get Turnstile token:', turnstileError)
           }
           
           await Promise.allSettled(
@@ -62,7 +62,7 @@ export default function SignupSuccessPage() {
                   screenPresence: r.screenPresence,
                   chemistryInteraction: r.chemistryInteraction,
                   comment: r.comment,
-                  recaptchaToken,
+                  turnstileToken,
                 }),
               })
             )
@@ -86,12 +86,12 @@ export default function SignupSuccessPage() {
         try {
           const ratingData = JSON.parse(pendingRating)
           
-          // Get reCAPTCHA token before submitting
-          let recaptchaToken = ''
+          // Get Turnstile token before submitting
+          let turnstileToken = ''
           try {
-            recaptchaToken = await executeRecaptcha('submit_rating')
-          } catch (recaptchaError) {
-            console.error('Failed to get reCAPTCHA token:', recaptchaError)
+            turnstileToken = await getTurnstileToken()
+          } catch (turnstileError) {
+            console.error('Failed to get Turnstile token:', turnstileError)
             // If we can't get the token, keep the pending rating and redirect to rate page
             const rateUrl = `/rate?actor=${ratingData.actorId}&movie=${ratingData.movieId}`
             router.push(rateUrl)
@@ -108,7 +108,7 @@ export default function SignupSuccessPage() {
             screenPresence: ratingData.screenPresence,
             chemistryInteraction: ratingData.chemistryInteraction ?? ratingData.chemistry,
             comment: ratingData.comment,
-            recaptchaToken
+            turnstileToken
           }
           
           // Retry logic for rating submission
