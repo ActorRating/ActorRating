@@ -80,6 +80,8 @@ export default async function ListPage({ params }: Props) {
       actorImageUrl: null as string | null,
       moviePosterUrl: null as string | null,
       movieCriticAggregate: null as number | null,
+      actorPath: `/actors/${entry.actorSlug}`,
+      hubPath: null as string | null,
       ratePath: `/rate/${entry.movieSlug}/${entry.actorSlug}`,
       communityAvg10: null as number | null,
       communityRatingCount: 0,

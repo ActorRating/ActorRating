@@ -410,7 +410,6 @@ function RatePageContent() {
         throw new Error(validationErrors.join(', '))
       }
 
-      console.log('Submitting rating with data:', {
       let turnstileToken = ""
       try {
         turnstileToken = await getTurnstileToken()
@@ -418,6 +417,8 @@ function RatePageContent() {
         console.error("Failed to get Turnstile token:", turnstileError)
         throw new Error("Verification failed. Please try again.")
       }
+
+      console.log('Submitting rating with data:', {
         ...apiRatingData,
         hasTurnstile: true
       })
