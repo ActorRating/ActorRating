@@ -2,12 +2,9 @@ export class ImageResponse {
   private buffer: Buffer
 
   constructor(element: any, options?: any) {
-    // Mock implementation that returns a realistic-sized image buffer
-    // Real ImageResponse generates PNG from JSX, but for tests we just need a buffer > 10KB
-    const mockData = 'mock-image-data-' + JSON.stringify(element)
-    // Repeat to get > 10KB (10240 bytes)
-    const repeats = Math.ceil(11000 / mockData.length)
-    this.buffer = Buffer.from(mockData.repeat(repeats))
+    // Mock implementation - returns minimal buffer
+    // Real ImageResponse generates PNG from JSX using dynamic imports
+    this.buffer = Buffer.from('mock-image-data')
   }
 
   async arrayBuffer(): Promise<ArrayBuffer> {
