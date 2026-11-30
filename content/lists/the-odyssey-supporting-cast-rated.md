@@ -19,6 +19,13 @@ entries:
     movieSlug: the-odyssey-2026
   - actorSlug: john-leguizamo
     movieSlug: the-odyssey-2026
+mentions:
+  - actorSlug: matt-damon
+    movieSlug: the-odyssey-2026
+  - actorSlug: tom-holland
+    movieSlug: the-odyssey-2026
+  - actorSlug: zendaya
+    movieSlug: the-odyssey-2026
 ---
 
 Christopher Nolan's *The Odyssey* (in theaters since 17 July 2026) is built around Matt Damon's Odysseus, but a lot of the argument about the film is about everyone around him: the wife holding Ithaca together, the king who led the Greeks to Troy, the suitor eating Odysseus's house bare, the goddesses and witches on the islands in between. This page looks only at those supporting turns, and at what the ActorRating community has actually said about them so far.

@@ -13,6 +13,9 @@ entries:
     movieSlug: the-wolf-of-wall-street-2013
   - actorSlug: leonardo-dicaprio
     movieSlug: the-wolf-of-wall-street-2013
+mentions:
+  - actorSlug: john-travolta
+    movieSlug: pulp-fiction-1994
 ---
 
 A "supporting" credit is a billing decision, not a wattage limit. Some performances walk into someone else's movie and rearrange the furniture. ActorRating is useful here because you can score the stealer and the lead on the same scale — and see whether the community agrees about who owned the room.

@@ -16,6 +16,8 @@ export type ListFrontmatter = {
   description: string
   publishedAt: string | Date
   entries: ListEntryFrontmatter[]
+  mentions?: ListEntryFrontmatter[]
+  relatedListSlugs?: string[]
 }
 
 export type ParsedListDocument = {
@@ -24,6 +26,8 @@ export type ParsedListDocument = {
   description: string
   publishedAt: Date
   entries: ListEntryFrontmatter[]
+  mentions?: ListEntryFrontmatter[]
+  relatedListSlugs?: string[]
   /** Markdown before the first ## heading */
   introMarkdown: string
   /** Markdown bodies for each ## section, in order (aligned with entries) */
@@ -124,6 +128,22 @@ export function loadAllLists(): ParsedListDocument[] {
       }
     })
 
+    const mentions = Array.isArray(fm.mentions)
+      ? fm.mentions.map((e, i) => {
+          if (!e?.actorSlug || !e?.movieSlug) {
+            throw new Error(`[lists] ${file} mention[${i}] missing actorSlug/movieSlug`)
+          }
+          return {
+            actorSlug: String(e.actorSlug).trim(),
+            movieSlug: String(e.movieSlug).trim(),
+          }
+        })
+      : undefined
+
+    const relatedListSlugs = Array.isArray(fm.relatedListSlugs)
+      ? fm.relatedListSlugs.map((s) => String(s).trim()).filter(Boolean)
+      : undefined
+
     const { intro, sections } = splitBody(content)
     if (sections.length > 0 && sections.length !== entries.length) {
       console.warn(
@@ -138,6 +158,8 @@ export function loadAllLists(): ParsedListDocument[] {
       description: String(fm.description),
       publishedAt: parsePublishedAt(fm.publishedAt),
       entries,
+      mentions,
+      relatedListSlugs,
       introMarkdown: intro,
       entryMarkdown: entries.map((_, i) => sections[i] ?? ""),
       fileMtime: stat.mtime,
