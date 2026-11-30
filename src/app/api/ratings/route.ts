@@ -6,7 +6,7 @@ import { cookies } from "next/headers"
 import { prisma } from "@/lib/prisma"
 import { getAuthenticatedUserId } from "@/lib/authUser"
 import { checkRatingSubmissionLimits } from "@/lib/rateLimit"
-import { verifyRecaptchaV3 } from "@/lib/recaptcha"
+import { verifyTurnstileToken } from "@/lib/turnstile"
 import {
   isHoneypotTripped,
   upsertUserRating,
@@ -65,7 +65,7 @@ async function handleRating(request: NextRequest, isUpdate: boolean) {
       chemistryInteraction,
       comment,
       isSpoiler: rawIsSpoiler,
-      recaptchaToken,
+      turnstileToken,
       breakdown,
       weightedScore: providedWeightedScore,
       website: honeypotWebsite,
@@ -83,19 +83,24 @@ async function handleRating(request: NextRequest, isUpdate: boolean) {
       return NextResponse.json({ error: "Actor ID and Movie ID must be strings" }, { status: 400 })
     }
 
-    const bypassTokens = ["dev_mock_token_submit_rating_123", "bypass"]
-    const isBypassToken = recaptchaToken && bypassTokens.includes(recaptchaToken)
-    if (!isBypassToken && recaptchaToken) {
-      const recaptchaResult = await verifyRecaptchaV3(recaptchaToken, "submit_rating", 0.5)
-      if (!recaptchaResult.success) {
-        return NextResponse.json({ error: "reCAPTCHA verification failed" }, { status: 403 })
-      }
-    }
-
     const clientIp =
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       request.headers.get("x-real-ip") ||
       "unknown"
+
+    const isDevBypass = process.env.NODE_ENV !== 'production' && turnstileToken === 'dev-turnstile-bypass'
+    
+    if (!isDevBypass) {
+      if (!turnstileToken) {
+        return NextResponse.json({ error: "Verification token required" }, { status: 400 })
+      }
+      
+      const turnstileResult = await verifyTurnstileToken(turnstileToken, clientIp)
+      if (!turnstileResult.success) {
+        return NextResponse.json({ error: "Verification failed" }, { status: 403 })
+      }
+    }
+
     const rateLimitResult = await checkRatingSubmissionLimits({ ip: clientIp, userId })
     if (!rateLimitResult.allowed) {
       return NextResponse.json({ error: "Too many requests" }, { status: 429 })
