@@ -1,6 +1,6 @@
 ---
 title: "How to Rate an Acting Performance"
-description: "A practical guide to rating an acting performance on ActorRating: five craft criteria, signed-in community scores, and how to read an early scoreboard."
+description: "A practical guide to actor ratings on ActorRating: five craft criteria, signed-in community scores, and how to read an early scoreboard."
 publishedAt: 2026-11-29
 entries:
   - actorSlug: anne-hathaway
@@ -11,7 +11,7 @@ entries:
     movieSlug: the-odyssey-2026
 ---
 
-ActorRating is built around a narrower question than a movie review: how do you rate an acting performance — this actor, in this film — without grading the plot, the effects, or the marketing? The site's public scores are community averages of those performance ratings, not film grades.
+[ActorRating](/) is built around a narrower question than a movie review: how do you rate an acting performance — this actor, in this film — without grading the plot, the effects, or the marketing? The site's public actor ratings are community averages of those performance ratings, not film grades.
 
 This is a practical guide to doing that on ActorRating. It expands the rules on the [methodology](/methodology) page; it does not replace them. The community is still early, samples are small, and a number on a page is not a final verdict. The worked examples below use the only film performance hub on the site today: [Who gave the best performance in The Odyssey (2026)?](/movies/the-odyssey-2026/best-performances). As of 29 November 2026 (Europe/Istanbul), that hub reflected 16 signed-in community ratings across the cast.
 
