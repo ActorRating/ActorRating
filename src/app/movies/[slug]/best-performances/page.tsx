@@ -319,13 +319,13 @@ export default async function BestPerformancesHubPage({ params }: Props) {
                     >
                       Community ranking
                     </p>
-                    <h1
+                    <p
                       className="text-4xl font-bold leading-[1.12] tracking-tight text-white xl:text-5xl"
                       style={DISPLAY}
                     >
                       Who gave the best performance in {hub.movie.title}
                       {yearPart}?
-                    </h1>
+                    </p>
                     <p className="mt-4 text-base text-zinc-300">
                       <span className="font-semibold text-white">
                         {hub.totalSignedInRatings} {ratingWord}
