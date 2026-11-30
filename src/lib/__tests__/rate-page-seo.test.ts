@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest"
 import { isRatePageIndexable, MIN_COMMUNITY_RATINGS_FOR_INDEX } from "../rate-page-seo"
 
 const base = {
