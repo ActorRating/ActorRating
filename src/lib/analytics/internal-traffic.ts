@@ -53,9 +53,14 @@ export function hasInternalTrafficCookie(request: NextRequest): boolean {
 export function isAdminAnalyticsEmail(
   email: string | null | undefined,
 ): boolean {
-  const admin = process.env.ADMIN_EMAIL?.toLowerCase().trim()
-  if (!admin || !email) return false
-  return email.toLowerCase().trim() === admin
+  if (!email) return false
+  const raw = process.env.ADMIN_EMAIL?.trim()
+  if (!raw) return false
+  const adminEmails = raw
+    .split(",")
+    .map((e) => e.toLowerCase().trim())
+    .filter((e) => e.length > 0)
+  return adminEmails.includes(email.toLowerCase().trim())
 }
 
 /**

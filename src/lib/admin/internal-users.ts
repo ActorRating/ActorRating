@@ -46,14 +46,21 @@ export async function resolveInternalUserIds(): Promise<string[]> {
   }
 
   const ids = new Set(parseInternalUserIdsFromEnv())
-  const adminEmail = process.env.ADMIN_EMAIL?.trim()
-  if (adminEmail) {
+  const adminEmailsRaw = process.env.ADMIN_EMAIL?.trim()
+  if (adminEmailsRaw) {
+    const adminEmails = adminEmailsRaw
+      .split(",")
+      .map((e) => e.trim())
+      .filter((e) => e.length > 0)
+    
     try {
-      const user = await prisma.user.findFirst({
-        where: { email: { equals: adminEmail, mode: "insensitive" } },
+      const users = await prisma.user.findMany({
+        where: { email: { in: adminEmails, mode: "insensitive" } },
         select: { id: true },
       })
-      if (user?.id) ids.add(user.id)
+      for (const user of users) {
+        if (user?.id) ids.add(user.id)
+      }
     } catch {
       // Analytics must not break if User lookup fails
     }
