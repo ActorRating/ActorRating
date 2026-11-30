@@ -288,11 +288,6 @@ export default async function ListPage({ params }: Props) {
                             </span>
                           </span>
                         )}
-                        {!entry.indexable && (
-                          <span className="text-xs text-amber-700">
-                            (SEO: may be noindex)
-                          </span>
-                        )}
                       </div>
 
                       {commentaryHtml && (
