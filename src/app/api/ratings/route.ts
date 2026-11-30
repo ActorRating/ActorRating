@@ -83,9 +83,13 @@ async function handleRating(request: NextRequest, isUpdate: boolean) {
       return NextResponse.json({ error: "Actor ID and Movie ID must be strings" }, { status: 400 })
     }
 
-    const bypassTokens = ["dev_mock_token_submit_rating_123", "bypass"]
-    const isBypassToken = recaptchaToken && bypassTokens.includes(recaptchaToken)
-    if (!isBypassToken && recaptchaToken) {
+    const isDevBypass = process.env.NODE_ENV !== 'production' && recaptchaToken && recaptchaToken.startsWith('dev_mock_token_')
+    
+    if (!isDevBypass) {
+      if (!recaptchaToken) {
+        return NextResponse.json({ error: "reCAPTCHA token required" }, { status: 400 })
+      }
+      
       const recaptchaResult = await verifyRecaptchaV3(recaptchaToken, "submit_rating", 0.5)
       if (!recaptchaResult.success) {
         return NextResponse.json({ error: "reCAPTCHA verification failed" }, { status: 403 })
