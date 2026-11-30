@@ -56,8 +56,8 @@ export default function RatePageCrawlShell({
           {movieTitle} ({movieYear})
         </Link>
         {director && director.toLowerCase() !== "unknown" ? <> · {director}</> : null}. Community
-        scores use Emotional Range &amp; Depth, Character Believability, Technical Skill, Screen
-        Presence, and Chemistry — acting craft, not overall film quality.
+        scores use Emotional Impact, Character Depth, Technical Skill, Screen Presence, and
+        Originality — acting craft, not overall film quality.
       </p>
     </section>
   )
