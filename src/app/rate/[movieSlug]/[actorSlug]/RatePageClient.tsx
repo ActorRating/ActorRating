@@ -12,7 +12,7 @@ import { PerformanceRatingClientWrapper } from '@/components/rating/PerformanceR
 import { RatePageLayout } from '@/components/layout/RatePageLayout'
 import { useSession } from '@/components/providers/SessionProvider'
 import { ratingsApi } from '@/lib/api'
-import { useRecaptchaV3 } from '@/components/auth/ReCaptcha'
+import { useTurnstileToken } from '@/hooks/useTurnstileToken'
 import { SignUpToSaveModal } from '@/components/auth/SignUpToSaveModal'
 import { PerformanceSEOContent } from '@/components/seo/PerformanceSEOContent'
 import { BouncingBallsLoader } from '@/components/ui/BouncingBallsLoader'
@@ -128,7 +128,7 @@ export default function RatePageClient({
     movieYear: number
     comment: string
   } | null>(null)
-  const { executeRecaptcha } = useRecaptchaV3()
+  const { getTurnstileToken } = useTurnstileToken()
   const { count: guestCount, addRating: addGuestRating } = useGuestRatings()
   const hasTrackedPerformanceViewed = useRef(false)
 
@@ -436,8 +436,13 @@ export default function RatePageClient({
           isSpoiler: Boolean(ratingData.isSpoiler),
         })
       } else {
-        // Skip reCAPTCHA network round-trip for authenticated users — the API already
-        // skips verification for signed-in users, saving ~300ms per submission.
+        let turnstileToken = ''
+        try {
+          turnstileToken = await getTurnstileToken()
+        } catch (turnstileError) {
+          console.error('Failed to get Turnstile token:', turnstileError)
+          throw new Error('Verification failed. Please try again.')
+        }
         await ratingsApi.create({
           actorId: actor.id,
           movieId: movie.id,
@@ -448,7 +453,7 @@ export default function RatePageClient({
           chemistryInteraction: ratingData.chemistry,
           comment: ratingData.comment || undefined,
           isSpoiler: Boolean(ratingData.isSpoiler),
-          recaptchaToken: '',
+          turnstileToken,
         })
       }
     } catch (err: unknown) {
