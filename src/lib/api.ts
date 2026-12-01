@@ -95,7 +95,7 @@ export const ratingsApi = {
   create: (data: {
     actorId: string
     movieId: string
-    recaptchaToken: string
+    turnstileToken: string
     comment?: string | null
     isSpoiler?: boolean
   } & PerformanceRating) =>
