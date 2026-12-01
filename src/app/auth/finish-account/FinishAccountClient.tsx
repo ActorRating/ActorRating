@@ -183,15 +183,22 @@ export default function FinishAccountClient({ initialUsername, email }: Props) {
           </p>
         </div>
 
-        <label className="flex items-start gap-3 cursor-pointer select-none">
+        <label
+          className={`flex items-start gap-3 cursor-pointer select-none rounded-md border px-4 py-3 ${
+            termsAccepted
+              ? "border-emerald-400/40 bg-emerald-400/10"
+              : "border-[#FFD700]/40 bg-[#FFD700]/10"
+          }`}
+        >
           <input
             type="checkbox"
             checked={termsAccepted}
             onChange={(e) => setTermsAccepted(e.target.checked)}
             disabled={isSubmitting}
-            className="mt-1 h-4 w-4 rounded border-[#2a2a2a] bg-[#0a0a0a] text-[#FFD700] focus:ring-[#FFD700]/40"
+            className="mt-0.5 h-6 w-6 shrink-0 rounded border-[#2a2a2a] bg-[#0a0a0a] text-[#FFD700] focus:ring-[#FFD700]/40"
           />
-          <span className="text-[11px] sm:text-xs text-gray-400 leading-relaxed">
+          <span className="text-sm text-zinc-100 leading-relaxed">
+            <span className="block font-semibold text-white mb-1">Agree to continue</span>
             I agree to the{" "}
             <Link href="/terms" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
               Terms
@@ -220,6 +227,10 @@ export default function FinishAccountClient({ initialUsername, email }: Props) {
               <BouncingBallsLoader size="sm" color="#000000" className="mb-0" />
               Saving…
             </span>
+          ) : usernameStatus !== "available" ? (
+            "Choose a username first"
+          ) : !termsAccepted ? (
+            "Agree to the terms"
           ) : (
             "Continue to dashboard"
           )}

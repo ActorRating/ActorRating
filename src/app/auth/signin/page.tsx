@@ -25,6 +25,7 @@ function SignInContent() {
   const [companyUrl, setCompanyUrl] = useState("")
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [apiError, setApiError] = useState("")
+  const [needsSignup, setNeedsSignup] = useState(false)
   const [successMessage, setSuccessMessage] = useState("")
   const [mounted, setMounted] = useState(false)
   const [focusedField, setFocusedField] = useState<string | null>(null)
@@ -92,6 +93,7 @@ function SignInContent() {
       }
     }
     setApiError("")
+    setNeedsSignup(false)
     setSuccessMessage("")
   }
 
@@ -112,6 +114,7 @@ function SignInContent() {
 
     setIsSubmitting(true)
     setApiError("")
+    setNeedsSignup(false)
 
     try {
       if (!acquireAuthLock("email-signin")) {
@@ -120,6 +123,27 @@ function SignInContent() {
         return
       }
       const normalizedEmail = email.trim().toLowerCase()
+      const lookup = await fetch("/api/auth/email-status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: normalizedEmail }),
+      })
+      const lookupData = (await lookup.json().catch(() => ({}))) as { exists?: boolean }
+      if (lookup.status === 429) {
+        releaseAuthLock()
+        setApiError("Too many requests, try again later.")
+        return
+      }
+      if (!lookup.ok) {
+        releaseAuthLock()
+        setApiError("Unable to check that email. Please try again.")
+        return
+      }
+      if (!lookupData.exists) {
+        releaseAuthLock()
+        setNeedsSignup(true)
+        return
+      }
       try {
         // Ensure magic-link requests start from a clean auth state.
         await signOut({ redirect: false })
@@ -166,7 +190,7 @@ function SignInContent() {
       heroSubtitle="Sign in securely with a one-time link sent to your email"
       heroSubtitleMobile="Sign in with a secure magic link"
       title="Sign In"
-      subtitle="Enter your email and we will send a login link"
+      subtitle="For an email that already has an account"
     >
       {successMessage ? (
         <motion.div
@@ -175,6 +199,27 @@ function SignInContent() {
           className="mb-4 p-3 sm:p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-md"
         >
           <p className="text-sm text-emerald-300 text-center">{successMessage}</p>
+        </motion.div>
+      ) : null}
+
+      {needsSignup ? (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-4 p-4 bg-[#FFD700]/10 border border-[#FFD700]/30 rounded-md text-center space-y-3"
+        >
+          <p className="text-sm text-white">
+            No account for <span className="font-semibold">{email.trim()}</span> yet. Sign in only works after you create one.
+          </p>
+          <Link
+            href={`/auth/register?email=${encodeURIComponent(email.trim())}`}
+            className="inline-flex items-center justify-center w-full min-h-[48px] px-6 py-3 rounded-md text-black text-sm font-bold"
+            style={{
+              background: "linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)",
+            }}
+          >
+            Create an account
+          </Link>
         </motion.div>
       ) : null}
 
@@ -273,13 +318,16 @@ function SignInContent() {
         </form>
       </div>
 
-      <div className="mt-5 pt-4 border-t border-white/[0.06] text-center">
-        <p className="text-sm text-gray-400">
-          New here?{" "}
-          <Link href="/auth/register" className="text-[#FFD700] font-semibold hover:underline">
-            Create a free account
-          </Link>
+      <div className="mt-5 pt-4 border-t border-white/[0.06] text-center space-y-3">
+        <p className="text-sm text-zinc-300">
+          First time here? Creating an account is a different page. You pick a username there.
         </p>
+        <Link
+          href="/auth/register"
+          className="inline-flex items-center justify-center w-full min-h-[48px] px-6 py-3 rounded-md border border-[#FFD700]/40 text-[#FFD700] text-sm font-semibold hover:bg-[#FFD700]/10"
+        >
+          Create an account
+        </Link>
       </div>
     </AuthLayout>
   )

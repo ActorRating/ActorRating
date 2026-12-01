@@ -132,6 +132,114 @@ export default function RatePageClient({
   const { count: guestCount, addRating: addGuestRating } = useGuestRatings()
   const hasTrackedPerformanceViewed = useRef(false)
 
+  const handleSubmit = useCallback(async (ratingData: {
+    emotionalDepth: number
+    believability: number
+    technicalSkill: number
+    screenPresence: number
+    chemistry: number
+    comment?: string
+    isSpoiler?: boolean
+    turnstileToken?: string | null
+    website?: string
+  }): Promise<void> => {
+    if (!actor || !movie) return Promise.resolve()
+
+    if (!user) {
+      setSubmitting(true)
+      try {
+        const res = await fetch('/api/ratings/guest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            actorId: actor.id,
+            movieId: movie.id,
+            emotionalRangeDepth: ratingData.emotionalDepth,
+            characterBelievability: ratingData.believability,
+            technicalSkill: ratingData.technicalSkill,
+            screenPresence: ratingData.screenPresence,
+            chemistryInteraction: ratingData.chemistry,
+            turnstileToken: ratingData.turnstileToken,
+            website: ratingData.website ?? '',
+          }),
+        })
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}))
+          throw new Error(err.error || 'Guest rating failed')
+        }
+        addGuestRating({
+          actorId: actor.id,
+          movieId: movie.id,
+          actorName: actor.name,
+          movieTitle: movie.title,
+          movieYear: movie.year,
+          emotionalRangeDepth: ratingData.emotionalDepth,
+          characterBelievability: ratingData.believability,
+          technicalSkill: ratingData.technicalSkill,
+          screenPresence: ratingData.screenPresence,
+          chemistryInteraction: ratingData.chemistry,
+          timestamp: new Date().toISOString(),
+        })
+      } catch (err: unknown) {
+        console.error('Failed to submit guest rating:', err)
+        throw err
+      } finally {
+        setSubmitting(false)
+      }
+      return
+    }
+
+    // ── Authenticated path ────────────────────────────────────────────────
+    setSubmitting(true)
+    try {
+      if (userExistingRating?.id) {
+        await ratingsApi.update(userExistingRating.id, {
+          emotionalRangeDepth: ratingData.emotionalDepth,
+          characterBelievability: ratingData.believability,
+          technicalSkill: ratingData.technicalSkill,
+          screenPresence: ratingData.screenPresence,
+          chemistryInteraction: ratingData.chemistry,
+          comment: ratingData.comment || undefined,
+          isSpoiler: Boolean(ratingData.isSpoiler),
+        })
+      } else {
+        let turnstileToken = ''
+        try {
+          turnstileToken = await getTurnstileToken()
+        } catch (turnstileError) {
+          console.error('Failed to get Turnstile token:', turnstileError)
+          throw new Error('Verification failed. Please try again.')
+        }
+        await ratingsApi.create({
+          actorId: actor.id,
+          movieId: movie.id,
+          emotionalRangeDepth: ratingData.emotionalDepth,
+          characterBelievability: ratingData.believability,
+          technicalSkill: ratingData.technicalSkill,
+          screenPresence: ratingData.screenPresence,
+          chemistryInteraction: ratingData.chemistry,
+          comment: ratingData.comment || undefined,
+          isSpoiler: Boolean(ratingData.isSpoiler),
+          turnstileToken,
+        })
+      }
+    } catch (err: unknown) {
+      console.error('Failed to submit rating:', err)
+      setError(err instanceof Error ? err.message : 'Failed to submit rating. Please try again.')
+      throw err
+    } finally {
+      setSubmitting(false)
+    }
+  }, [
+    actor,
+    movie,
+    user,
+    userExistingRating,
+    getTurnstileToken,
+    addGuestRating,
+  ])
+
   // Safeguard: auto-submit pendingRating if user signs in and returns to this page
   // without going through /auth/signup-success or /auth/signin-success
   usePendingRatingRestore({
@@ -362,107 +470,6 @@ export default function RatePageClient({
         </div>
       </div>
     )
-  }
-
-  const handleSubmit = async (ratingData: {
-    emotionalDepth: number
-    believability: number
-    technicalSkill: number
-    screenPresence: number
-    chemistry: number
-    comment?: string
-    isSpoiler?: boolean
-    turnstileToken?: string | null
-    website?: string
-  }): Promise<void> => {
-    if (!actor || !movie) return Promise.resolve()
-
-    if (!user) {
-      setSubmitting(true)
-      try {
-        const res = await fetch('/api/ratings/guest', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({
-            actorId: actor.id,
-            movieId: movie.id,
-            emotionalRangeDepth: ratingData.emotionalDepth,
-            characterBelievability: ratingData.believability,
-            technicalSkill: ratingData.technicalSkill,
-            screenPresence: ratingData.screenPresence,
-            chemistryInteraction: ratingData.chemistry,
-            turnstileToken: ratingData.turnstileToken,
-            website: ratingData.website ?? '',
-          }),
-        })
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}))
-          throw new Error(err.error || 'Guest rating failed')
-        }
-        addGuestRating({
-          actorId: actor.id,
-          movieId: movie.id,
-          actorName: actor.name,
-          movieTitle: movie.title,
-          movieYear: movie.year,
-          emotionalRangeDepth: ratingData.emotionalDepth,
-          characterBelievability: ratingData.believability,
-          technicalSkill: ratingData.technicalSkill,
-          screenPresence: ratingData.screenPresence,
-          chemistryInteraction: ratingData.chemistry,
-          timestamp: new Date().toISOString(),
-        })
-      } catch (err: unknown) {
-        console.error('Failed to submit guest rating:', err)
-        throw err
-      } finally {
-        setSubmitting(false)
-      }
-      return
-    }
-
-    // ── Authenticated path ────────────────────────────────────────────────
-    setSubmitting(true)
-    try {
-      if (userExistingRating?.id) {
-        await ratingsApi.update(userExistingRating.id, {
-          emotionalRangeDepth: ratingData.emotionalDepth,
-          characterBelievability: ratingData.believability,
-          technicalSkill: ratingData.technicalSkill,
-          screenPresence: ratingData.screenPresence,
-          chemistryInteraction: ratingData.chemistry,
-          comment: ratingData.comment || undefined,
-          isSpoiler: Boolean(ratingData.isSpoiler),
-        })
-      } else {
-        let turnstileToken = ''
-        try {
-          turnstileToken = await getTurnstileToken()
-        } catch (turnstileError) {
-          console.error('Failed to get Turnstile token:', turnstileError)
-          throw new Error('Verification failed. Please try again.')
-        }
-        await ratingsApi.create({
-          actorId: actor.id,
-          movieId: movie.id,
-          emotionalRangeDepth: ratingData.emotionalDepth,
-          characterBelievability: ratingData.believability,
-          technicalSkill: ratingData.technicalSkill,
-          screenPresence: ratingData.screenPresence,
-          chemistryInteraction: ratingData.chemistry,
-          comment: ratingData.comment || undefined,
-          isSpoiler: Boolean(ratingData.isSpoiler),
-          turnstileToken,
-        })
-      }
-    } catch (err: unknown) {
-      console.error('Failed to submit rating:', err)
-      setError(err instanceof Error ? err.message : 'Failed to submit rating. Please try again.')
-      throw err
-    } finally {
-      setSubmitting(false)
-    }
   }
 
   return (

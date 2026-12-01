@@ -14,6 +14,7 @@ const RATE_LIMITS: Record<string, RateLimitConfig> = {
   profileUpdate: { windowMs: 60 * 1000, maxRequests: 10 },
   onboardingComplete: { windowMs: 60 * 1000, maxRequests: 12 },
   usernameCheck: { windowMs: 60 * 1000, maxRequests: 45 },
+  emailLookup: { windowMs: 60 * 1000, maxRequests: 12 },
   profileUpdateCooldown: { windowMs: 15 * 1000, maxRequests: 1 },
   usernameCheckCooldown: { windowMs: 2 * 1000, maxRequests: 1 },
   faceoffSession: { windowMs: 60 * 1000, maxRequests: 30 },

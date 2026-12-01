@@ -241,6 +241,19 @@ export const authOptions: NextAuthConfig = {
               if (!guard.allowed) {
                 throw new Error(guard.code)
               }
+              // Sign-in only mails existing accounts. New people go through /auth/register,
+              // which uses the signup-success callback and still creates the user.
+              const callbackUrl = new URL(params.url).searchParams.get("callbackUrl") || ""
+              const isSignup = callbackUrl.includes("/auth/signup-success")
+              if (!isSignup) {
+                const existing = await prisma.user.findUnique({
+                  where: { email },
+                  select: { id: true },
+                })
+                if (!existing) {
+                  throw new Error("NO_ACCOUNT")
+                }
+              }
               await sendMagicLinkEmail(params)
             },
           }),

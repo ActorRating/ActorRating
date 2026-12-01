@@ -61,6 +61,10 @@ export default function RegisterPage() {
     const wasSent = searchParams.get("sent")
     const emailFromQuery = searchParams.get("email")
 
+    if (emailFromQuery && wasSent !== "true") {
+      setEmail(emailFromQuery)
+    }
+
     if (wasSent === "true" && emailFromQuery) {
       setSuccessMessage(`Magic link sent to ${emailFromQuery}. Check your inbox.`)
       setEmail(emailFromQuery)
@@ -223,6 +227,20 @@ export default function RegisterPage() {
     Boolean(normalizedUsername) &&
     !isLoading
 
+  const createAccountLabel = !normalizedUsername
+    ? "Choose a username first"
+    : usernameStatus === "checking"
+      ? "Checking username…"
+      : usernameStatus === "invalid"
+        ? "Fix your username"
+        : usernameStatus === "taken"
+          ? "Pick a different username"
+          : usernameStatus !== "available"
+            ? "Choose a username first"
+            : !termsAccepted
+              ? "Agree to the terms"
+              : "Create account"
+
   if (!mounted) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -237,7 +255,7 @@ export default function RegisterPage() {
       heroSubtitle="Pick a username, agree to the terms, and start rating performances"
       heroSubtitleMobile="Create your account in seconds"
       title="Create Account"
-      subtitle="Choose a username and sign up with email or Google"
+      subtitle="Two steps, then the buttons turn on"
     >
       {successMessage ? (
         <motion.div
@@ -296,7 +314,7 @@ export default function RegisterPage() {
               Username
             </label>
           </div>
-          <p className="mt-1.5 text-xs text-zinc-500">
+          <p className="mt-1.5 text-sm text-zinc-300">
             {usernameStatus === "checking"
               ? "Checking availability…"
               : usernameStatus === "available"
@@ -305,12 +323,48 @@ export default function RegisterPage() {
                   ? "Username already taken"
                   : usernameStatus === "invalid"
                     ? "3–20 characters: a–z, 0–9, underscore"
-                    : "This will be your public profile URL"}
+                    : "Step 1. Pick a username. The buttons stay off until this is done."}
           </p>
           {errors.username ? (
             <p className="mt-1 text-sm text-red-400">{errors.username}</p>
           ) : null}
         </div>
+
+        <label
+          className={`flex items-start gap-3 cursor-pointer select-none rounded-md border px-4 py-3 ${
+            termsAccepted
+              ? "border-emerald-400/40 bg-emerald-400/10"
+              : "border-[#FFD700]/40 bg-[#FFD700]/10"
+          }`}
+        >
+          <input
+            type="checkbox"
+            checked={termsAccepted}
+            onChange={(e) => {
+              setTermsAccepted(e.target.checked)
+              setErrors((prev) => ({ ...prev, terms: "" }))
+            }}
+            disabled={isLoading}
+            className="mt-0.5 h-6 w-6 shrink-0 rounded border-[#2a2a2a] bg-[#0a0a0a] text-[#FFD700] focus:ring-[#FFD700]/40"
+          />
+          <span className="text-sm text-zinc-100 leading-relaxed">
+            <span className="block font-semibold text-white mb-1">Step 2. Agree to continue</span>
+            I agree to the{" "}
+            <Link href="/terms" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
+              Terms
+            </Link>
+            ,{" "}
+            <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
+              Privacy
+            </Link>
+            , and{" "}
+            <Link href="/kvkk" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
+              KVKK
+            </Link>
+            . Check this box. Google and Create account stay off until you do.
+          </span>
+        </label>
+        {errors.terms ? <p className="text-sm text-red-400">{errors.terms}</p> : null}
 
         {showGoogleDivider ? (
           <div className="space-y-3 sm:space-y-4">
@@ -372,34 +426,6 @@ export default function RegisterPage() {
             ) : null}
           </div>
 
-          <label className="flex items-start gap-3 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={termsAccepted}
-              onChange={(e) => {
-                setTermsAccepted(e.target.checked)
-                setErrors((prev) => ({ ...prev, terms: "" }))
-              }}
-              disabled={isLoading}
-              className="mt-1 h-4 w-4 rounded border-[#2a2a2a] bg-[#0a0a0a] text-[#FFD700] focus:ring-[#FFD700]/40"
-            />
-            <span className="text-[11px] sm:text-xs text-gray-400 leading-relaxed">
-              I agree to the{" "}
-              <Link href="/terms" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
-                Terms
-              </Link>
-              ,{" "}
-              <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
-                Privacy
-              </Link>
-              , and{" "}
-              <Link href="/kvkk" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
-                KVKK
-              </Link>
-            </span>
-          </label>
-          {errors.terms ? <p className="text-sm text-red-400">{errors.terms}</p> : null}
-
           <button
             type="submit"
             disabled={isLoading || !formReady}
@@ -415,7 +441,7 @@ export default function RegisterPage() {
               </span>
             ) : (
               <span className="flex items-center justify-center gap-2 sm:gap-3 whitespace-nowrap group">
-                Create account
+                {createAccountLabel}
                 <FaEnvelope className="w-5 h-5 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
               </span>
             )}
