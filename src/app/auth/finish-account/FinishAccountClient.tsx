@@ -21,7 +21,6 @@ export default function FinishAccountClient({ initialUsername, email }: Props) {
   const router = useRouter()
   const { update } = useNextAuthSession()
   const [username, setUsername] = useState(initialUsername)
-  const [termsAccepted, setTermsAccepted] = useState(false)
   const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>("idle")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState("")
@@ -78,15 +77,26 @@ export default function FinishAccountClient({ initialUsername, email }: Props) {
     }
   }, [normalizedUsername, initialUsername])
 
-  const canSubmit =
-    termsAccepted &&
-    usernameStatus === "available" &&
-    Boolean(normalizedUsername) &&
-    !isSubmitting
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!canSubmit) return
+    if (isSubmitting) return
+
+    if (!normalizedUsername) {
+      setError("Please pick a username first")
+      return
+    }
+    if (!isValidUsername(normalizedUsername) || containsBadWord(normalizedUsername) || usernameStatus === "invalid") {
+      setError("Please fix your username first")
+      return
+    }
+    if (usernameStatus === "taken") {
+      setError("Please pick a different username")
+      return
+    }
+    if (usernameStatus !== "available") {
+      setError("Please wait, still checking that username")
+      return
+    }
 
     setIsSubmitting(true)
     setError("")
@@ -118,7 +128,7 @@ export default function FinishAccountClient({ initialUsername, email }: Props) {
   return (
     <AuthLayout
       heroTitle="Finish your account"
-      heroSubtitle="Pick a username and accept the terms to start rating"
+      heroSubtitle="Pick a username to start rating"
       heroSubtitleMobile="One more step to join ActorRating"
       title="Complete signup"
       subtitle={email ? `Signed in as ${email}` : "Choose your public username"}
@@ -135,6 +145,7 @@ export default function FinishAccountClient({ initialUsername, email }: Props) {
 
       <form
         onSubmit={handleSubmit}
+        noValidate
         className="relative rounded-md border border-white/[0.06] bg-[#0a0a0a] p-4 sm:p-5 space-y-3 sm:space-y-5"
       >
         <div>
@@ -183,40 +194,9 @@ export default function FinishAccountClient({ initialUsername, email }: Props) {
           </p>
         </div>
 
-        <label
-          className={`flex items-start gap-3 cursor-pointer select-none rounded-md border px-4 py-3 ${
-            termsAccepted
-              ? "border-emerald-400/40 bg-emerald-400/10"
-              : "border-[#FFD700]/40 bg-[#FFD700]/10"
-          }`}
-        >
-          <input
-            type="checkbox"
-            checked={termsAccepted}
-            onChange={(e) => setTermsAccepted(e.target.checked)}
-            disabled={isSubmitting}
-            className="mt-0.5 h-6 w-6 shrink-0 rounded border-[#2a2a2a] bg-[#0a0a0a] text-[#FFD700] focus:ring-[#FFD700]/40"
-          />
-          <span className="text-sm text-zinc-100 leading-relaxed">
-            <span className="block font-semibold text-white mb-1">Agree to continue</span>
-            I agree to the{" "}
-            <Link href="/terms" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
-              Terms
-            </Link>
-            ,{" "}
-            <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
-              Privacy
-            </Link>
-            , and{" "}
-            <Link href="/kvkk" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
-              KVKK
-            </Link>
-          </span>
-        </label>
-
         <button
           type="submit"
-          disabled={!canSubmit}
+          disabled={isSubmitting}
           className="w-full px-6 sm:px-8 py-3.5 rounded-md text-black text-[15px] sm:text-base font-bold transition-transform duration-200 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 min-h-[48px]"
           style={{
             background: "linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)",
@@ -227,14 +207,25 @@ export default function FinishAccountClient({ initialUsername, email }: Props) {
               <BouncingBallsLoader size="sm" color="#000000" className="mb-0" />
               Saving…
             </span>
-          ) : usernameStatus !== "available" ? (
-            "Choose a username first"
-          ) : !termsAccepted ? (
-            "Agree to the terms"
           ) : (
             "Continue to dashboard"
           )}
         </button>
+        <p className="text-sm text-zinc-400 leading-relaxed text-center">
+          By continuing you accept the{" "}
+          <Link href="/terms" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
+            Terms
+          </Link>
+          ,{" "}
+          <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
+            Privacy
+          </Link>
+          , and{" "}
+          <Link href="/kvkk" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
+            KVKK
+          </Link>
+          .
+        </p>
       </form>
     </AuthLayout>
   )

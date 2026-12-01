@@ -25,7 +25,6 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("")
   const [username, setUsername] = useState("")
   const [companyUrl, setCompanyUrl] = useState("")
-  const [termsAccepted, setTermsAccepted] = useState(false)
   const [inviteCode, setInviteCode] = useState("")
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [apiError, setApiError] = useState("")
@@ -139,22 +138,24 @@ export default function RegisterPage() {
   const validateSignupFields = (requireEmail: boolean) => {
     const newErrors: Record<string, string> = {}
 
-    if (!normalizedUsername || !isValidUsername(normalizedUsername) || containsBadWord(normalizedUsername)) {
-      newErrors.username = "Choose a valid username (3–20 chars, a–z, 0–9, _)"
+    if (!normalizedUsername) {
+      newErrors.username = "Please pick a username first"
+    } else if (!isValidUsername(normalizedUsername) || containsBadWord(normalizedUsername)) {
+      newErrors.username = "Please fix your username first"
     } else if (usernameStatus === "taken") {
-      newErrors.username = "Username already taken"
+      newErrors.username = "Please pick a different username"
     } else if (usernameStatus === "checking" || usernameStatus === "idle") {
-      newErrors.username = "Wait for username check"
-    }
-
-    if (!termsAccepted) {
-      newErrors.terms = "You must agree to the Terms"
+      newErrors.username = "Please wait, still checking that username"
     }
 
     if (requireEmail) {
-      const emailValidation = validateEmail(email.trim())
-      if (!emailValidation.isValid) {
-        newErrors.email = emailValidation.error!
+      if (!email.trim()) {
+        newErrors.email = "Please enter your email first"
+      } else {
+        const emailValidation = validateEmail(email.trim())
+        if (!emailValidation.isValid) {
+          newErrors.email = emailValidation.error!
+        }
       }
     }
 
@@ -221,26 +222,6 @@ export default function RegisterPage() {
     }
   }
 
-  const formReady =
-    termsAccepted &&
-    usernameStatus === "available" &&
-    Boolean(normalizedUsername) &&
-    !isLoading
-
-  const createAccountLabel = !normalizedUsername
-    ? "Choose a username first"
-    : usernameStatus === "checking"
-      ? "Checking username…"
-      : usernameStatus === "invalid"
-        ? "Fix your username"
-        : usernameStatus === "taken"
-          ? "Pick a different username"
-          : usernameStatus !== "available"
-            ? "Choose a username first"
-            : !termsAccepted
-              ? "Agree to the terms"
-              : "Create account"
-
   if (!mounted) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -252,10 +233,10 @@ export default function RegisterPage() {
   return (
     <AuthLayout
       heroTitle="Join ActorRating"
-      heroSubtitle="Pick a username, agree to the terms, and start rating performances"
+      heroSubtitle="Pick a username and start rating performances"
       heroSubtitleMobile="Create your account in seconds"
       title="Create Account"
-      subtitle="Two steps, then the buttons turn on"
+      subtitle="Pick a username, then create your account"
     >
       {successMessage ? (
         <motion.div
@@ -323,55 +304,16 @@ export default function RegisterPage() {
                   ? "Username already taken"
                   : usernameStatus === "invalid"
                     ? "3–20 characters: a–z, 0–9, underscore"
-                    : "Step 1. Pick a username. The buttons stay off until this is done."}
+                    : "This will be your public profile URL"}
           </p>
           {errors.username ? (
             <p className="mt-1 text-sm text-red-400">{errors.username}</p>
           ) : null}
         </div>
 
-        <label
-          className={`flex items-start gap-3 cursor-pointer select-none rounded-md border px-4 py-3 ${
-            termsAccepted
-              ? "border-emerald-400/40 bg-emerald-400/10"
-              : "border-[#FFD700]/40 bg-[#FFD700]/10"
-          }`}
-        >
-          <input
-            type="checkbox"
-            checked={termsAccepted}
-            onChange={(e) => {
-              setTermsAccepted(e.target.checked)
-              setErrors((prev) => ({ ...prev, terms: "" }))
-            }}
-            disabled={isLoading}
-            className="mt-0.5 h-6 w-6 shrink-0 rounded border-[#2a2a2a] bg-[#0a0a0a] text-[#FFD700] focus:ring-[#FFD700]/40"
-          />
-          <span className="text-sm text-zinc-100 leading-relaxed">
-            <span className="block font-semibold text-white mb-1">Step 2. Agree to continue</span>
-            I agree to the{" "}
-            <Link href="/terms" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
-              Terms
-            </Link>
-            ,{" "}
-            <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
-              Privacy
-            </Link>
-            , and{" "}
-            <Link href="/kvkk" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
-              KVKK
-            </Link>
-            . Check this box. Google and Create account stay off until you do.
-          </span>
-        </label>
-        {errors.terms ? <p className="text-sm text-red-400">{errors.terms}</p> : null}
-
         {showGoogleDivider ? (
           <div className="space-y-3 sm:space-y-4">
-            <GoogleSignInButton
-              disabled={!formReady}
-              beforeSignIn={handleGoogleBeforeSignIn}
-            />
+            <GoogleSignInButton beforeSignIn={handleGoogleBeforeSignIn} />
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-white/10" />
@@ -385,7 +327,7 @@ export default function RegisterPage() {
           </div>
         ) : null}
 
-        <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-5">
+        <form onSubmit={handleSubmit} noValidate className="space-y-3 sm:space-y-5">
           <MagicLinkHoneypot value={companyUrl} onChange={setCompanyUrl} />
           <div>
             <div className="relative">
@@ -428,7 +370,7 @@ export default function RegisterPage() {
 
           <button
             type="submit"
-            disabled={isLoading || !formReady}
+            disabled={isLoading}
             className="w-full group px-6 sm:px-8 py-3.5 rounded-md text-black text-[15px] sm:text-base font-bold transition-transform duration-200 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 min-h-[48px]"
             style={{
               background: "linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)",
@@ -441,11 +383,26 @@ export default function RegisterPage() {
               </span>
             ) : (
               <span className="flex items-center justify-center gap-2 sm:gap-3 whitespace-nowrap group">
-                {createAccountLabel}
+                Create account
                 <FaEnvelope className="w-5 h-5 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
               </span>
             )}
           </button>
+          <p className="text-sm text-zinc-400 leading-relaxed text-center">
+            By creating an account you accept the{" "}
+            <Link href="/terms" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
+              Terms
+            </Link>
+            ,{" "}
+            <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
+              Privacy
+            </Link>
+            , and{" "}
+            <Link href="/kvkk" target="_blank" rel="noopener noreferrer" className="text-[#FFD700] hover:underline">
+              KVKK
+            </Link>
+            .
+          </p>
         </form>
       </div>
 
