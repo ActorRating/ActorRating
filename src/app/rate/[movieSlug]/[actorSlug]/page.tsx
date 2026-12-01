@@ -80,9 +80,6 @@ async function resolveRatePageData(movieSlug: string, actorSlug: string) {
         createdAt: true,
         updatedAt: true,
         isFeaturette: true,
-        genre: true,
-        overview: true,
-        releaseDate: true,
         indexingCohort: true,
       },
     }),
@@ -106,9 +103,6 @@ async function resolveRatePageData(movieSlug: string, actorSlug: string) {
         createdAt: true,
         updatedAt: true,
         isFeaturette: true,
-        genre: true,
-        overview: true,
-        releaseDate: true,
         indexingCohort: true,
       },
     }))
@@ -131,8 +125,8 @@ async function resolveRatePageData(movieSlug: string, actorSlug: string) {
     isPublicSeoBlockedMovie(
       movieRow.slug ?? movieRow.id,
       movieRow.title,
-      movieRow.genre ?? null,
-      movieRow.overview ?? null,
+      null,
+      null,
     )
   ) {
     return null
@@ -248,7 +242,7 @@ export default async function RatePage({
       movieSlug: movieRow.slug,
       movieYear: movieRow.year,
       director: movieRow.director,
-      genre: movieRow.genre,
+      genre: null,
     })
   } catch (err) {
     console.error('Rate page internal links failed:', err)
