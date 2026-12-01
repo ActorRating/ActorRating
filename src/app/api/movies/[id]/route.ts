@@ -24,9 +24,39 @@ export async function GET(
     }
     
     // Try to fetch by slug first, then fallback to ID
-    let movie = await prisma.movie.findFirst({ where: { slug: id } })
+    let movie = await prisma.movie.findFirst({ 
+      where: { slug: id },
+      select: {
+        id: true,
+        title: true,
+        year: true,
+        director: true,
+        slug: true,
+        posterUrl: true,
+        tmdbId: true,
+        isFeaturette: true,
+        indexingCohort: true,
+        createdAt: true,
+        updatedAt: true,
+      }
+    })
     if (!movie) {
-      movie = await prisma.movie.findUnique({ where: { id } })
+      movie = await prisma.movie.findUnique({ 
+        where: { id },
+        select: {
+          id: true,
+          title: true,
+          year: true,
+          director: true,
+          slug: true,
+          posterUrl: true,
+          tmdbId: true,
+          isFeaturette: true,
+          indexingCohort: true,
+          createdAt: true,
+          updatedAt: true,
+        }
+      })
     }
     if (!movie) {
       console.error("❌ Movie fetch error: movie not found", id)
@@ -43,25 +73,7 @@ export async function GET(
       return NextResponse.json({ error: "Movie not found" }, { status: 410 })
     }
 
-    // Lazy-fill releaseDate off the critical path (don't block the response on TMDB).
-    if (!movie.releaseDate && movie.tmdbId != null) {
-      const movieId = movie.id
-      const tmdbId = movie.tmdbId
-      void (async () => {
-        try {
-          const details = await getMovieDetails(tmdbId)
-          const releaseDate = parseTmdbReleaseDate(details?.releaseDate ?? null)
-          if (releaseDate) {
-            await prisma.movie.update({
-              where: { id: movieId },
-              data: { releaseDate },
-            })
-          }
-        } catch {
-          /* non-blocking */
-        }
-      })()
-    }
+    // Skip releaseDate lazy-fill until migrations run
 
     const slug = movie.slug ?? id
     // Allowlist: never block these slugs (e.g. The Naked Gun)
@@ -69,7 +81,7 @@ export async function GET(
       if (isJunkMovieSlug(slug)) {
         return NextResponse.json({ error: "Movie not found" }, { status: 410 })
       }
-      if (isAdultContentMovie({ title: movie.title, genre: movie.genre ?? null, overview: movie.overview ?? null })) {
+      if (isAdultContentMovie({ title: movie.title, genre: null, overview: null })) {
         return NextResponse.json({ error: "Movie not found" }, { status: 410 })
       }
       if (isAdultContentSlug(slug)) {
