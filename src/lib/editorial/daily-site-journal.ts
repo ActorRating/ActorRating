@@ -1,4 +1,5 @@
 import type { PrismaClient, SiteEditorialKind } from "@prisma/client"
+import { revalidatePath } from "next/cache"
 import { SYSTEM_USER_ID } from "@/lib/movie-ingestion"
 import {
   countMarkdownWords,
@@ -20,6 +21,22 @@ import {
   normalizeCoverKey,
   upgradeActorImageRes,
 } from "@/lib/editorial/resolve-editorial-cover"
+
+/** Bust Next/CDN caches for editorial indexes + sitemaps right after publish. */
+function revalidateAfterEditorialPublish(kind: "story" | "news"): void {
+  try {
+    if (kind === "story") {
+      revalidatePath("/sitemaps/stories.xml")
+      revalidatePath("/stories")
+    } else {
+      revalidatePath("/sitemaps/news.xml")
+      revalidatePath("/news")
+    }
+    revalidatePath("/sitemap.xml")
+  } catch {
+    // Ignore when called outside a Next.js request context (scripts/tests).
+  }
+}
 
 export type JournalRelated = { actorSlug: string; movieSlug: string }
 
@@ -403,6 +420,7 @@ export async function runDailySiteJournal(
                 source: "cron",
               },
             })
+            revalidateAfterEditorialPublish("story")
             result.story = {
               ok: true,
               slug: piece.slug,
@@ -447,6 +465,7 @@ export async function runDailySiteJournal(
             source: "cron",
           },
         })
+        revalidateAfterEditorialPublish("news")
         result.news = {
           ok: true,
           slug: piece.slug,

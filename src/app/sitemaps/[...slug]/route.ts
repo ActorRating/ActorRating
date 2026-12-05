@@ -1,4 +1,4 @@
-export const revalidate = 3600
+export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from 'next/server'
 import * as fs from 'fs'
@@ -6,6 +6,13 @@ import * as path from 'path'
 import { loadAllStoriesAsync, loadAllNewsAsync } from '@/lib/editorial/load-editorial'
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, '') || 'https://actorrating.com'
+
+/** Live editorial sitemaps: short CDN TTL so new daily stories appear without a redeploy. */
+const LIVE_SITEMAP_CACHE =
+  'public, max-age=0, s-maxage=60, must-revalidate'
+/** Pre-generated actor/movie/performance chunks: longer CDN cache is fine. */
+const STATIC_SITEMAP_CACHE =
+  'public, s-maxage=3600, stale-while-revalidate=86400'
 
 function escapeXml(str: string): string {
   return str
@@ -94,8 +101,9 @@ function generateListsSitemap(): string {
  * - stories.xml, news.xml: generated from same sources as live pages (filesystem + DB)
  * - lists.xml: generated from content/lists/*.md
  * - Other sitemaps: served from pre-generated files in /public/sitemaps/
- * 
- * Revalidates every hour to include new daily stories and content.
+ *
+ * force-dynamic: Coolify/self-hosted Next does not reliably time-revalidate ISR route
+ * handlers, so `revalidate = 3600` left stories.xml frozen at deploy until restart.
  */
 export async function GET(
   _request: NextRequest,
@@ -114,14 +122,18 @@ export async function GET(
 
   try {
     let content: string
+    let cacheControl = STATIC_SITEMAP_CACHE
 
     // Generate editorial sitemaps dynamically from the same sources as live pages
     if (filename === 'stories.xml') {
       content = await generateStoriesSitemap()
+      cacheControl = LIVE_SITEMAP_CACHE
     } else if (filename === 'news.xml') {
       content = await generateNewsSitemap()
+      cacheControl = LIVE_SITEMAP_CACHE
     } else if (filename === 'lists.xml') {
       content = generateListsSitemap()
+      cacheControl = LIVE_SITEMAP_CACHE
     } else {
       // Fall back to pre-generated files for other sitemaps (actors, movies, performances)
       const filePath = path.join(process.cwd(), 'public', 'sitemaps', filename)
@@ -131,7 +143,7 @@ export async function GET(
     return new NextResponse(content, {
       headers: {
         'Content-Type': 'application/xml',
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+        'Cache-Control': cacheControl,
       },
     })
   } catch (err) {

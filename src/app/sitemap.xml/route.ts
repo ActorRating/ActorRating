@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic"
 import { NextResponse } from "next/server"
 import * as fs from "fs"
 import * as path from "path"
+import { loadAllNewsAsync, loadAllStoriesAsync } from "@/lib/editorial/load-editorial"
 import {
   listSitemapIndexFilenames,
   maxLastmodFromUrlsetXml,
@@ -45,6 +46,51 @@ function existingChunkCount(prefix: string, claimed: number): number {
     else break
   }
   return n
+}
+
+function toYmd(d: Date): string {
+  return d.toISOString().slice(0, 10)
+}
+
+/** Max publishedAt/fileMtime from the same sources as /sitemaps/stories.xml|news.xml. */
+async function liveEditorialLastmod(kind: "story" | "news"): Promise<string | null> {
+  try {
+    const docs = kind === "story" ? await loadAllStoriesAsync() : await loadAllNewsAsync()
+    if (docs.length === 0) return null
+    let maxMs = 0
+    for (const doc of docs) {
+      const ms = Math.max(doc.publishedAt.getTime(), doc.fileMtime.getTime())
+      if (ms > maxMs) maxMs = ms
+    }
+    return toYmd(new Date(maxMs))
+  } catch {
+    return null
+  }
+}
+
+/** Max publishedAt/mtime from content/lists — same source as /sitemaps/lists.xml. */
+function liveListsLastmod(): string | null {
+  const listsDir = path.join(process.cwd(), "content", "lists")
+  if (!fs.existsSync(listsDir)) return null
+  let maxMs = 0
+  const files = fs.readdirSync(listsDir).filter((f) => f.endsWith(".md") && !f.startsWith("_"))
+  for (const file of files) {
+    const full = path.join(listsDir, file)
+    let ms = fs.statSync(full).mtimeMs
+    try {
+      const raw = fs.readFileSync(full, "utf-8")
+      const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)
+      const pub = match?.[1].match(/^publishedAt:\s*['"]?([^\s'"]+)/m)
+      if (pub?.[1]) {
+        const d = new Date(pub[1])
+        if (!Number.isNaN(d.getTime())) ms = Math.max(ms, d.getTime())
+      }
+    } catch {
+      /* use mtime only */
+    }
+    if (ms > maxMs) maxMs = ms
+  }
+  return maxMs > 0 ? toYmd(new Date(maxMs)) : null
 }
 
 function lastmodForFile(
@@ -98,26 +144,26 @@ export async function GET() {
     (manifest.prioritySitemapCount ?? 0) > 0 &&
     fs.existsSync(path.join(SITEMAPS_DIR, "priority.xml"))
 
+  // stories/news/lists are served by the dynamic catch-all route — list them when
+  // live content exists (do not require a stale public/sitemaps/*.xml from generate-sitemaps).
+  const listsDir = path.join(process.cwd(), "content", "lists")
+  const hasLists =
+    fs.existsSync(listsDir) &&
+    fs.readdirSync(listsDir).some((f) => f.endsWith(".md") && !f.startsWith("_"))
+  const [storiesLastmod, newsLastmod, listsLastmod] = await Promise.all([
+    liveEditorialLastmod("story"),
+    liveEditorialLastmod("news"),
+    Promise.resolve(liveListsLastmod()),
+  ])
+
   const filenames = listSitemapIndexFilenames({
     prioritySitemapCount: priorityExists ? 1 : 0,
     actorSitemapCount: actorCount,
     movieSitemapCount: movieCount,
     performanceSitemapCount: performanceCount,
-    listSitemapCount:
-      (manifest.listSitemapCount ?? 0) > 0 &&
-      fs.existsSync(path.join(SITEMAPS_DIR, "lists.xml"))
-        ? 1
-        : 0,
-    storySitemapCount:
-      (manifest.storySitemapCount ?? 0) > 0 &&
-      fs.existsSync(path.join(SITEMAPS_DIR, "stories.xml"))
-        ? 1
-        : 0,
-    newsSitemapCount:
-      (manifest.newsSitemapCount ?? 0) > 0 &&
-      fs.existsSync(path.join(SITEMAPS_DIR, "news.xml"))
-        ? 1
-        : 0,
+    listSitemapCount: hasLists ? 1 : 0,
+    storySitemapCount: storiesLastmod ? 1 : 0,
+    newsSitemapCount: newsLastmod ? 1 : 0,
   }).filter((name) => {
     if (name === "static.xml") {
       return fs.existsSync(path.join(SITEMAPS_DIR, "static.xml"))
@@ -125,10 +171,16 @@ export async function GET() {
     return true
   })
 
+  const liveLastmods: Record<string, string | null> = {
+    "stories.xml": storiesLastmod,
+    "news.xml": newsLastmod,
+    "lists.xml": listsLastmod,
+  }
+
   const entries: string[] = filenames.map((name) =>
     sitemapEntry(
       `${BASE_URL}/sitemaps/${name}`,
-      lastmodForFile(name, manifest.sitemapLastmods, genDate),
+      liveLastmods[name] ?? lastmodForFile(name, manifest.sitemapLastmods, genDate),
     ),
   )
 

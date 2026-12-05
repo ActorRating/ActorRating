@@ -13,7 +13,9 @@ import {
 
 const REPO = path.join(__dirname, "..", "..", "..", "..")
 const SITEMAP_ROUTE = path.join(REPO, "src", "app", "sitemap.xml", "route.ts")
+const SITEMAPS_CATCHALL = path.join(REPO, "src", "app", "sitemaps", "[...slug]", "route.ts")
 const GENERATE_SCRIPT = path.join(REPO, "scripts", "generate-sitemaps.ts")
+const SITE_JOURNAL = path.join(REPO, "src", "lib", "editorial", "daily-site-journal.ts")
 
 describe("priority sitemap helpers", () => {
   it("includes home, methodology, discover, craft, and Odyssey hub", () => {
@@ -78,5 +80,17 @@ describe("priority sitemap helpers", () => {
     expect(script).toMatch(/generatePriority/)
     expect(script).toMatch(/priority\.xml/)
     expect(script).toMatch(/userId" IS NOT NULL/)
+  })
+
+  it("stories/news catch-all is force-dynamic (not hour-long ISR) and publishes revalidate", () => {
+    const catchall = fs.readFileSync(SITEMAPS_CATCHALL, "utf-8")
+    const index = fs.readFileSync(SITEMAP_ROUTE, "utf-8")
+    const journal = fs.readFileSync(SITE_JOURNAL, "utf-8")
+    expect(catchall).toMatch(/export const dynamic = ['"]force-dynamic['"]/)
+    expect(catchall).not.toMatch(/export const revalidate\s*=/)
+    expect(catchall).toMatch(/loadAllStoriesAsync/)
+    expect(index).toMatch(/liveEditorialLastmod/)
+    expect(journal).toMatch(/revalidatePath\("\/sitemaps\/stories\.xml"\)/)
+    expect(journal).toMatch(/revalidatePath\("\/sitemap\.xml"\)/)
   })
 })
