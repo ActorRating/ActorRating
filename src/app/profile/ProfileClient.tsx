@@ -19,6 +19,8 @@ import {
 import { BouncingBallsLoader } from "@/components/ui/BouncingBallsLoader"
 import { UserBadges } from "@/components/dashboard/UserBadges"
 import { UserProgressBar } from "@/components/dashboard/UserProgressBar"
+import { InviteLinkCard } from "@/components/profile/InviteLinkCard"
+import { LeaderboardOptInCard } from "@/components/profile/LeaderboardOptInCard"
 
 type ProfileClientProps = {
   initialProfile?: { email?: string; username?: string | null } | null
@@ -209,6 +211,9 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
               <Link href="/rate" className="text-sm text-gray-400 hover:text-[#FFD700] transition-colors">
                 Rate a Performance
               </Link>
+              <Link href="/leaderboard" className="text-sm text-gray-400 hover:text-[#FFD700] transition-colors">
+                Weekly Leaderboard
+              </Link>
               {profile.username ? (
                 <Link href={`/u/${profile.username}`} className="text-sm text-gray-400 hover:text-[#FFD700] transition-colors">
                   View Public Profile
@@ -257,6 +262,16 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
                   </div>
                 </div>
               </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.25 }}
+              className="space-y-4 sm:space-y-6"
+            >
+              <InviteLinkCard />
+              <LeaderboardOptInCard />
             </motion.div>
 
             {/* Action Cards Grid */}
