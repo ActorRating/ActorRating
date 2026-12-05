@@ -6,9 +6,15 @@ export interface RateLimitConfig {
 }
 
 const RATE_LIMITS: Record<string, RateLimitConfig> = {
-  rating: { windowMs: 60 * 1000, maxRequests: 10 },
-  /** Hourly cap for rating writes per IP / anon / user identity */
-  ratingHourly: { windowMs: 60 * 60 * 1000, maxRequests: 20 },
+  /**
+   * Rating write burst window (signed-in keyed by user id; guests by IP).
+   * Sized so a normal human session never trips it (e.g. classmates on shared school IPs).
+   */
+  rating: { windowMs: 10 * 60 * 1000, maxRequests: 60 },
+  /** Anti-bot hourly ceiling for rating writes */
+  ratingHourly: { windowMs: 60 * 60 * 1000, maxRequests: 300 },
+  /** Share-image generation — kept separate so rating-submit tuning does not change it */
+  shareGenerate: { windowMs: 60 * 1000, maxRequests: 10 },
   byLookup: { windowMs: 60 * 1000, maxRequests: 120 },
   og: { windowMs: 60 * 1000, maxRequests: 60 },
   profileUpdate: { windowMs: 60 * 1000, maxRequests: 10 },
@@ -124,22 +130,30 @@ export async function checkRateLimitScopes(params: {
   return ipResult
 }
 
-/** Per-minute + hourly caps for rating submission endpoints. */
+/**
+ * Burst + hourly caps for rating submission endpoints.
+ * Signed-in users are keyed by user id only (not IP) so shared NAT/school IPs
+ * do not throttle classmates together. Guests remain IP-based (plus anon id).
+ */
 export async function checkRatingSubmissionLimits(params: {
   ip: string
   userId?: string | null
   anonId?: string | null
 }): Promise<{ allowed: boolean; remaining: number; resetTime: Date }> {
-  const minute = await checkRateLimit(params.ip, "rating")
-  if (!minute.allowed) return minute
+  if (params.userId) {
+    const burst = await checkRateLimitKey(`user:${params.userId}`, "rating")
+    if (!burst.allowed) return burst
+    return checkRateLimitKey(`user:${params.userId}`, "ratingHourly")
+  }
 
-  const hourly = await checkRateLimitScopes({
+  const burst = await checkRateLimit(params.ip, "rating")
+  if (!burst.allowed) return burst
+
+  return checkRateLimitScopes({
     ip: params.ip,
     action: "ratingHourly",
-    userId: params.userId,
     anonId: params.anonId,
   })
-  return hourly
 }
 
 export async function cleanupOldRateLimits() {
