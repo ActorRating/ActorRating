@@ -22,6 +22,7 @@ import { SuccessRateAnotherCarousel } from '@/components/rating/SuccessRateAnoth
 import { COMMENT_MAX_LENGTH } from '@/lib/validation/ratingComment'
 import { PerformanceReviewsSection } from '@/components/rating/PerformanceReviewsSection'
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
+import { LeaderboardOptInPrompt } from '@/components/rating/LeaderboardOptInPrompt'
 
 const GOLD = 'linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)'
 const DISPLAY = 'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif'
@@ -3314,6 +3315,10 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
               )}
             </div>
             )}
+            {user && progressData != null && (
+              <LeaderboardOptInPrompt ratingCount={progressData.ratingCount} />
+            )}
+
             {/* ── Progress bar + badges ────────────────────────────────────────── */}
             {user && progressData != null && (
               <div

@@ -23,6 +23,9 @@ import {
   issueInvites,
   redeemInvite,
 } from "@/lib/invites"
+import { readReferralCookie } from "@/lib/referral/cookie"
+import { attributePersonalInvite } from "@/lib/referral/service"
+import { REF_COOKIE } from "@/lib/referral/constants"
 
 const emailFrom = process.env.AUTH_EMAIL_FROM || process.env.EMAIL_FROM
 const emailServer = process.env.AUTH_EMAIL_SERVER || process.env.EMAIL_SERVER
@@ -73,6 +76,32 @@ async function getSignupUtmFromCookies() {
       signupUtmTerm: null,
       signupUtmContent: null,
     }
+  }
+}
+
+async function getReferralCodeFromCookie(): Promise<string | null> {
+  try {
+    const store = await cookies()
+    return readReferralCookie(store)
+  } catch {
+    return null
+  }
+}
+
+async function attributeReferralOnSignup(userId: string) {
+  try {
+    const refCode = await getReferralCodeFromCookie()
+    if (!refCode) return
+    await attributePersonalInvite({ inviteeId: userId, refCode })
+    // Clear the first-party ref cookie after attempting attribution.
+    try {
+      const store = await cookies()
+      store.set(REF_COOKIE, "", { path: "/", maxAge: 0 })
+    } catch {
+      /* cookie store may be read-only in some auth paths */
+    }
+  } catch (error) {
+    console.error("[auth] personal invite attribution failed:", error)
   }
 }
 
@@ -165,6 +194,7 @@ function createAdapter() {
           await redeemInvite({ code: pendingFields.inviteCode, userId: user.id })
         }
         await issueInvites(user.id)
+        await attributeReferralOnSignup(user.id)
 
         if (pendingFields.onboardingCompleted) {
           await clearPendingSignupCookie()
@@ -192,6 +222,7 @@ function createAdapter() {
           },
         })
         await issueInvites(user.id)
+        await attributeReferralOnSignup(user.id)
         return user
       }
     },
