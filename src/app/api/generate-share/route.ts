@@ -9,7 +9,7 @@ import { createUniqueShortCode } from '@/lib/shortlink'
 export async function POST(req: NextRequest) {
   try {
     const ip = req.headers.get('x-forwarded-for') || 'local'
-    const rate = await checkRateLimit(ip, 'rating')
+    const rate = await checkRateLimit(ip, 'shareGenerate')
     if (!rate.allowed) return new Response('Rate limit', { status: 429 })
 
     const body = await req.json().catch(() => null)
