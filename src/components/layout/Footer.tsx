@@ -90,6 +90,9 @@ export function Footer() {
               <Link href="/discover" className="text-sm text-[#666] hover:text-[#FFD700] transition-colors duration-200">
                 Discover
               </Link>
+              <Link href="/leaderboard" className="text-sm text-[#666] hover:text-[#FFD700] transition-colors duration-200">
+                Leaderboard
+              </Link>
               <Link href="/search" className="text-sm text-[#666] hover:text-[#FFD700] transition-colors duration-200">
                 Search
               </Link>
