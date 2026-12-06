@@ -30,7 +30,14 @@ import { HUB_ENABLED_SLUGS } from "../src/lib/movie-best-performances/hub-allowl
  * Bump when sitemap indexability logic changes — printed at gen start so
  * production logs prove which build is running (independent of Coolify env).
  */
-const SITEMAP_BUILD_ID = "priority-sitemap-v1-2026-11-14"
+const SITEMAP_BUILD_ID = "live-editorial-sitemaps-v1-2026-12-06"
+
+/**
+ * Served by `src/app/sitemaps/[...slug]/route.ts` (force-dynamic).
+ * Must never be written under public/sitemaps/ — Next serves public/ before
+ * the App Router, so a stale stories.xml would hide newly published dailies.
+ */
+const LIVE_EDITORIAL_SITEMAP_FILES = ["lists.xml", "stories.xml", "news.xml"] as const
 
 const REPO_ROOT = path.join(__dirname, "..")
 const LIVE_DIR = path.join(REPO_ROOT, "public", "sitemaps")
@@ -493,17 +500,19 @@ function collectListUrlEntries(): UrlEntry[] {
   return urls
 }
 
-function generateLists(outDir: string, lastmods: Record<string, string>): number {
+function generateLists(_outDir: string, lastmods: Record<string, string>): number {
   const urls = collectListUrlEntries()
-  writeXml(outDir, "lists.xml", buildUrlsetXml(urls))
+  // Do NOT write lists.xml into public/sitemaps — it would shadow the live route.
   recordLastmod(lastmods, "lists.xml", urls)
-  console.log(`    → ${urls.length} list URL(s)`)
+  console.log(
+    `    → ${urls.length} list URL(s) (live via /sitemaps/lists.xml; not written to public/)`,
+  )
   return urls.length > 0 ? 1 : 0
 }
 
 /** Curated /stories/[slug] or /news/[slug] pages from content/{stories|news}/*.md + SiteEditorial DB */
 async function generateEditorial(
-  outDir: string,
+  _outDir: string,
   folder: "stories" | "news",
   pathPrefix: "/stories" | "/news",
   fileName: "stories.xml" | "news.xml",
@@ -562,9 +571,13 @@ async function generateEditorial(
     }
   }
 
-  writeXml(outDir, fileName, buildUrlsetXml(urls))
+  // Do NOT write stories.xml / news.xml into public/sitemaps — a static file
+  // shadows /sitemaps/[...slug] and freezes at the last generate-sitemaps run
+  // while daily SiteEditorial publishes keep serving on /stories/<slug>.
   recordLastmod(lastmods, fileName, urls)
-  console.log(`    → ${urls.length} ${folder} URL(s)`)
+  console.log(
+    `    → ${urls.length} ${folder} URL(s) (live via /sitemaps/${fileName}; not written to public/)`,
+  )
   return urls.length > 0 ? 1 : 0
 }
 
@@ -1218,36 +1231,22 @@ function validateGeneratedSet(outDir: string): void {
   checkSeries("movies", movieSitemapCount)
   checkSeries("performances", performanceSitemapCount)
 
-  const listsXmlPath = path.join(outDir, "lists.xml")
-  if (listSitemapCount > 0) {
-    if (!fs.existsSync(listsXmlPath)) throw new Error("Missing lists.xml")
-    const listsXml = fs.readFileSync(listsXmlPath, "utf-8")
-    if (!listsXml.includes("<urlset")) throw new Error("lists.xml: missing urlset")
-    if (countUrlTags(listsXml) < 1) throw new Error("lists.xml: empty urlset")
-    if (!validateLocHosts(listsXml)) throw new Error("lists.xml: invalid loc")
+  // Editorial children are force-dynamic App Router routes — static copies must
+  // not exist or they win over /sitemaps/[...slug] and omit newly published dailies.
+  for (const name of LIVE_EDITORIAL_SITEMAP_FILES) {
+    if (fs.existsSync(path.join(outDir, name))) {
+      throw new Error(
+        `${name} must not be written to public/sitemaps (shadows live /sitemaps/${name})`,
+      )
+    }
   }
-
-  const storiesXmlPath = path.join(outDir, "stories.xml")
-  if (storySitemapCount > 0) {
-    if (!fs.existsSync(storiesXmlPath)) throw new Error("Missing stories.xml")
-    const storiesXml = fs.readFileSync(storiesXmlPath, "utf-8")
-    if (!storiesXml.includes("<urlset")) throw new Error("stories.xml: missing urlset")
-    if (countUrlTags(storiesXml) < 1) throw new Error("stories.xml: empty urlset")
-    if (!validateLocHosts(storiesXml)) throw new Error("stories.xml: invalid loc")
-  }
-
-  const newsXmlPath = path.join(outDir, "news.xml")
-  if (newsSitemapCount > 0) {
-    if (!fs.existsSync(newsXmlPath)) throw new Error("Missing news.xml")
-    const newsXml = fs.readFileSync(newsXmlPath, "utf-8")
-    if (!newsXml.includes("<urlset")) throw new Error("news.xml: missing urlset")
-    if (countUrlTags(newsXml) < 1) throw new Error("news.xml: empty urlset")
-    if (!validateLocHosts(newsXml)) throw new Error("news.xml: invalid loc")
+  if (listSitemapCount < 0 || storySitemapCount < 0 || newsSitemapCount < 0) {
+    throw new Error("Invalid editorial sitemap counts in manifest")
   }
 
   const files = fs.readdirSync(outDir)
   const allowed =
-    /^(_manifest\.json|priority\.xml|static\.xml|lists\.xml|stories\.xml|news\.xml|(actors|movies|performances)-\d+\.xml)$/
+    /^(_manifest\.json|priority\.xml|static\.xml|(actors|movies|performances)-\d+\.xml)$/
   for (const f of files) {
     if (!allowed.test(f)) {
       throw new Error(`Unexpected file in sitemap output: ${f}`)

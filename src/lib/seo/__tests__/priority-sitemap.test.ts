@@ -93,4 +93,23 @@ describe("priority sitemap helpers", () => {
     expect(journal).toMatch(/revalidatePath\("\/sitemaps\/stories\.xml"\)/)
     expect(journal).toMatch(/revalidatePath\("\/sitemap\.xml"\)/)
   })
+
+  it("generate-sitemaps does not write editorial XML into public/ (would shadow live routes)", () => {
+    const script = fs.readFileSync(GENERATE_SCRIPT, "utf-8")
+    const catchall = fs.readFileSync(SITEMAPS_CATCHALL, "utf-8")
+
+    // Live evidence: public/sitemaps/stories.xml is served with etag/last-modified
+    // and freezes newly published dailies even when the catch-all is force-dynamic.
+    expect(script).toMatch(/LIVE_EDITORIAL_SITEMAP_FILES/)
+    expect(script).toMatch(/Do NOT write lists\.xml/)
+    expect(script).toMatch(/Do NOT write stories\.xml \/ news\.xml/)
+    expect(script).not.toMatch(/writeXml\(\s*(?:outDir|_outDir)\s*,\s*["']lists\.xml["']/)
+    expect(script).not.toMatch(/writeXml\(\s*(?:outDir|_outDir)\s*,\s*fileName/)
+    expect(script).toMatch(
+      /must not be written to public\/sitemaps \(shadows live \/sitemaps\//,
+    )
+
+    expect(catchall).toMatch(/must NOT write stories\.xml \/ news\.xml \/ lists\.xml/)
+    expect(catchall).toMatch(/generateStoriesSitemap|loadAllStoriesAsync/)
+  })
 })
