@@ -2,6 +2,7 @@ import NextAuth from "next-auth"
 import { authConfig } from "./src/auth.config"
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
+import { publicSiteUrl } from "./src/lib/site-url"
 
 const { auth } = NextAuth(authConfig)
 
@@ -18,10 +19,11 @@ const CASE_SENSITIVE_SLUG_ROUTES = /^\/(actors|movies|rate)\/./
 export default auth((req: NextRequest & { auth: unknown }) => {
   const path = req.nextUrl.pathname
   if (path === "/auth/login" || path.startsWith("/auth/login/")) {
-    return NextResponse.redirect(new URL("/auth/signin", req.url))
+    // Public origin — req.url can be the internal bind address behind Traefik.
+    return NextResponse.redirect(publicSiteUrl("/auth/signin"))
   }
   if (path === "/auth/signup" || path.startsWith("/auth/signup/")) {
-    return NextResponse.redirect(new URL("/auth/register", req.url))
+    return NextResponse.redirect(publicSiteUrl("/auth/register"))
   }
 
   // Slugs/ids are lowercase (slugs from createSlug, ids are cuids). An uppercase
@@ -38,8 +40,8 @@ export default auth((req: NextRequest & { auth: unknown }) => {
     )
   }
   if (lowerPath !== path) {
-    const url = req.nextUrl.clone()
-    url.pathname = lowerPath
+    const url = publicSiteUrl(lowerPath)
+    url.search = req.nextUrl.search
     return NextResponse.redirect(url, 308)
   }
 

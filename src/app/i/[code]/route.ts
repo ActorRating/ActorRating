@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { findInviterIdByCode } from "@/lib/referral/service"
 import { setReferralCookie } from "@/lib/referral/cookie"
 import { normalizePersonalInviteCode } from "@/lib/referral/code"
+import { publicSiteUrl } from "@/lib/site-url"
 
 /**
  * Personal invite link: /i/<code>
@@ -16,7 +17,8 @@ export async function GET(
 ) {
   const { code: raw } = await params
   const code = normalizePersonalInviteCode(raw)
-  const home = new URL("/", req.url)
+  // Use the public origin — req.url is the internal bind address behind Traefik.
+  const home = publicSiteUrl("/")
 
   const response = NextResponse.redirect(home, 302)
 

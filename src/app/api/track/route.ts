@@ -4,6 +4,7 @@ import {
   arSrcCookieOptions,
   normalizeAcquisitionSource,
 } from "@/lib/tracking/source"
+import { publicSiteUrl } from "@/lib/site-url"
 
 /**
  * Acquisition short link: /api/track?src=tiktok|instagram|youtube|x
@@ -15,7 +16,8 @@ export async function GET(req: Request) {
   const url = new URL(req.url)
   const src = normalizeAcquisitionSource(url.searchParams.get("src"))
 
-  const dest = new URL("/", req.url)
+  // Public origin — req.url is the internal bind address behind Traefik.
+  const dest = publicSiteUrl("/")
   if (src) {
     dest.searchParams.set("src", src)
   }
