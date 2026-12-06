@@ -104,6 +104,11 @@ function generateListsSitemap(): string {
  *
  * force-dynamic: Coolify/self-hosted Next does not reliably time-revalidate ISR route
  * handlers, so `revalidate = 3600` left stories.xml frozen at deploy until restart.
+ *
+ * Critical: generate-sitemaps must NOT write stories.xml / news.xml / lists.xml under
+ * public/sitemaps/. Next serves public/ before this App Router handler, so a static
+ * copy from the last cron/boot run would shadow this route and omit newly published
+ * SiteEditorial dailies until the next generate-sitemaps (or redeploy).
  */
 export async function GET(
   _request: NextRequest,
