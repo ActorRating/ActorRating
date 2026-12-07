@@ -4,7 +4,7 @@
  */
 
 import type { PrismaClient } from "@prisma/client"
-import { isHubEnabledSlug } from "@/lib/movie-best-performances/hub-allowlist"
+import { isHubEnabled } from "@/lib/movie-best-performances/hub-allowlist"
 import { comparePerformanceSeoRows } from "@/lib/rate-page-canonical-perf"
 import { computeCommunityStatsFromRatings } from "@/lib/ratings/community-stats"
 import {
@@ -123,8 +123,9 @@ export async function loadMovieBestPerformancesHub(
   prisma: PrismaClient,
   slug: string,
 ): Promise<MovieBestPerformancesHub | null> {
-  // Thin-index guard: non-allowlisted slugs never hit the database.
-  if (!isHubEnabledSlug(slug)) return null
+  // Thin-index guard: override or DB threshold (≥3 roles with ≥3 signed-in ratings).
+  // Cheap eligibility query before the full hub load.
+  if (!(await isHubEnabled(prisma, slug))) return null
 
   const movie = await prisma.movie.findFirst({
     where: { OR: [{ slug }, { id: slug }] },

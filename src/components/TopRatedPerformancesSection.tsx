@@ -96,6 +96,7 @@ export async function DiscoverTopRatedPerformancesSection() {
  */
 export async function HomeTopRatedLinksSection() {
   if (isStaticProductionBuild()) return null
+  // Featured homepage CTA: Odyssey remains override-enabled; path helper uses override when no set passed.
   const hubPath = hubBestPerformancesPath("the-odyssey-2026")
   const rows = await getTopRatedPerformancesBySignedIn({
     limit: 6,

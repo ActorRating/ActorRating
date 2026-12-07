@@ -4,7 +4,10 @@
 import "server-only"
 import { prisma } from "@/lib/prisma"
 import { isRatePageIndexable } from "@/lib/rate-page-seo"
-import { hubBestPerformancesPath } from "@/lib/movie-best-performances/hub-allowlist"
+import {
+  hubBestPerformancesPath,
+  loadEnabledHubSlugSet,
+} from "@/lib/movie-best-performances/hub-allowlist"
 import type { ListEntryFrontmatter } from "./load-lists"
 
 const SYSTEM_USER_ID = "uuid-from-auth-users"
@@ -59,6 +62,7 @@ export async function enrichListEntries(
   listSlug: string,
 ): Promise<EnrichedListEntry[]> {
   const out: EnrichedListEntry[] = []
+  const enabledHubs = await loadEnabledHubSlugSet(prisma)
 
   for (const entry of entries) {
     const [actor, movie] = await Promise.all([
@@ -168,7 +172,7 @@ export async function enrichListEntries(
       movieCriticAggregate:
         typeof movie.tmdbRating === "number" ? movie.tmdbRating : null,
       actorPath: `/actors/${actorSlug}`,
-      hubPath: hubBestPerformancesPath(movieSlug),
+      hubPath: hubBestPerformancesPath(movieSlug, enabledHubs),
       ratePath: `/rate/${movie.slug ?? movie.id}/${actor.slug ?? actor.id}`,
       communityAvg10,
       communityRatingCount,

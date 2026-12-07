@@ -8,11 +8,16 @@ import type { StaticSitemapUrl } from "@/lib/seo/static-sitemap-urls"
 
 /**
  * Static pages called out for the priority child sitemap:
- * home, methodology, discover, craft dimensions, Odyssey hub.
+ * home, methodology, discover, craft dimensions, enabled hubs.
  * (lists are added separately from content/lists.)
+ *
+ * @param hubSlugs Enabled hub slugs (DB-eligible ∪ override). Defaults to override
+ *   only for sync unit tests without a DB.
  */
-export function listPriorityStaticSitemapPaths(): StaticSitemapUrl[] {
-  const hubs: StaticSitemapUrl[] = HUB_ENABLED_SLUGS.map((slug) => ({
+export function listPriorityStaticSitemapPaths(
+  hubSlugs: readonly string[] = HUB_ENABLED_SLUGS,
+): StaticSitemapUrl[] {
+  const hubs: StaticSitemapUrl[] = [...new Set(hubSlugs)].map((slug) => ({
     path: `/movies/${slug}/best-performances`,
     changeFrequency: "hourly" as const,
     priority: 0.95,

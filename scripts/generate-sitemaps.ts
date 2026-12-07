@@ -29,15 +29,15 @@ import {
   shouldIncludeRateUrlInPrioritySitemap,
 } from "../src/lib/seo/indexable"
 import {
-  HUB_ENABLED_SLUGS,
-  isHubEnabledSlug,
+  listEligibleHubMovies,
+  listEnabledHubSlugs,
 } from "../src/lib/movie-best-performances/hub-allowlist"
 
 /**
  * Bump when sitemap indexability logic changes — printed at gen start so
  * production logs prove which build is running (independent of Coolify env).
  */
-const SITEMAP_BUILD_ID = "indexable-only-sitemaps-v2-2026-12-07"
+const SITEMAP_BUILD_ID = "data-driven-hubs-v1-2026-12-07"
 
 /**
  * Served by `src/app/sitemaps/[...slug]/route.ts` (force-dynamic).
@@ -465,8 +465,9 @@ function generateStatic(
   outDir: string,
   lastmods: Record<string, string>,
   activityFallback: Date,
+  hubSlugs: readonly string[],
 ): void {
-  const urls: UrlEntry[] = listStaticSitemapPaths().map((entry) => ({
+  const urls: UrlEntry[] = listStaticSitemapPaths(hubSlugs).map((entry) => ({
     url: entry.path === "/" ? BASE_URL : `${BASE_URL}${entry.path}`,
     lastModified: staticPathLastmod(entry.path, activityFallback),
     changeFrequency: entry.changeFrequency,
@@ -624,9 +625,11 @@ async function generatePriority(
   outDir: string,
   lastmods: Record<string, string>,
   activityFallback: Date,
+  hubSlugs: readonly string[],
 ): Promise<number> {
   const urls: UrlEntry[] = []
   const seen = new Set<string>()
+  const enabledHubs = new Set(hubSlugs)
   const push = (entry: UrlEntry) => {
     if (seen.has(entry.url)) return
     seen.add(entry.url)
@@ -637,11 +640,11 @@ async function generatePriority(
   let rateSkippedNotIndexable = 0
   let rateSkippedInPerformances = 0
 
-  for (const entry of listPriorityStaticSitemapPaths()) {
-    // Hubs: only advertise when the movie exists (same gate as hub robots).
+  for (const entry of listPriorityStaticSitemapPaths(hubSlugs)) {
+    // Hubs: only advertise when enabled (DB threshold ∪ override) and movie exists.
     if (entry.path.includes("/best-performances")) {
       const slug = entry.path.split("/")[2]
-      if (!slug || !isHubEnabledSlug(slug)) {
+      if (!slug || !enabledHubs.has(slug)) {
         continue
       }
       const hubMovie = await prisma.movie.findFirst({
@@ -1271,7 +1274,7 @@ function validateLocHosts(xml: string): boolean {
   return true
 }
 
-function validateGeneratedSet(outDir: string): void {
+function validateGeneratedSet(outDir: string, hubSlugs: readonly string[]): void {
   if (!fs.existsSync(path.join(outDir, "static.xml"))) {
     throw new Error("Missing static.xml")
   }
@@ -1298,7 +1301,7 @@ function validateGeneratedSet(outDir: string): void {
   const staticUrls = countUrlTags(staticXml)
   if (staticUrls < 1) throw new Error("static.xml: no URLs")
   if (!validateLocHosts(staticXml)) throw new Error("static.xml: invalid loc")
-  for (const slug of HUB_ENABLED_SLUGS) {
+  for (const slug of hubSlugs) {
     const hubLoc = `${BASE_URL}/movies/${slug}/best-performances`
     const hubHits = staticXml.split(hubLoc).length - 1
     if (hubHits !== 1) {
@@ -1313,7 +1316,7 @@ function validateGeneratedSet(outDir: string): void {
     if (!priorityXml.includes("<urlset")) throw new Error("priority.xml: missing urlset")
     if (countUrlTags(priorityXml) < 1) throw new Error("priority.xml: empty urlset")
     if (!validateLocHosts(priorityXml)) throw new Error("priority.xml: invalid loc")
-    for (const slug of HUB_ENABLED_SLUGS) {
+    for (const slug of hubSlugs) {
       const hubLoc = `${BASE_URL}/movies/${slug}/best-performances`
       if (!priorityXml.includes(`<loc>${hubLoc}</loc>`)) {
         throw new Error(`priority.xml: missing hub loc ${hubLoc}`)
@@ -1430,8 +1433,26 @@ async function generateAllInto(outDir: string): Promise<void> {
   const sitemapLastmods: Record<string, string> = {}
   const activityFallback = await siteSignedInActivityFallback()
 
-  const prioritySitemapCount = await generatePriority(outDir, sitemapLastmods, activityFallback)
-  generateStatic(outDir, sitemapLastmods, activityFallback)
+  const eligibleHubs = await listEligibleHubMovies(prisma)
+  const hubSlugs = await listEnabledHubSlugs(prisma)
+  console.log(
+    `[sitemap] Best-performances hubs: ${eligibleHubs.length} DB-eligible` +
+      ` (threshold ≥3 roles with ≥3 signed-in ratings); ${hubSlugs.length} enabled (∪ override)`,
+  )
+  for (const hub of eligibleHubs) {
+    console.log(
+      `[sitemap]   hub eligible: /movies/${hub.slug}/best-performances` +
+        ` (${hub.title} ${hub.year}, ${hub.qualifyingRoleCount} qualifying roles)`,
+    )
+  }
+
+  const prioritySitemapCount = await generatePriority(
+    outDir,
+    sitemapLastmods,
+    activityFallback,
+    hubSlugs,
+  )
+  generateStatic(outDir, sitemapLastmods, activityFallback, hubSlugs)
   const actorSitemapCount = await generateActors(outDir, sitemapLastmods)
   const movieSitemapCount = await generateMovies(outDir, sitemapLastmods)
   const performanceSitemapCount = await generatePerformances(outDir, sitemapLastmods)
@@ -1462,7 +1483,7 @@ async function generateAllInto(outDir: string): Promise<void> {
     sitemapLastmods,
   })
 
-  validateGeneratedSet(outDir)
+  validateGeneratedSet(outDir, hubSlugs)
 
   const ms = Date.now() - t0
   console.log(`[sitemap] Generation + validation finished in ${ms}ms`)
@@ -1489,8 +1510,9 @@ async function main(): Promise<void> {
     ensureDir(LIVE_DIR)
     const sitemapLastmods: Record<string, string> = {}
     const activityFallback = await siteSignedInActivityFallback()
-    const pr = await generatePriority(LIVE_DIR, sitemapLastmods, activityFallback)
-    generateStatic(LIVE_DIR, sitemapLastmods, activityFallback)
+    const hubSlugs = await listEnabledHubSlugs(prisma)
+    const pr = await generatePriority(LIVE_DIR, sitemapLastmods, activityFallback, hubSlugs)
+    generateStatic(LIVE_DIR, sitemapLastmods, activityFallback, hubSlugs)
     const a = await generateActors(LIVE_DIR, sitemapLastmods)
     const m = await generateMovies(LIVE_DIR, sitemapLastmods)
     const p = await generatePerformances(LIVE_DIR, sitemapLastmods)

@@ -15,7 +15,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react"
 import { HomeLayout } from "@/components/layout"
 import { OdysseyHubTracker } from "@/components/analytics/OdysseyHubTracker"
 import { OdysseyForestStill } from "@/components/hero/OdysseyForestStill"
-import { isHubEnabledSlug } from "@/lib/movie-best-performances/hub-allowlist"
+import { isHubEnabled } from "@/lib/movie-best-performances/hub-allowlist"
 import { buildHubAnswerFirst } from "@/lib/movie-best-performances/hub-answer-first"
 import { loadMovieBestPerformancesHub } from "@/lib/movie-best-performances/load-hub"
 import { RANKING_PLAIN_SENTENCE } from "@/lib/movie-best-performances/ranking"
@@ -47,7 +47,8 @@ type Props = { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  if (!isHubEnabledSlug(slug)) notFound()
+  // Non-hub URLs must 404 with no canonical (movie metadata lives on the movie page).
+  if (!(await isHubEnabled(prisma, slug))) notFound()
 
   const movie = await prisma.movie.findFirst({
     where: { OR: [{ slug }, { id: slug }] },
@@ -98,7 +99,7 @@ function upgradePosterThumb(url?: string | null): string | null {
 
 export default async function BestPerformancesHubPage({ params }: Props) {
   const { slug } = await params
-  if (!isHubEnabledSlug(slug)) notFound()
+  if (!(await isHubEnabled(prisma, slug))) notFound()
 
   const hub = await loadMovieBestPerformancesHub(prisma, slug)
   if (!hub) notFound()
