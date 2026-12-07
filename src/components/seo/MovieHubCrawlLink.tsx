@@ -1,13 +1,11 @@
 import Link from "next/link"
-import { hubBestPerformancesPath } from "@/lib/movie-best-performances/hub-allowlist"
 
 /**
  * Visible SSR internal link to a best-performances hub.
- * Renders nothing unless `slug` is in HUB_ENABLED_SLUGS.
+ * Parent only renders this when the slug is hub-enabled (DB threshold or override).
  */
 export default function MovieHubCrawlLink({ slug }: { slug: string }) {
-  const href = hubBestPerformancesPath(slug)
-  if (!href) return null
+  const href = `/movies/${slug}/best-performances`
 
   return (
     <p className="mx-auto max-w-3xl px-4 py-3 text-center text-sm leading-relaxed text-zinc-300 sm:px-6">

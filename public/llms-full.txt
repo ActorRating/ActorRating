@@ -30,7 +30,7 @@ Full detail: https://actorrating.com/methodology
 
 ## Enabled best-performances hubs (index)
 
-Same allowlist source as hub pages (`HUB_ENABLED_SLUGS` / hub-allowlist). Titles below are the real film titles for currently enabled hubs.
+Same DB-driven enablement source as hub pages (eligible films ∪ override). Titles below are the real film titles for currently enabled hubs.
 
 - [The Odyssey (2026) — best performances hub](https://actorrating.com/movies/the-odyssey-2026/best-performances)
 

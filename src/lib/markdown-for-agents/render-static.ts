@@ -16,7 +16,7 @@ import {
   COMMUNITY_STAT_FIELDS,
 } from "@/lib/ratings/community-stats"
 import { getPublicSiteOrigin } from "@/lib/site-url"
-import { HUB_ENABLED_SLUGS } from "@/lib/movie-best-performances/hub-allowlist"
+import { listEnabledHubPaths } from "@/lib/movie-best-performances/hub-allowlist"
 
 function origin(): string {
   return getPublicSiteOrigin()
@@ -74,8 +74,9 @@ function loadListIndexEntries(): ListIndexEntry[] {
 
 export function renderHomeMarkdown(): string {
   const base = origin()
-  const hubs = HUB_ENABLED_SLUGS.map(
-    (slug) => `- [${base}/movies/${slug}/best-performances](${base}/movies/${slug}/best-performances)`,
+  // Sync path uses override-default listEnabledHubPaths; runtime HTML hubs use DB.
+  const hubs = listEnabledHubPaths().map(
+    (href) => `- [${base}${href}](${base}${href})`,
   )
   return [
     "# ActorRating",

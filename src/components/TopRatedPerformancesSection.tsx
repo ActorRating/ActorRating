@@ -127,6 +127,7 @@ export async function DiscoverTopRatedPerformancesSection() {
 export async function HomeTopRatedLinksSection() {
   if (isStaticProductionBuild()) return null
 
+  // Hubs from DB-driven enablement (∪ override); same source as hub routes / llms.txt.
   let hubs: Awaited<ReturnType<typeof loadEnabledHubLinks>> = []
   try {
     hubs = await loadEnabledHubLinks(prisma)

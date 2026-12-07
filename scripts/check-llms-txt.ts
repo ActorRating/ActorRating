@@ -58,7 +58,9 @@ async function fetchText(
       redirect: "follow",
       headers: {
         "user-agent": "ActorRating-llms-check/1.0",
-        accept: "text/plain,text/markdown,text/html,*/*",
+        // Prefer HTML: Accept text/markdown would hit agent-markdown negotiation
+        // and 404 paths that have no Markdown corpus (discover/stories/news).
+        accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
       },
     })
     const body = await res.text()

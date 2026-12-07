@@ -18,6 +18,8 @@ jest.mock("@/lib/prisma", () => ({
     rating: {
       findMany: jest.fn(),
     },
+    // listEligibleHubMovies — empty means only HUB_ENABLED_SLUGS override applies
+    $queryRaw: jest.fn().mockResolvedValue([]),
   },
 }))
 

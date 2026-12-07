@@ -1,6 +1,6 @@
 /**
  * Generate public/llms.txt and public/llms-full.txt (plus .well-known copies)
- * from the hub allowlist and curated lists — same sources as hub pages /lists.
+ * from DB-driven hub enablement and curated lists — same sources as hub pages /lists.
  *
  * Production (Docker): runs on container start via docker-entrypoint.sh after
  * sitemaps, so "Last updated" and enabled hubs stay current without a hand edit.
@@ -9,12 +9,16 @@
  *        npx tsx scripts/generate-llms-txt.ts --offline-hub-titles
  *
  * --offline-hub-titles: when DATABASE_URL is unavailable, resolve hub titles by
- * fetching the live hub HTML (read-only). Never invents titles.
+ * fetching the live hub HTML for override slugs (read-only). Never invents titles.
  */
 
 import * as fs from "fs"
 import * as path from "path"
-import { HUB_ENABLED_SLUGS } from "../src/lib/movie-best-performances/hub-allowlist"
+import {
+  HUB_ENABLED_SLUGS,
+  listEligibleHubMovies,
+  listEnabledHubSlugs,
+} from "../src/lib/movie-best-performances/hub-allowlist"
 import { isHubPageIndexable } from "../src/lib/seo/indexable"
 import {
   buildLlmsFullTxt,
@@ -68,8 +72,34 @@ async function loadHubsFromDb(): Promise<LlmsHubEntry[] | null> {
   const { PrismaClient } = await import("@prisma/client")
   const prisma = new PrismaClient()
   try {
+    const [slugs, eligible] = await Promise.all([
+      listEnabledHubSlugs(prisma),
+      listEligibleHubMovies(prisma),
+    ])
+    console.log(
+      `[llms] DB-driven hubs: ${eligible.length} eligible; ${slugs.length} enabled (∪ override)`,
+    )
+    for (const row of eligible) {
+      console.log(
+        `[llms]   eligible: ${row.slug} (${row.title} ${row.year}, ${row.qualifyingRoleCount} qualifying roles)`,
+      )
+    }
+
+    const titleBySlug = new Map(
+      eligible.map((row) => [row.slug, row] as const),
+    )
     const hubs: LlmsHubEntry[] = []
-    for (const slug of HUB_ENABLED_SLUGS) {
+    for (const slug of slugs) {
+      const fromEligible = titleBySlug.get(slug)
+      if (fromEligible) {
+        hubs.push({
+          slug: fromEligible.slug,
+          title: fromEligible.title,
+          year: fromEligible.year ?? null,
+        })
+        continue
+      }
+      // Override-only slug: load title from Movie row (never invent).
       const movie = await prisma.movie.findFirst({
         where: { OR: [{ slug }, { id: slug }] },
         select: { title: true, year: true, slug: true, isFeaturette: true },
@@ -93,6 +123,10 @@ async function loadHubsFromDb(): Promise<LlmsHubEntry[] | null> {
   }
 }
 
+/**
+ * Offline fallback: probe override slugs on the live site (read-only).
+ * Full DB-driven discovery requires DATABASE_URL.
+ */
 async function loadHubsFromLiveHtml(): Promise<LlmsHubEntry[]> {
   const hubs: LlmsHubEntry[] = []
   for (const slug of HUB_ENABLED_SLUGS) {

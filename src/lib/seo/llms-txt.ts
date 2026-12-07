@@ -1,9 +1,10 @@
 /**
  * Pure builders for /llms.txt and /llms-full.txt.
  *
- * Hub entries must come from the same allowlist source as hub pages
- * (`HUB_ENABLED_SLUGS` / hub-allowlist). List entries come from content/lists.
- * Callers supply real titles — this module does not invent counts or facts.
+ * Hub entries must come from the same enablement source as hub pages
+ * (DB-driven eligible ∪ `HUB_ENABLED_SLUGS` override). List entries come from
+ * content/lists. Callers supply real titles — this module does not invent
+ * counts or facts.
  */
 
 export type LlmsHubEntry = {
@@ -211,7 +212,7 @@ export function buildLlmsFullTxt(input: LlmsTxtInput): string {
     "",
     "## Enabled best-performances hubs (index)",
     "",
-    "Same allowlist source as hub pages (`HUB_ENABLED_SLUGS` / hub-allowlist). Titles below are the real film titles for currently enabled hubs.",
+    "Same DB-driven enablement source as hub pages (eligible films ∪ override). Titles below are the real film titles for currently enabled hubs.",
     "",
     hubIndex,
     "",

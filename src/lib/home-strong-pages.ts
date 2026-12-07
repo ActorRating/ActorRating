@@ -4,9 +4,10 @@
  */
 import type { PrismaClient } from "@prisma/client"
 import {
-  HUB_ENABLED_SLUGS,
   hubBestPerformancesPath,
+  listEligibleHubMovies,
   listEnabledHubPaths,
+  listEnabledHubSlugs,
 } from "@/lib/movie-best-performances/hub-allowlist"
 import { isHubPageIndexable } from "@/lib/seo/indexable"
 
@@ -46,31 +47,48 @@ export function latestStoryLinksFrom(
 
 /**
  * Enabled hubs with honest titles from the DB (no invented names).
- * Skips allowlisted slugs whose movie row is missing or a featurette.
+ * Uses the same DB-driven enablement gate as hub routes (eligible ∪ override).
+ * Skips slugs whose movie row is missing or a featurette.
  */
 export async function loadEnabledHubLinks(
   prisma: PrismaClient,
 ): Promise<StrongPageLink[]> {
+  const [slugs, eligible] = await Promise.all([
+    listEnabledHubSlugs(prisma),
+    listEligibleHubMovies(prisma),
+  ])
+  const titleBySlug = new Map(
+    eligible.map((row) => [row.slug, { title: row.title, year: row.year }] as const),
+  )
+
   const links: StrongPageLink[] = []
-  for (const slug of HUB_ENABLED_SLUGS) {
-    const href = hubBestPerformancesPath(slug)
+  for (const slug of slugs) {
+    const href = hubBestPerformancesPath(slug, new Set(slugs))
     if (!href) continue
-    const movie = await prisma.movie.findFirst({
-      where: { OR: [{ slug }, { id: slug }] },
-      select: { title: true, year: true, isFeaturette: true, slug: true },
-    })
-    if (!movie || !isHubPageIndexable(!movie.isFeaturette)) continue
-    const yearPart = movie.year ? ` (${movie.year})` : ""
+
+    let title = titleBySlug.get(slug)?.title
+    let year = titleBySlug.get(slug)?.year ?? null
+    if (!title) {
+      const movie = await prisma.movie.findFirst({
+        where: { OR: [{ slug }, { id: slug }] },
+        select: { title: true, year: true, isFeaturette: true, slug: true },
+      })
+      if (!movie || !isHubPageIndexable(!movie.isFeaturette)) continue
+      title = movie.title
+      year = movie.year ?? null
+    }
+
+    const yearPart = year != null ? ` (${year})` : ""
     links.push({
       href,
-      label: `Best performances in ${movie.title}${yearPart}`,
+      label: `Best performances in ${title}${yearPart}`,
     })
   }
   return links
 }
 
 /**
- * Static fallback when Prisma is unavailable: paths only.
+ * Static fallback when Prisma is unavailable: override paths only.
  * Neutral label — never invent a film title from the slug.
  */
 export function enabledHubLinksWithoutDb(): StrongPageLink[] {

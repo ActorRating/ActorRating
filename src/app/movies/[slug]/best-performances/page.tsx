@@ -15,7 +15,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react"
 import { HomeLayout } from "@/components/layout"
 import { OdysseyHubTracker } from "@/components/analytics/OdysseyHubTracker"
 import { OdysseyForestStill } from "@/components/hero/OdysseyForestStill"
-import { isHubEnabledSlug } from "@/lib/movie-best-performances/hub-allowlist"
+import { isHubEnabled } from "@/lib/movie-best-performances/hub-allowlist"
 import { buildHubAnswerFirst } from "@/lib/movie-best-performances/hub-answer-first"
 import { loadMovieBestPerformancesHub } from "@/lib/movie-best-performances/load-hub"
 import { RANKING_PLAIN_SENTENCE } from "@/lib/movie-best-performances/ranking"
@@ -47,14 +47,21 @@ type Props = { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  if (!isHubEnabledSlug(slug)) notFound()
+  // Non-hub: return metadata with no canonical (do not call notFound() here —
+  // that can still surface a parent/sibling canonical). The page body 404s.
+  if (!(await isHubEnabled(prisma, slug))) {
+    return {
+      title: "Not Found",
+      robots: { index: false, follow: false },
+    }
+  }
 
   const movie = await prisma.movie.findFirst({
     where: { OR: [{ slug }, { id: slug }] },
     select: { title: true, year: true, slug: true, posterUrl: true, isFeaturette: true },
   })
   if (!movie || movie.isFeaturette) {
-    return { title: "Not Found", robots: { index: false, follow: true } }
+    return { title: "Not Found", robots: { index: false, follow: false } }
   }
 
   const yearPart = movie.year ? ` (${movie.year})` : ""
@@ -98,7 +105,7 @@ function upgradePosterThumb(url?: string | null): string | null {
 
 export default async function BestPerformancesHubPage({ params }: Props) {
   const { slug } = await params
-  if (!isHubEnabledSlug(slug)) notFound()
+  if (!(await isHubEnabled(prisma, slug))) notFound()
 
   const hub = await loadMovieBestPerformancesHub(prisma, slug)
   if (!hub) notFound()

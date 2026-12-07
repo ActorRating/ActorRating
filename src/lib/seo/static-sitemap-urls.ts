@@ -1,6 +1,6 @@
 /**
  * Canonical static sitemap URL list (no DB). Used by scripts/generate-sitemaps.ts
- * and unit tests so hub allowlist entries stay in sync with public/sitemaps/static.xml.
+ * and unit tests. Pass enabled hub slugs from the DB (plus override) at generate time.
  */
 
 import { HUB_ENABLED_SLUGS } from "@/lib/movie-best-performances/hub-allowlist"
@@ -18,9 +18,15 @@ export type StaticSitemapUrl = {
   priority: number
 }
 
-/** Path-only entries (leading slash). Auth / search / bare /rate are excluded (noindex). */
-export function listStaticSitemapPaths(): StaticSitemapUrl[] {
-  const hubPaths: StaticSitemapUrl[] = HUB_ENABLED_SLUGS.map((slug) => ({
+/**
+ * Path-only entries (leading slash). Auth / search / bare /rate are excluded (noindex).
+ * @param hubSlugs Enabled hub slugs (DB-eligible ∪ override). Defaults to override only
+ *   for sync unit tests without a DB.
+ */
+export function listStaticSitemapPaths(
+  hubSlugs: readonly string[] = HUB_ENABLED_SLUGS,
+): StaticSitemapUrl[] {
+  const hubPaths: StaticSitemapUrl[] = [...new Set(hubSlugs)].map((slug) => ({
     path: `/movies/${slug}/best-performances`,
     changeFrequency: "hourly" as const,
     priority: 0.85,
@@ -49,15 +55,22 @@ export function listStaticSitemapPaths(): StaticSitemapUrl[] {
 }
 
 /** Absolute loc URLs for a given origin (no trailing slash on base). */
-export function listStaticSitemapLocs(baseUrl: string): string[] {
+export function listStaticSitemapLocs(
+  baseUrl: string,
+  hubSlugs?: readonly string[],
+): string[] {
   const base = baseUrl.replace(/\/$/, "")
-  return listStaticSitemapPaths().map((e) =>
+  return listStaticSitemapPaths(hubSlugs).map((e) =>
     e.path === "/" ? base : `${base}${e.path}`,
   )
 }
 
 /** Count of a specific path in the static list (should be 1 for each hub). */
-export function countStaticSitemapPath(path: string): number {
+export function countStaticSitemapPath(
+  path: string,
+  hubSlugs?: readonly string[],
+): number {
   const normalized = path.startsWith("/") ? path : `/${path}`
-  return listStaticSitemapPaths().filter((e) => e.path === normalized).length
+  return listStaticSitemapPaths(hubSlugs).filter((e) => e.path === normalized)
+    .length
 }
