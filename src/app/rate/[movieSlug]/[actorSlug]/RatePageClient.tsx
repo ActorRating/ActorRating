@@ -337,7 +337,11 @@ export default function RatePageClient({
     // actor.id and movie.id come from initialActor/initialMovie props so this
     // runs on the very first render cycle with no extra waiting.
     if (!actor?.id || !movie?.id) return
-    fetch(`/api/ratings/community-stats?actorId=${actor.id}&movieId=${movie.id}`)
+    // cache: 'no-store' — avoid CDN s-maxage/stale-while-revalidate serving an older
+    // count/avg than the SSR CrawlShell (same getCommunityStatsForPair query).
+    fetch(`/api/ratings/community-stats?actorId=${actor.id}&movieId=${movie.id}`, {
+      cache: 'no-store',
+    })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!data) return
@@ -449,9 +453,17 @@ export default function RatePageClient({
 
   // Wait until NextAuth finishes resolving — otherwise user is briefly null while authenticated,
   // we mount the rating UI, then unmount when session resolves (flash + fragile teardown in prod).
+  // Exception: when the server already resolved the pair (initialMovie/initialActor), do not emit
+  // a crawler-visible "Loading rating page..." placeholder into the HTML — RatePageCrawlShell
+  // below carries the SSR summary. Still wait on auth before showing the form for personalization.
+  const hasServerResolvedPair = Boolean(initialMovie && initialActor)
   const formReady = !authLoading && !loading && (!user || ratingCheckDone)
 
   if (!formReady) {
+    // Silent shell when SSR already has the pair — avoids thin "Loading rating page" in raw HTML.
+    if (hasServerResolvedPair) {
+      return <RatePageLayout>{null}</RatePageLayout>
+    }
     return (
       <RatePageLayout>
         <div className="min-h-screen bg-black flex items-center justify-center">

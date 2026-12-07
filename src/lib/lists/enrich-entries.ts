@@ -121,7 +121,7 @@ export async function enrichListEntries(
         orderBy: [{ order: "asc" }, { createdAt: "asc" }],
       }),
       prisma.rating.findMany({
-        where: { actorId: actor.id, movieId: movie.id },
+        where: { actorId: actor.id, movieId: movie.id, userId: { not: null } },
         select: {
           emotionalRangeDepth: true,
           characterBelievability: true,

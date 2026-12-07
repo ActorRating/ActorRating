@@ -47,15 +47,21 @@ type Props = { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  // Non-hub URLs must 404 with no canonical (movie metadata lives on the movie page).
-  if (!(await isHubEnabled(prisma, slug))) notFound()
+  // Non-hub: return metadata with no canonical (do not call notFound() here —
+  // that can still surface a parent/sibling canonical). The page body 404s.
+  if (!(await isHubEnabled(prisma, slug))) {
+    return {
+      title: "Not Found",
+      robots: { index: false, follow: false },
+    }
+  }
 
   const movie = await prisma.movie.findFirst({
     where: { OR: [{ slug }, { id: slug }] },
     select: { title: true, year: true, slug: true, posterUrl: true, isFeaturette: true },
   })
   if (!movie || movie.isFeaturette) {
-    return { title: "Not Found", robots: { index: false, follow: true } }
+    return { title: "Not Found", robots: { index: false, follow: false } }
   }
 
   const yearPart = movie.year ? ` (${movie.year})` : ""

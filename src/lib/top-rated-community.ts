@@ -103,12 +103,13 @@ export function filterIndexablePerformanceLinks(
 function mapPerfRow(row: PerfRow): TopRatedPerformanceLink {
   const communityRatingCount = toInt(row.communityRatingCount)
   const signedInCount = toInt(row.signedInCount)
+  // Index gate uses signed-in count; SSR text length is enforced in metadata/sitemaps.
   const indexable = isRatePageIndexable({
     movieSlug: row.movieSlug,
     movieTitle: row.movieTitle,
     indexingCohort: null,
     seededAggregateScore: null,
-    communityRatingCount,
+    communityRatingCount: signedInCount,
     tier: row.tier,
   })
   const actor = {

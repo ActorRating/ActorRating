@@ -16,6 +16,7 @@ import {
 import { isMovieComingSoon } from '@/lib/movie-release'
 import { getRatePageInternalLinks } from '@/lib/rate-page-internal-links'
 import { getCommunityStatsForPair } from '@/lib/ratings/community-stats'
+import { syncEditorialCommunityNumbers } from '@/lib/editorial/sync-editorial-community-numbers'
 import RatePageInternalLinksSection from '@/components/seo/RatePageInternalLinksSection'
 import PerformanceEditorialSection from '@/components/seo/PerformanceEditorialSection'
 import RatePageCrawlShell from '@/components/seo/RatePageCrawlShell'
@@ -291,6 +292,12 @@ export default async function RatePage({
     ? (JSON.parse(JSON.stringify(communityStats)) as typeof communityStats)
     : null
 
+  // Editorial templates snapshot avg/count at generation; rewrite to live
+  // signed-in stats so raw HTML never contradicts RatePageCrawlShell.
+  const editorialForRender = editorial
+    ? syncEditorialCommunityNumbers(editorial, plainCommunityStats)
+    : null
+
   return (
     <>
       <RatePageClient
@@ -310,14 +317,14 @@ export default async function RatePage({
           director={movieRow.director}
           communityStats={plainCommunityStats}
         />
-        {editorial ? (
+        {editorialForRender ? (
           <PerformanceEditorialSection
             actorName={actorRow.name}
             movieTitle={movieRow.title}
-            overview={editorial.overview}
-            scoreAnalysis={editorial.scoreAnalysis}
-            communityTake={editorial.communityTake}
-            notableMoments={editorial.notableMoments}
+            overview={editorialForRender.overview}
+            scoreAnalysis={editorialForRender.scoreAnalysis}
+            communityTake={editorialForRender.communityTake}
+            notableMoments={editorialForRender.notableMoments}
           />
         ) : null}
         {internalLinks ? <RatePageInternalLinksSection links={internalLinks} /> : null}

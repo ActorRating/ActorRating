@@ -65,6 +65,17 @@ export function hubBestPerformancesPath(
 }
 
 /**
+ * Sync hub paths from a resolved enabled set, or (when omitted) the override
+ * list only. Homepage / crawl / offline tooling should prefer
+ * {@link listEnabledHubSlugs} + this helper, or pass the set explicitly —
+ * never hard-code a hub count.
+ */
+export function listEnabledHubPaths(enabled?: readonly string[]): string[] {
+  const slugs = enabled ?? [...HUB_ENABLED_SLUGS]
+  return [...new Set(slugs)].map((slug) => `/movies/${slug}/best-performances`)
+}
+
+/**
  * First enabled hub path found in already-loaded filmography (no DB).
  * Pass `enabled` from {@link loadEnabledHubSlugSet} so DB-eligible hubs count.
  */

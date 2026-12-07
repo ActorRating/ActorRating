@@ -33,7 +33,9 @@
     "remove-adult-performers": "tsx scripts/remove-adult-performers.ts",
     "remove-adult-performers:yes": "tsx scripts/remove-adult-performers.ts --yes",
     "generate:sitemaps": "tsx scripts/generate-sitemaps.ts",
+    "generate:llms": "tsx scripts/generate-llms-txt.ts",
     "check:sitemaps": "tsx scripts/check-sitemaps.ts",
+    "check:llms": "tsx scripts/check-llms-txt.ts",
     "check:sitemaps:live-projection": "tsx scripts/check-sitemaps.ts --live-hygiene-projection --concurrency=6",
     "backfill:movie-tmdb-ratings": "tsx scripts/backfill-movie-tmdb-ratings.ts",
     "backfill:movie-tmdb-ratings:dry": "tsx scripts/backfill-movie-tmdb-ratings.ts --dry-run",
@@ -52,7 +54,9 @@
     "sitemaps:cron": "node scripts/run-generate-sitemaps-cron.js",
     "pageviews:reclassify": "tsx scripts/reclassify-unknown-pageviews.ts",
     "pageviews:reclassify:cron": "node scripts/run-reclassify-pageviews-cron.js",
-    "check:ld-matches-page": "tsx scripts/check-ld-matches-page.ts"
+    "check:ld-matches-page": "tsx scripts/check-ld-matches-page.ts",
+    "check:homepage-click-depth": "tsx scripts/check-homepage-click-depth.ts",
+    "check:homepage-click-depth:offline": "tsx scripts/check-homepage-click-depth.ts --offline-projection"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.2",

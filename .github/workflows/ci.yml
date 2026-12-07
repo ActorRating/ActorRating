@@ -48,3 +48,9 @@ jobs:
           # Keep concurrency modest — live Coolify/Hetzner returns 502 under burst load.
           SITEMAP_CHECK_CONCURRENCY: "6"
           SITEMAP_CHECK_TIMEOUT_MS: "30000"
+      - name: Check llms.txt listed URLs return 200
+        run: npm run check:llms -- --from-files --concurrency=6
+        env:
+          LLMS_CHECK_BASE_URL: https://actorrating.com
+          LLMS_CHECK_CONCURRENCY: "6"
+          LLMS_CHECK_TIMEOUT_MS: "30000"

@@ -13,6 +13,7 @@ import {
   isHubEnabledSlug,
   isHubOverrideSlug,
   listEligibleHubMovies,
+  listEnabledHubPaths,
   listEnabledHubSlugs,
   meetsHubRoleThreshold,
 } from "@/lib/movie-best-performances/hub-allowlist"
@@ -36,6 +37,16 @@ describe("hub allowlist / data-driven enablement", () => {
       "/movies/the-odyssey-2026/best-performances",
     )
     expect(hubBestPerformancesPath("inception-2010")).toBeNull()
+  })
+
+  it("lists every enabled hub path (override default; accepts DB-resolved slugs)", () => {
+    expect(listEnabledHubPaths()).toEqual(
+      HUB_ENABLED_SLUGS.map((slug) => `/movies/${slug}/best-performances`),
+    )
+    expect(listEnabledHubPaths(["heat-1995", "the-odyssey-2026"])).toEqual([
+      "/movies/heat-1995/best-performances",
+      "/movies/the-odyssey-2026/best-performances",
+    ])
   })
 
   it("sync helpers respect an explicit enabled set (DB-driven)", () => {
@@ -95,7 +106,7 @@ describe("hub allowlist / data-driven enablement", () => {
     expect(crawlShell).toContain("See the community ranking of performances in this film")
   })
 
-  it("movie layout no longer emits metadata (avoids canonical on hub 404s)", () => {
+  it("movie layout no longer emits metadata; hub page clears canonical on disabled", () => {
     const fs = require("fs") as typeof import("fs")
     const path = require("path") as typeof import("path")
     const root = path.join(__dirname, "..", "..", "..", "..")
@@ -103,8 +114,16 @@ describe("hub allowlist / data-driven enablement", () => {
       path.join(root, "src/app/movies/[slug]/layout.tsx"),
       "utf-8",
     )
+    const hubPage = fs.readFileSync(
+      path.join(root, "src/app/movies/[slug]/best-performances/page.tsx"),
+      "utf-8",
+    )
     expect(layout).not.toContain("generateMetadata")
     expect(layout).not.toMatch(/alternates:\s*\{\s*canonical/)
+    // Disabled hubs: metadata returns Not Found without calling notFound() /
+    // without setting alternates.canonical (page body still notFound()).
+    expect(hubPage).toMatch(/if\s*\(!\(await isHubEnabled[\s\S]*?return\s*\{[\s\S]*?title:\s*"Not Found"/)
+    expect(hubPage).toContain('robots: { index: false, follow: false }')
   })
 
   it("non-enabled slug returns null from load-hub after eligibility miss", async () => {

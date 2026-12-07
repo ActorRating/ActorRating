@@ -34,10 +34,12 @@ const nextConfig = {
     webpackMemoryOptimizations: true,
     // Serialise static generation workers — parallel page-data collection OOMs the VPS.
     cpus: 1,
-    // Ensure listicle markdown is traced into the standalone output.
+    // Ensure listicle markdown is traced into the standalone output
+    // (HTML list pages + Accept: text/markdown agent route).
     outputFileTracingIncludes: {
       '/lists': ['./content/lists/**/*'],
       '/lists/[slug]': ['./content/lists/**/*'],
+      '/api/agent-markdown': ['./content/lists/**/*'],
     },
   },
   // Next.js 15.4.8 reads this only at the top level. Under `experimental` it
