@@ -115,7 +115,8 @@ export default function FinishAccountClient({ initialUsername, email }: Props) {
         return
       }
       await update()
-      router.replace("/dashboard")
+      // New accounts continue into Rate-3 onboarding (dashboard also gates this).
+      router.replace("/onboarding/rate")
       router.refresh()
     } catch (err) {
       console.error(err)

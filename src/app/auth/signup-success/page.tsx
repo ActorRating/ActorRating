@@ -171,8 +171,8 @@ export default function SignupSuccessPage() {
           setIsSubmittingRating(false)
         }
       } else {
-        // No pending rating — go to dashboard (finish-account gate runs there if needed).
-        router.push('/dashboard')
+        // No pending rating — Rate-3 onboarding (finish-account / eligibility gates run there).
+        router.push('/onboarding/rate')
       }
     }
 
@@ -203,10 +203,10 @@ export default function SignupSuccessPage() {
           <p className="text-muted-foreground mb-6">{error}</p>
           <div className="space-y-3">
             <button
-              onClick={() => router.push('/dashboard')}
+              onClick={() => router.push('/onboarding/rate')}
               className="w-full bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors"
             >
-              Continue to App
+              Continue
             </button>
             <button
               onClick={() => router.push('/search')}
