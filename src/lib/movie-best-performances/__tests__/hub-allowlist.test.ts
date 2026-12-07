@@ -7,6 +7,7 @@ import {
   findHubPathInFilmography,
   hubBestPerformancesPath,
   isHubEnabledSlug,
+  listEnabledHubPaths,
 } from "@/lib/movie-best-performances/hub-allowlist"
 import { loadMovieBestPerformancesHub } from "@/lib/movie-best-performances/load-hub"
 
@@ -23,6 +24,12 @@ describe("hub allowlist", () => {
       "/movies/the-odyssey-2026/best-performances",
     )
     expect(hubBestPerformancesPath("inception-2010")).toBeNull()
+  })
+
+  it("lists every enabled hub path from the allowlist (no hard-coded count)", () => {
+    expect(listEnabledHubPaths()).toEqual(
+      HUB_ENABLED_SLUGS.map((slug) => `/movies/${slug}/best-performances`),
+    )
   })
 
   it("finds a hub path from already-loaded filmography without inventing movies", () => {

@@ -17,6 +17,14 @@ export function hubBestPerformancesPath(slug: string): string | null {
 }
 
 /**
+ * Every currently enabled hub path, in allowlist order.
+ * Homepage / crawl tooling must use this (or HUB_ENABLED_SLUGS) — never a hard-coded count.
+ */
+export function listEnabledHubPaths(): string[] {
+  return HUB_ENABLED_SLUGS.map((slug) => `/movies/${slug}/best-performances`)
+}
+
+/**
  * First allowlisted hub path found in already-loaded filmography (no DB).
  * Used by the actor crawl shell so cast members of hub films link to the hub.
  */

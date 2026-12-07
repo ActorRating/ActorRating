@@ -2,6 +2,7 @@ import type { PrismaClient } from "@prisma/client"
 import { createSlug } from "@/lib/createSlug"
 import { isRatePageIndexable } from "@/lib/rate-page-seo"
 import { SYSTEM_USER_ID } from "@/lib/movie-ingestion"
+import { hubBestPerformancesPath } from "@/lib/movie-best-performances/hub-allowlist"
 
 export type CraftDimensionKey =
   | "emotionalRangeDepth"
@@ -199,6 +200,17 @@ export async function getRatePageInternalLinks(
     },
   ]
 
+  const hubPath = input.movieSlug
+    ? hubBestPerformancesPath(input.movieSlug)
+    : null
+  if (hubPath) {
+    entity.push({
+      href: hubPath,
+      label: `Best performances in ${input.movieTitle}`,
+      subtitle: "Community ranking hub",
+    })
+  }
+
   const director = input.director?.trim()
   if (director && director.toLowerCase() !== "unknown") {
     entity.push({
@@ -216,7 +228,7 @@ export async function getRatePageInternalLinks(
     })
   }
 
-  // Awards / franchise hubs are not modeled yet — forum is the crawlable stand-in.
+  // Awards / franchise debates — forum remains the crawlable stand-in.
   entity.push({
     href: "/forum",
     label: "Awards & craft debates",
