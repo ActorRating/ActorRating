@@ -2,6 +2,12 @@ import NextAuth from "next-auth"
 import { authConfig } from "./src/auth.config"
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
+import { prefersMarkdown } from "./src/lib/markdown-for-agents/accept"
+import {
+  isMarkdownNegotiatedPath,
+  isProbablyStaticAsset,
+  normalizePathname,
+} from "./src/lib/markdown-for-agents/paths"
 import { publicSiteUrl } from "./src/lib/site-url"
 
 const { auth } = NextAuth(authConfig)
@@ -14,6 +20,8 @@ const CASE_SENSITIVE_SLUG_ROUTES = /^\/(actors|movies|rate)\/./
  * - Legacy auth path redirects
  * - www → apex 308 (canonical host; permanent + method-preserving)
  * - Uppercase slug paths under /actors, /movies, /rate → lowercase 308
+ * - Accept: text/markdown negotiation for agent corpus pages (rewrite → /api/agent-markdown)
+ * - Vary: Accept on negotiated HTML responses so caches do not mix Markdown/HTML
  * - NextAuth `authorized` for protected routes (see `src/auth.config.ts`)
  */
 export default auth((req: NextRequest & { auth: unknown }) => {
@@ -43,6 +51,26 @@ export default auth((req: NextRequest & { auth: unknown }) => {
     const url = publicSiteUrl(lowerPath)
     url.search = req.nextUrl.search
     return NextResponse.redirect(url, 308)
+  }
+
+  const normalized = normalizePathname(lowerPath)
+
+  // Agent Markdown: rewrite to Node route handler (works behind Coolify/Traefik).
+  // Skip static public files (e.g. /llms.txt) so Accept: text/markdown does not 404 them.
+  if (prefersMarkdown(req.headers.get("accept")) && !isProbablyStaticAsset(normalized)) {
+    const rewriteUrl = req.nextUrl.clone()
+    rewriteUrl.pathname = "/api/agent-markdown"
+    rewriteUrl.search = ""
+    rewriteUrl.searchParams.set("path", normalized)
+    return NextResponse.rewrite(rewriteUrl)
+  }
+
+  // HTML on negotiated routes must advertise Vary: Accept so CDNs/proxies
+  // do not serve HTML to Markdown clients (or the reverse).
+  if (isMarkdownNegotiatedPath(normalized)) {
+    const res = NextResponse.next()
+    res.headers.append("Vary", "Accept")
+    return res
   }
 
   return NextResponse.next()
