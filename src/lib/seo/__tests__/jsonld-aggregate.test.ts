@@ -5,6 +5,7 @@
 import {
   buildMovieAggregateRating,
   MIN_AGGREGATE_RATING_COUNT,
+  movieNodeAggregateRatings,
   personNodeHasAggregateRating,
 } from "@/lib/seo/aggregate-rating-jsonld"
 import { buildActorJsonLd } from "@/lib/seo/actor-jsonld"
@@ -12,20 +13,23 @@ import { buildMovieJsonLd } from "@/lib/seo/movie-jsonld"
 import type { ActorPageData } from "@/lib/actor-page-data"
 
 describe("buildMovieAggregateRating", () => {
-  it("requires at least MIN ratings", () => {
-    expect(MIN_AGGREGATE_RATING_COUNT).toBe(3)
+  it("requires at least MIN ratings (5 signed-in)", () => {
+    expect(MIN_AGGREGATE_RATING_COUNT).toBe(5)
     expect(
       buildMovieAggregateRating({ ratingValue10: 8.9, ratingCount: 1 }),
     ).toBeNull()
     expect(
-      buildMovieAggregateRating({ ratingValue10: 8.9, ratingCount: 2 }),
+      buildMovieAggregateRating({ ratingValue10: 8.9, ratingCount: 3 }),
     ).toBeNull()
     expect(
-      buildMovieAggregateRating({ ratingValue10: 8.9, ratingCount: 3 }),
+      buildMovieAggregateRating({ ratingValue10: 8.9, ratingCount: 4 }),
+    ).toBeNull()
+    expect(
+      buildMovieAggregateRating({ ratingValue10: 8.9, ratingCount: 5 }),
     ).toEqual({
       "@type": "AggregateRating",
       ratingValue: "8.9",
-      ratingCount: "3",
+      ratingCount: "5",
       bestRating: 10,
       worstRating: 0,
     })
@@ -73,14 +77,14 @@ describe("buildActorJsonLd", () => {
 })
 
 describe("buildMovieJsonLd", () => {
-  it("omits aggregateRating when n < 3", () => {
+  it("omits aggregateRating when n < 5", () => {
     const jsonLd = buildMovieJsonLd(
       {
         id: "m1",
         slug: "inception-2010",
         title: "Inception",
         year: 2010,
-        totalRatingCount: 1,
+        totalRatingCount: 3,
         aggregateWeightedScore: 89,
         performances: [],
       },
@@ -90,7 +94,7 @@ describe("buildMovieJsonLd", () => {
     expect(jsonLd.aggregateRating).toBeUndefined()
   })
 
-  it("includes aggregateRating on Movie when n >= 3", () => {
+  it("includes aggregateRating on Movie when n >= 5", () => {
     const jsonLd = buildMovieJsonLd(
       {
         id: "m1",
@@ -113,5 +117,39 @@ describe("buildMovieJsonLd", () => {
       worstRating: 0,
     })
     expect(personNodeHasAggregateRating(jsonLd)).toBe(false)
+  })
+})
+
+describe("rate-page Movie graph must not carry performance AggregateRating", () => {
+  it("detects Movie aggregateRating in @graph (legacy mismatch shape)", () => {
+    const bad = {
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "Person", name: "Robert De Niro" },
+        {
+          "@type": "Movie",
+          name: "Taxi Driver",
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: "9.8",
+            ratingCount: "5",
+          },
+        },
+      ],
+    }
+    expect(movieNodeAggregateRatings(bad)).toEqual([
+      { ratingValue: "9.8", ratingCount: "5" },
+    ])
+  })
+
+  it("allows rate-page Movie nodes without AggregateRating", () => {
+    const good = {
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "Person", name: "Robert De Niro" },
+        { "@type": "Movie", name: "Taxi Driver" },
+      ],
+    }
+    expect(movieNodeAggregateRatings(good)).toEqual([])
   })
 })

@@ -4,6 +4,13 @@ type MovieJsonLdPerformance = {
   actor?: { name?: string | null; slug?: string | null; id?: string } | null
 }
 
+/**
+ * Movie hub JSON-LD. AggregateRating is allowed here because the page rates
+ * the film's community acting scores as a whole — unlike /rate pages, where a
+ * performance score must never be attached to the Movie node.
+ * Callers should pass the same community numbers shown in visible UI
+ * (signed-in ratings only); AggregateRating is omitted when n < MIN.
+ */
 type MovieJsonLdData = {
   id?: string
   slug?: string | null
