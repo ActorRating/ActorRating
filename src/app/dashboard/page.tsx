@@ -5,6 +5,10 @@ import { getDashboardData } from '@/lib/dashboardData'
 import { auth } from '@/auth'
 import { resolveUser } from '@/lib/auth/resolveUser'
 import { migrateAnonRatingsFromRequestCookie } from '@/lib/run-anon-rating-migration'
+import {
+  getRatingOnboardingState,
+  RATING_ONBOARDING_PATH,
+} from '@/lib/rating-onboarding'
 import DashboardClient from './DashboardClient'
 import { Button } from '@/components/ui/Button'
 
@@ -59,6 +63,13 @@ export default async function DashboardPage() {
   // Only authenticated users who haven't finished account setup go to finish-account.
   if (result.needsOnboarding) {
     redirect('/auth/finish-account')
+  }
+
+  // Post-signup Rate-3 onboarding (once). Existing pre-launch users are excluded.
+  // Keep redirect() outside try/catch — Next.js implements redirect via throw.
+  const ratingOnboarding = await getRatingOnboardingState(result.user.id)
+  if (ratingOnboarding.shouldShow) {
+    redirect(RATING_ONBOARDING_PATH)
   }
 
   try {
