@@ -19,12 +19,15 @@ import { BouncingBallsLoader } from '@/components/ui/BouncingBallsLoader'
 import { useGuestRatings } from '@/hooks/useGuestRatings'
 import { usePendingRatingRestore } from '@/hooks/usePendingRatingRestore'
 import { trackPerformanceViewed } from '@/lib/analytics'
+import type { CommunityStatsResult } from '@/lib/ratings/community-stats'
 
 type RatePageClientProps = {
   initialMovie?: Movie | null
   initialActor?: Actor | null
   /** TMDB-derived movie vote_average copied onto this performance (0–10). Not community data. */
   initialSeededAggregateScore?: number | null
+  /** Signed-in community stats from the same query as GET /api/ratings/community-stats. */
+  initialCommunityStats?: CommunityStatsResult | null
 }
 
 type RateFormBoundaryProps = {
@@ -70,6 +73,7 @@ export default function RatePageClient({
   initialMovie = null,
   initialActor = null,
   initialSeededAggregateScore = null,
+  initialCommunityStats = null,
 }: RatePageClientProps) {
   const params = useParams()
   const router = useRouter()
@@ -82,15 +86,25 @@ export default function RatePageClient({
   const [seededAggregateScore] = useState<number | null>(
     typeof initialSeededAggregateScore === "number" ? initialSeededAggregateScore : null,
   )
-  const [communityAvg10, setCommunityAvg10] = useState<number | null>(null)
-  const [communityRatingCount, setCommunityRatingCount] = useState<number | null>(null)
+  const [communityAvg10, setCommunityAvg10] = useState<number | null>(
+    initialCommunityStats?.avg10 ?? null,
+  )
+  const [communityRatingCount, setCommunityRatingCount] = useState<number | null>(
+    typeof initialCommunityStats?.count === 'number' && initialCommunityStats.count > 0
+      ? initialCommunityStats.count
+      : null,
+  )
   const [communityDimensions, setCommunityDimensions] = useState<{
     emotionalRangeDepth: number | null
     characterBelievability: number | null
     technicalSkill: number | null
     screenPresence: number | null
     chemistryInteraction: number | null
-  } | null>(null)
+  } | null>(
+    initialCommunityStats && 'dimensions' in initialCommunityStats
+      ? initialCommunityStats.dimensions
+      : null,
+  )
   const [movieCast, setMovieCast] = useState<Array<{
     actorId: string
     actorName: string
