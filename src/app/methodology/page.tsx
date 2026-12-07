@@ -153,13 +153,14 @@ export default function MethodologyPage() {
               <h2 className="text-xl font-semibold text-[#FFD700]">Indexable rate pages</h2>
               <p className="text-white/80 leading-relaxed">
                 A <code className="text-sm">/rate/...</code> page is treated as indexable only when
-                the role is not MINOR, the movie is not a malformed/featurette junk title, and the
-                pair has at least{" "}
+                the role is not MINOR, the movie is not a malformed/featurette junk title, the pair
+                has at least{" "}
                 <strong className="text-white">
-                  {MIN_COMMUNITY_RATINGS_FOR_INDEX} community ratings
+                  {MIN_COMMUNITY_RATINGS_FOR_INDEX} signed-in ratings
                 </strong>
-                . Performances with very few ratings may not appear in search engines yet, but can
-                still be rated and viewed on the site.
+                , and the page has enough unique server-rendered editorial text (about 800
+                characters of non-boilerplate copy). Thin rating forms stay rateable but
+                noindex until those gates pass.
               </p>
             </section>
 

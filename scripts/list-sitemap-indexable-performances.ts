@@ -16,7 +16,11 @@ try {
 
 import { PrismaClient } from "@prisma/client"
 import { isSelfOnlyCreditPair } from "../src/lib/non-rateable"
-import { isRatePageIndexable, MIN_COMMUNITY_RATINGS_FOR_INDEX } from "../src/lib/rate-page-seo"
+import {
+  isRatePageIndexable,
+  MIN_COMMUNITY_RATINGS_FOR_INDEX,
+  MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX,
+} from "../src/lib/rate-page-seo"
 import { isSitemapEligibleRateMovie } from "../src/lib/rate-page-sitemap-eligibility"
 
 /** Must match SYSTEM_USER_ID in movie-ingestion (avoid heavy import in Docker bundle). */
@@ -54,6 +58,7 @@ async function main() {
     WITH rated AS (
       SELECT r."actorId", r."movieId", COUNT(*)::bigint AS "ratingCount"
       FROM "Rating" r
+      WHERE r."userId" IS NOT NULL
       GROUP BY r."actorId", r."movieId"
       HAVING COUNT(*) >= ${MIN_COMMUNITY_RATINGS_FOR_INDEX}
     ),

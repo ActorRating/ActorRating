@@ -19,7 +19,14 @@ import {
   HOME_LEADERBOARD_ROWS,
 } from "../src/lib/performances-page-targets"
 import { isSelfOnlyCreditPair } from "../src/lib/non-rateable"
-import { isRatePageIndexable, MIN_COMMUNITY_RATINGS_FOR_INDEX } from "../src/lib/rate-page-seo"
+import { isMovieComingSoon } from "../src/lib/movie-release"
+import {
+  isRatePageIndexable,
+  isRatePageHttpResolvable,
+  measureRatePageEditorialTextChars,
+  MIN_COMMUNITY_RATINGS_FOR_INDEX,
+  MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX,
+} from "../src/lib/rate-page-seo"
 import { pickCanonicalPerformanceSeoMeta } from "../src/lib/rate-page-canonical-perf"
 import { isSitemapEligibleRateMovie } from "../src/lib/rate-page-sitemap-eligibility"
 import { listStaticSitemapPaths } from "../src/lib/seo/static-sitemap-urls"
@@ -37,7 +44,7 @@ import {
  * Bump when sitemap indexability logic changes — printed at gen start so
  * production logs prove which build is running (independent of Coolify env).
  */
-const SITEMAP_BUILD_ID = "indexable-only-sitemaps-v2-2026-12-07"
+const SITEMAP_BUILD_ID = "strict-rate-index-gate-v3-2026-12-07"
 
 /**
  * Served by `src/app/sitemaps/[...slug]/route.ts` (force-dynamic).
@@ -84,6 +91,7 @@ function indexabilitySkipReason(input: {
   movieTitle: string | null | undefined
   communityRatingCount: number
   tier: string | null | undefined
+  ssrUniqueTextCharCount?: number
 }): string {
   if (!input.movieTitle?.trim()) return "malformed_empty_title"
   const slug = (input.movieSlug ?? "").trim()
@@ -91,9 +99,41 @@ function indexabilitySkipReason(input: {
   if (!input.tier) return "tier_null"
   if (input.tier === "MINOR") return "tier_MINOR"
   if (input.communityRatingCount < MIN_COMMUNITY_RATINGS_FOR_INDEX) {
-    return `rating_count=${input.communityRatingCount}<${MIN_COMMUNITY_RATINGS_FOR_INDEX}`
+    return `signed_in_count=${input.communityRatingCount}<${MIN_COMMUNITY_RATINGS_FOR_INDEX}`
+  }
+  if (
+    typeof input.ssrUniqueTextCharCount === "number" &&
+    input.ssrUniqueTextCharCount < MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX
+  ) {
+    return `ssr_chars=${input.ssrUniqueTextCharCount}<${MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX}`
   }
   return "unknown"
+}
+
+type EditorialTextRow = {
+  actorId: string
+  movieId: string
+  status: string
+  overview: string
+  scoreAnalysis: string
+  communityTake: string
+  notableMoments: string
+  wordCount: number
+}
+
+function ssrCharsFromEditorial(
+  editorial: EditorialTextRow | null | undefined,
+): number {
+  if (!editorial) return 0
+  const published =
+    editorial.status === "PUBLISHED" || editorial.status === "HUMAN_LOCKED"
+  return measureRatePageEditorialTextChars({
+    editorialPublished: published && editorial.wordCount > 0,
+    overview: editorial.overview,
+    scoreAnalysis: editorial.scoreAnalysis,
+    communityTake: editorial.communityTake,
+    notableMoments: editorial.notableMoments,
+  })
 }
 
 type GenerationType = "all" | "actors" | "movies" | "performances"
@@ -280,6 +320,7 @@ async function resolveCuratedPerformancePairs(): Promise<
     tier: string | null
     seededAggregateScore: number | null
     communityRatingCount: number
+    ssrUniqueTextCharCount: number
     movie: {
       slug: string | null
       id: string
@@ -364,7 +405,10 @@ async function resolveCuratedPerformancePairs(): Promise<
 
   const ratingGroups = await prisma.rating.groupBy({
     by: ["actorId", "movieId"],
-    where: { OR: pairs.map((p) => ({ actorId: p.actorId, movieId: p.movieId })) },
+    where: {
+      userId: { not: null },
+      OR: pairs.map((p) => ({ actorId: p.actorId, movieId: p.movieId })),
+    },
     _max: { updatedAt: true },
     _count: { _all: true },
   })
@@ -373,6 +417,23 @@ async function resolveCuratedPerformancePairs(): Promise<
   )
   const ratingCountMap = new Map(
     ratingGroups.map((r) => [`${r.actorId}:${r.movieId}`, r._count._all]),
+  )
+
+  const editorials = await prisma.performanceEditorial.findMany({
+    where: { OR: pairs.map((p) => ({ actorId: p.actorId, movieId: p.movieId })) },
+    select: {
+      actorId: true,
+      movieId: true,
+      status: true,
+      overview: true,
+      scoreAnalysis: true,
+      communityTake: true,
+      notableMoments: true,
+      wordCount: true,
+    },
+  })
+  const editorialMap = new Map(
+    editorials.map((e) => [`${e.actorId}:${e.movieId}`, e as EditorialTextRow]),
   )
 
   const rowsByPair = new Map<string, typeof performances>()
@@ -390,6 +451,7 @@ async function resolveCuratedPerformancePairs(): Promise<
     tier: string | null
     seededAggregateScore: number | null
     communityRatingCount: number
+    ssrUniqueTextCharCount: number
     movie: {
       slug: string | null
       id: string
@@ -417,6 +479,7 @@ async function resolveCuratedPerformancePairs(): Promise<
       tier: meta.tier,
       seededAggregateScore: meta.seededAggregateScore,
       communityRatingCount: ratingCountMap.get(key) ?? 0,
+      ssrUniqueTextCharCount: ssrCharsFromEditorial(editorialMap.get(key)),
       movie: first.movie,
       actor: first.actor,
       characters: meta.characters,
@@ -744,50 +807,72 @@ async function generatePriority(
     const slice = pairs.slice(i, i + BATCH)
     const actorIds = [...new Set(slice.map((p) => p.actorId))]
     const movieIds = [...new Set(slice.map((p) => p.movieId))]
-    const [actorRows, movieRows, pairPerformances, ratingGroups] = await Promise.all([
-      prisma.actor.findMany({
-        where: { id: { in: actorIds } },
-        select: { id: true, slug: true },
-      }),
-      prisma.movie.findMany({
-        where: { id: { in: movieIds } },
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          genre: true,
-          overview: true,
-          isFeaturette: true,
-          releaseDate: true,
-          year: true,
-          indexingCohort: true,
-        },
-      }),
-      prisma.performance.findMany({
-        where: {
-          OR: slice.map((p) => ({ actorId: p.actorId, movieId: p.movieId })),
-        },
-        select: {
-          actorId: true,
-          movieId: true,
-          character: true,
-          tier: true,
-          seededAggregateScore: true,
-          userId: true,
-          order: true,
-          createdAt: true,
-        },
-      }),
-      prisma.rating.groupBy({
-        by: ["actorId", "movieId"],
-        where: { OR: slice.map((p) => ({ actorId: p.actorId, movieId: p.movieId })) },
-        _count: { _all: true },
-      }),
-    ])
+    const [actorRows, movieRows, pairPerformances, ratingGroups, editorials] =
+      await Promise.all([
+        prisma.actor.findMany({
+          where: { id: { in: actorIds } },
+          select: { id: true, slug: true },
+        }),
+        prisma.movie.findMany({
+          where: { id: { in: movieIds } },
+          select: {
+            id: true,
+            slug: true,
+            title: true,
+            genre: true,
+            overview: true,
+            isFeaturette: true,
+            releaseDate: true,
+            year: true,
+            indexingCohort: true,
+          },
+        }),
+        prisma.performance.findMany({
+          where: {
+            OR: slice.map((p) => ({ actorId: p.actorId, movieId: p.movieId })),
+          },
+          select: {
+            actorId: true,
+            movieId: true,
+            character: true,
+            tier: true,
+            seededAggregateScore: true,
+            userId: true,
+            order: true,
+            createdAt: true,
+          },
+        }),
+        prisma.rating.groupBy({
+          by: ["actorId", "movieId"],
+          where: {
+            userId: { not: null },
+            OR: slice.map((p) => ({ actorId: p.actorId, movieId: p.movieId })),
+          },
+          _count: { _all: true },
+        }),
+        prisma.performanceEditorial.findMany({
+          where: {
+            OR: slice.map((p) => ({ actorId: p.actorId, movieId: p.movieId })),
+          },
+          select: {
+            actorId: true,
+            movieId: true,
+            status: true,
+            overview: true,
+            scoreAnalysis: true,
+            communityTake: true,
+            notableMoments: true,
+            wordCount: true,
+          },
+        }),
+      ])
     const actorMap = new Map(actorRows.map((a) => [a.id, a]))
     const movieMap = new Map(movieRows.map((m) => [m.id, m]))
     const ratingCountMap = new Map(
       ratingGroups.map((r) => [`${r.actorId}:${r.movieId}`, r._count._all]),
+    )
+    const editorialMap = new Map(
+      editorials.map((e) => [`${e.actorId}:${e.movieId}`, e as EditorialTextRow]),
     )
     const perfRowsByPair = new Map<string, typeof pairPerformances>()
     for (const perf of pairPerformances) {
@@ -806,6 +891,14 @@ async function generatePriority(
       const perfRows = perfRowsByPair.get(key) ?? []
       const meta = pickCanonicalPerformanceSeoMeta(perfRows)
       const communityRatingCount = ratingCountMap.get(key) ?? 0
+      const ssrUniqueTextCharCount = ssrCharsFromEditorial(editorialMap.get(key))
+      const selfOrArchiveOnly = isSelfOnlyCreditPair(meta.characters)
+      const movieEligible = isSitemapEligibleRateMovie(movie)
+      const pageResolves = isRatePageHttpResolvable({
+        movieOk: movieEligible,
+        comingSoon: isMovieComingSoon(movie),
+        selfOrArchiveOnly,
+      })
       const rateIndexable = isRatePageIndexable({
         movieSlug: movie.slug,
         movieTitle: movie.title,
@@ -813,19 +906,19 @@ async function generatePriority(
         seededAggregateScore: meta.seededAggregateScore,
         communityRatingCount,
         tier: meta.tier,
+        ssrUniqueTextCharCount,
       })
       const listedInPerformancesSitemap =
-        isSitemapEligibleRateMovie(movie) &&
-        !isSelfOnlyCreditPair(meta.characters) &&
-        rateIndexable
+        pageResolves && !selfOrArchiveOnly && movieEligible && rateIndexable
 
       if (
         !shouldIncludeRateUrlInPrioritySitemap({
           rateIndexable,
           listedInPerformancesSitemap,
+          pageResolves,
         })
       ) {
-        if (!rateIndexable) rateSkippedNotIndexable += 1
+        if (!pageResolves || !rateIndexable) rateSkippedNotIndexable += 1
         else rateSkippedInPerformances += 1
         continue
       }
@@ -988,8 +1081,9 @@ type PairRow = { actorId: string; movieId: string; maxUpd: Date }
 
 /**
  * Indexable rate URLs only (aligned with isRatePageIndexable + admin canonical tier):
- * - pairs with ≥2 community Ratings and a LEAD/SUPPORTING Performance
+ * - pairs with ≥3 signed-in Ratings, ~800+ chars published editorial, LEAD/SUPPORTING
  * - plus curated homepage/performances targets (still subject to movie filters)
+ * - never Self/archive-only credits (those 404 on /rate)
  *
  * Canonical tier uses pickCanonicalPerformanceSeoMeta (same order as admin DISTINCT ON).
  */
@@ -1032,6 +1126,16 @@ async function generatePerformances(
       curatedSkippedSelf += 1
       continue
     }
+    if (
+      !isRatePageHttpResolvable({
+        movieOk: true,
+        comingSoon: isMovieComingSoon(c.movie),
+        selfOrArchiveOnly: isSelfOnlyCreditPair(c.characters),
+      })
+    ) {
+      curatedSkippedSelf += 1
+      continue
+    }
     const idxInput = {
       movieSlug: c.movie.slug,
       movieTitle: c.movie.title,
@@ -1039,6 +1143,7 @@ async function generatePerformances(
       seededAggregateScore: c.seededAggregateScore,
       communityRatingCount: c.communityRatingCount,
       tier: c.tier,
+      ssrUniqueTextCharCount: c.ssrUniqueTextCharCount,
     }
     if (!isRatePageIndexable(idxInput)) {
       noteIndexabilitySkip("curated", `${pathHint} | ${label}`, indexabilitySkipReason(idxInput))
@@ -1072,7 +1177,8 @@ async function generatePerformances(
         SELECT r."actorId", r."movieId", MAX(r."updatedAt") AS "maxUpd"
         FROM "Rating" r
         INNER JOIN "Movie" m ON m.id = r."movieId" AND NOT m."isFeaturette"
-        WHERE (m."releaseDate" IS NULL OR m."releaseDate" <= CURRENT_DATE)
+        WHERE r."userId" IS NOT NULL
+          AND (m."releaseDate" IS NULL OR m."releaseDate" <= CURRENT_DATE)
           AND m.year <= EXTRACT(YEAR FROM CURRENT_DATE)::int
           AND EXISTS (
           SELECT 1 FROM "Performance" p
@@ -1081,7 +1187,7 @@ async function generatePerformances(
             AND p.tier IN ('LEAD', 'SUPPORTING')
         )
         GROUP BY r."actorId", r."movieId"
-        HAVING COUNT(*) >= 2
+        HAVING COUNT(*) >= ${MIN_COMMUNITY_RATINGS_FOR_INDEX}
       ) t
       WHERE (
         ${lastActorId} = '' AND ${lastMovieId} = ''
@@ -1094,7 +1200,8 @@ async function generatePerformances(
     const actorIds = [...new Set(pairs.map((p) => p.actorId))]
     const movieIds = [...new Set(pairs.map((p) => p.movieId))]
 
-    const [actors, movies, pairPerformances, ratingGroups] = await Promise.all([
+    const [actors, movies, pairPerformances, ratingGroups, editorials] =
+      await Promise.all([
       prisma.actor.findMany({
         where: { id: { in: actorIds } },
         select: { id: true, slug: true, name: true },
@@ -1130,13 +1237,34 @@ async function generatePerformances(
       }),
       prisma.rating.groupBy({
         by: ["actorId", "movieId"],
-        where: { OR: pairs.map((p) => ({ actorId: p.actorId, movieId: p.movieId })) },
+        where: {
+          userId: { not: null },
+          OR: pairs.map((p) => ({ actorId: p.actorId, movieId: p.movieId })),
+        },
         _count: { _all: true },
+      }),
+      prisma.performanceEditorial.findMany({
+        where: {
+          OR: pairs.map((p) => ({ actorId: p.actorId, movieId: p.movieId })),
+        },
+        select: {
+          actorId: true,
+          movieId: true,
+          status: true,
+          overview: true,
+          scoreAnalysis: true,
+          communityTake: true,
+          notableMoments: true,
+          wordCount: true,
+        },
       }),
     ])
 
     const ratingCountMap = new Map(
       ratingGroups.map((r) => [`${r.actorId}:${r.movieId}`, r._count._all]),
+    )
+    const editorialMap = new Map(
+      editorials.map((e) => [`${e.actorId}:${e.movieId}`, e as EditorialTextRow]),
     )
     const perfRowsByPair = new Map<string, typeof pairPerformances>()
     for (const perf of pairPerformances) {
@@ -1178,6 +1306,7 @@ async function generatePerformances(
         continue
       }
       const ratingCount = ratingCountMap.get(key) ?? 0
+      const ssrUniqueTextCharCount = ssrCharsFromEditorial(editorialMap.get(key))
       const idxInput = {
         movieSlug: movie.slug,
         movieTitle: movie.title,
@@ -1185,11 +1314,12 @@ async function generatePerformances(
         seededAggregateScore: perfMeta?.seededAggregateScore ?? null,
         communityRatingCount: ratingCount,
         tier: perfMeta?.tier ?? null,
+        ssrUniqueTextCharCount,
       }
       if (!isRatePageIndexable(idxInput)) {
         noteIndexabilitySkip(
           "bulk",
-          `${pathHint} | ${label} tier=${perfMeta?.tier ?? "null"} count=${ratingCount}`,
+          `${pathHint} | ${label} tier=${perfMeta?.tier ?? "null"} count=${ratingCount} chars=${ssrUniqueTextCharCount}`,
           indexabilitySkipReason(idxInput),
         )
         continue
@@ -1210,7 +1340,7 @@ async function generatePerformances(
     lastActorId = tail.actorId
     lastMovieId = tail.movieId
     console.log(
-      `  performances: processed ${processed.toLocaleString()} ≥2 LEAD/SUPPORTING pairs, unique URLs ${seen.size.toLocaleString()}...`,
+      `  performances: processed ${processed.toLocaleString()} ≥${MIN_COMMUNITY_RATINGS_FOR_INDEX} signed-in LEAD/SUPPORTING pairs, unique URLs ${seen.size.toLocaleString()}...`,
     )
   }
 

@@ -8,6 +8,7 @@ import {
   isIndexableRatePage,
   shouldIncludeRateUrlInPrioritySitemap,
 } from "@/lib/seo/indexable"
+import { MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX } from "@/lib/rate-page-seo"
 
 describe("shared indexable helpers", () => {
   it("entity catalog: rating OR ≥5 performances", () => {
@@ -22,38 +23,56 @@ describe("shared indexable helpers", () => {
     expect(isHubPageIndexable(false)).toBe(false)
   })
 
-  it("rate pages defer to isRatePageIndexable (≥2 community, non-MINOR)", () => {
+  it("rate pages defer to isRatePageIndexable (≥3 signed-in, SSR text, non-MINOR)", () => {
     const base = {
       movieSlug: "heat-1995",
       movieTitle: "Heat",
       indexingCohort: 1,
       seededAggregateScore: null as number | null,
       tier: "LEAD",
+      ssrUniqueTextCharCount: MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX,
     }
-    expect(isIndexableRatePage({ ...base, communityRatingCount: 1 })).toBe(false)
-    expect(isIndexableRatePage({ ...base, communityRatingCount: 2 })).toBe(true)
+    expect(isIndexableRatePage({ ...base, communityRatingCount: 2 })).toBe(false)
+    expect(isIndexableRatePage({ ...base, communityRatingCount: 3 })).toBe(true)
     expect(
       isIndexableRatePage({ ...base, communityRatingCount: 5, tier: "MINOR" }),
     ).toBe(false)
+    expect(
+      isIndexableRatePage({
+        ...base,
+        communityRatingCount: 5,
+        ssrUniqueTextCharCount: 350,
+      }),
+    ).toBe(false)
   })
 
-  it("priority rate URLs: indexable and not already in performances sitemap", () => {
+  it("priority rate URLs: resolvable, indexable, and not already in performances sitemap", () => {
     expect(
       shouldIncludeRateUrlInPrioritySitemap({
         rateIndexable: true,
         listedInPerformancesSitemap: true,
+        pageResolves: true,
       }),
     ).toBe(false)
     expect(
       shouldIncludeRateUrlInPrioritySitemap({
         rateIndexable: false,
         listedInPerformancesSitemap: false,
+        pageResolves: true,
       }),
     ).toBe(false)
     expect(
       shouldIncludeRateUrlInPrioritySitemap({
         rateIndexable: true,
         listedInPerformancesSitemap: false,
+        pageResolves: false,
+      }),
+    ).toBe(false)
+    expect(
+      shouldIncludeRateUrlInPrioritySitemap({
+        rateIndexable: true,
+        listedInPerformancesSitemap: false,
+        pageResolves: true,
       }),
     ).toBe(true)
   })
