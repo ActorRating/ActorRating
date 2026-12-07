@@ -33,6 +33,11 @@ export default function AdminNav() {
       match: (path: string) => path.startsWith('/admin/radar-cards'),
     },
     {
+      href: '/admin/performance-of-the-week',
+      label: 'POTW',
+      match: (path: string) => path.startsWith('/admin/performance-of-the-week'),
+    },
+    {
       href: '/admin/arie',
       label: 'ARIE',
       match: (path: string) => path.startsWith('/admin/arie'),

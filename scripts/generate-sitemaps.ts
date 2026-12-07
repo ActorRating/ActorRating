@@ -426,6 +426,10 @@ function staticPathLastmod(pathStr: string, fallback: Date): Date {
     candidates.push(fileMtime(path.join(REPO_ROOT, "src/app/methodology/page.tsx")))
   } else if (pathStr === "/discover") {
     candidates.push(fileMtime(path.join(REPO_ROOT, "src/app/discover/page.tsx")))
+  } else if (pathStr === "/performance-of-the-week") {
+    candidates.push(
+      fileMtime(path.join(REPO_ROOT, "src/app/performance-of-the-week/page.tsx")),
+    )
   } else if (pathStr === "/about") {
     candidates.push(fileMtime(path.join(REPO_ROOT, "src/app/about/page.tsx")))
   } else if (pathStr === "/lists") {

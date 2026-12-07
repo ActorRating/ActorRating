@@ -35,6 +35,7 @@ export function listStaticSitemapPaths(): StaticSitemapUrl[] {
     { path: "/stories", changeFrequency: "weekly", priority: 0.8 },
     { path: "/news", changeFrequency: "weekly", priority: 0.8 },
     { path: "/discover", changeFrequency: "daily", priority: 0.9 },
+    { path: "/performance-of-the-week", changeFrequency: "weekly", priority: 0.85 },
     { path: "/craft/emotional-range", changeFrequency: "daily", priority: 0.7 },
     { path: "/craft/screen-presence", changeFrequency: "daily", priority: 0.7 },
     { path: "/craft/character-believability", changeFrequency: "daily", priority: 0.65 },

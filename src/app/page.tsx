@@ -10,7 +10,10 @@ import { HomeTopRatedLinksSection } from "@/components/TopRatedPerformancesSecti
 import { HomeEditorialRails } from "@/components/editorial/HomeEditorialRails";
 import { getPerformancesByLookup } from "@/lib/performances-by-lookup";
 import { buildFixedLandingHero, fixedLandingHeroLookupTarget, HOME_PRIMARY_RATE_HREF } from "@/lib/home-featured-performance";
-import { weeklyHeroLookupTarget } from "@/lib/weekly-hero-performance";
+import {
+  resolvePerformanceOfTheWeek,
+  type PerformanceOfTheWeekPayload,
+} from "@/lib/performance-of-the-week";
 import { loadLandingRails } from "@/lib/landing-daily-rails";
 import {
   loadAllNewsAsync,
@@ -68,18 +71,18 @@ export default async function Home() {
   let initialLegendary: Awaited<ReturnType<typeof loadLandingRails>>["legendary"] = [];
   let initialRecent: Awaited<ReturnType<typeof loadLandingRails>>["recent"] = [];
   let featuredHero = buildFixedLandingHero(null);
-  let weeklyFeatured: Awaited<ReturnType<typeof getPerformancesByLookup>>[number] | null = null;
+  let weeklyFeatured: PerformanceOfTheWeekPayload | null = null;
   try {
-    const [heroRows, weeklyRows, rails] = await Promise.all([
+    const [heroRows, potw, rails] = await Promise.all([
       getPerformancesByLookup([fixedLandingHeroLookupTarget()]),
-      getPerformancesByLookup([weeklyHeroLookupTarget()]),
+      resolvePerformanceOfTheWeek(),
       loadLandingRails(),
     ]);
     initialPopular = rails.popular;
     initialLegendary = rails.legendary;
     initialRecent = rails.recent;
     featuredHero = buildFixedLandingHero(heroRows[0] ?? null);
-    weeklyFeatured = weeklyRows[0] ?? null;
+    weeklyFeatured = potw;
   } catch {
     /* DB/API unavailable during build or deploy — client still fetches */
   }

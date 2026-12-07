@@ -24,8 +24,8 @@ import {
 } from "@/lib/performances-page-targets";
 import type { EnrichedPerformance } from "@/lib/performances-by-lookup";
 import { upgradeActorImageRes } from "@/lib/tmdb";
-import { getActorUrl, getRateUrl } from "@/lib/slugHelper";
-import { createActorSlug, createMovieSlug } from "@/lib/createSlug";
+import { getActorUrl } from "@/lib/slugHelper";
+import { createActorSlug } from "@/lib/createSlug";
 import {
   type FeaturedHeroPayload,
   buildFixedLandingHero,
@@ -34,10 +34,10 @@ import {
 } from "@/lib/home-featured-performance";
 import { trackFaceOff, trackHomeRateClick } from "@/lib/analytics";
 import {
-  getCurrentWeeklyHeroConfig,
-  WEEKLY_FEATURED_SECTION_TITLE,
-  weeklyHeroLookupTarget,
-} from "@/lib/weekly-hero-performance";
+  PERFORMANCE_OF_THE_WEEK_PATH,
+  PERFORMANCE_OF_THE_WEEK_SECTION_TITLE,
+  type PerformanceOfTheWeekPayload,
+} from "@/lib/performance-of-the-week";
 import { resolveCharacterDisplay } from "@/lib/character";
 import { LastRatedStrip } from "@/components/LastRatedStrip";
 import { OdysseyForestStill } from "@/components/hero/OdysseyForestStill";
@@ -461,52 +461,26 @@ function ClosingStrip() {
 }
 
 function FeaturedPerformanceSection({
-  performance,
+  featured,
 }: {
-  performance: EnrichedPerformance | null;
+  featured: PerformanceOfTheWeekPayload | null;
 }) {
-  const week = getCurrentWeeklyHeroConfig();
-  const actorName = performance?.actor?.name ?? week.actor;
-  const movieTitle = performance?.movie?.title ?? week.movie;
-  const movieYear = performance?.movie?.year ?? Number(week.year);
-  const character = performance
-    ? resolveCharacterDisplay(performance)
-    : week.character ?? "Unknown";
+  if (!featured) return null;
+
+  const actorName = featured.actorName;
+  const movieTitle = featured.movieTitle;
+  const movieYear = featured.movieYear;
+  const character = resolveCharacterDisplay({ character: featured.character });
   const poster =
-    upgradePosterThumbRes(performance?.movie?.posterUrl)?.replace(
+    upgradePosterThumbRes(featured.moviePosterUrl)?.replace(
       "/t/p/w342/",
       "/t/p/w780/",
     ) ??
-    performance?.movie?.posterUrl?.replace(/\/t\/p\/w\d+\//, "/t/p/w780/") ??
+    featured.moviePosterUrl?.replace(/\/t\/p\/w\d+\//, "/t/p/w780/") ??
     null;
-  const actorImage = upgradeActorImageRes(performance?.actor?.imageUrl) ?? null;
-  const rateHref = performance
-    ? getRateUrl(
-        {
-          id: performance.actorId,
-          name: actorName,
-          slug: performance.actor?.slug,
-        },
-        {
-          id: performance.movieId,
-          title: movieTitle,
-          year: movieYear,
-          slug: performance.movie?.slug,
-        },
-      )
-    : getRateUrl(
-        {
-          id: createActorSlug(week.actor),
-          name: week.actor,
-          slug: createActorSlug(week.actor),
-        },
-        {
-          id: createMovieSlug(week.movie, movieYear),
-          title: week.movie,
-          year: movieYear,
-          slug: createMovieSlug(week.movie, movieYear),
-        },
-      );
+  const actorImage = upgradeActorImageRes(featured.actorImageUrl) ?? null;
+  const rateHref = featured.rateHref;
+  const pageHref = PERFORMANCE_OF_THE_WEEK_PATH;
 
   return (
     <section className="border-t border-white/[0.06] bg-black px-5 sm:px-8 py-14 sm:py-20">
@@ -515,11 +489,20 @@ function FeaturedPerformanceSection({
           className="text-center text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-[#FFD700]/70 mb-8 sm:mb-10"
           style={HERO_SANS}
         >
-          {WEEKLY_FEATURED_SECTION_TITLE}
+          <Link
+            href={pageHref}
+            className="hover:text-[#FFD700] transition-colors"
+          >
+            {PERFORMANCE_OF_THE_WEEK_SECTION_TITLE}
+          </Link>
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,200px)_1fr] lg:grid-cols-[minmax(0,240px)_1fr] gap-8 sm:gap-10 lg:gap-12 items-center">
-          <div className="relative mx-auto sm:mx-0 w-[160px] sm:w-full aspect-[2/3] overflow-hidden rounded-md border border-white/[0.1] bg-zinc-950">
+          <Link
+            href={pageHref}
+            prefetch={false}
+            className="relative mx-auto sm:mx-0 w-[160px] sm:w-full aspect-[2/3] overflow-hidden rounded-md border border-white/[0.1] bg-zinc-950 block"
+          >
             {poster ? (
               <Image
                 src={poster}
@@ -530,7 +513,7 @@ function FeaturedPerformanceSection({
                 priority={false}
               />
             ) : null}
-          </div>
+          </Link>
 
           <div className="text-center sm:text-left">
             <div className="flex items-center justify-center sm:justify-start gap-3.5">
@@ -549,7 +532,12 @@ function FeaturedPerformanceSection({
                 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-white leading-[1.1] tracking-tight"
                 style={DISPLAY}
               >
-                {actorName}
+                <Link
+                  href={pageHref}
+                  className="hover:text-[#FFD700] transition-colors"
+                >
+                  {actorName}
+                </Link>
               </h2>
             </div>
 
@@ -563,24 +551,40 @@ function FeaturedPerformanceSection({
               {movieYear ? ` · ${movieYear}` : ""}
             </p>
 
+            {featured.avgScore10 != null && featured.ratingCount > 0 ? (
+              <p className="mt-3 text-sm text-zinc-400">
+                <span className="text-[#FFD700] font-semibold tabular-nums">
+                  {featured.avgScore10}/10
+                </span>
+                <span className="text-zinc-600"> · </span>
+                {featured.ratingCount} community rating
+                {featured.ratingCount === 1 ? "" : "s"}
+              </p>
+            ) : null}
+
             <p className="mt-5 sm:mt-6 text-[15px] sm:text-base text-zinc-400 leading-relaxed max-w-lg mx-auto sm:mx-0">
-              One of the most unforgettable performances in cinema. Rate it and
-              see how it stacks up with the community.
+              This week&apos;s featured performance. Rate it and see how it
+              stacks up with the community.
             </p>
 
-            <Link
-              href={rateHref}
-              prefetch={false}
-              className="mt-7 sm:mt-8 inline-flex"
-            >
-              <span
-                className="inline-flex items-center gap-2 px-7 sm:px-8 py-3.5 rounded-md text-black text-sm sm:text-base font-bold tracking-wide transition-transform hover:scale-[1.02] min-h-[44px]"
-                style={{ background: GOLD }}
+            <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-center sm:items-stretch gap-3 sm:gap-4">
+              <Link href={rateHref} prefetch={false} className="inline-flex">
+                <span
+                  className="inline-flex items-center gap-2 px-7 sm:px-8 py-3.5 rounded-md text-black text-sm sm:text-base font-bold tracking-wide transition-transform hover:scale-[1.02] min-h-[44px]"
+                  style={{ background: GOLD }}
+                >
+                  Rate this performance
+                  <FaArrowRight className="w-3.5 h-3.5" />
+                </span>
+              </Link>
+              <Link
+                href={pageHref}
+                prefetch={false}
+                className="inline-flex items-center justify-center min-h-[44px] text-sm text-zinc-400 hover:text-[#FFD700] transition-colors underline-offset-4 hover:underline"
               >
-                Rate this performance
-                <FaArrowRight className="w-3.5 h-3.5" />
-              </span>
-            </Link>
+                View Performance of the Week
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -600,14 +604,13 @@ export default function HomePageClient({
   initialLegendary?: EnrichedPerformance[];
   initialRecent?: EnrichedPerformance[];
   featuredHero: FeaturedHeroPayload;
-  weeklyFeatured?: EnrichedPerformance | null;
+  weeklyFeatured?: PerformanceOfTheWeekPayload | null;
   faceoffEnabled?: boolean;
 }) {
   const [clientResolvedFeatured, setClientResolvedFeatured] =
     useState<FeaturedHeroPayload | null>(null);
-  const [weeklyFeatured, setWeeklyFeatured] = useState<EnrichedPerformance | null>(
-    weeklyFeaturedProp,
-  );
+  const [weeklyFeatured, setWeeklyFeatured] =
+    useState<PerformanceOfTheWeekPayload | null>(weeklyFeaturedProp);
   const [popular, setPopular] = useState<EnrichedPerformance[]>(initialPopular);
   const [legendary, setLegendary] =
     useState<EnrichedPerformance[]>(initialLegendary);
@@ -640,14 +643,13 @@ export default function HomePageClient({
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(buildByLookupUrl([weeklyHeroLookupTarget()]), {
+        const res = await fetch("/api/performance-of-the-week", {
           cache: "force-cache",
         });
         if (!res.ok || cancelled) return;
-        const data = await res.json();
-        const rows = data.performances as EnrichedPerformance[] | undefined;
-        if (!rows?.[0] || cancelled) return;
-        setWeeklyFeatured(rows[0]);
+        const data = (await res.json()) as PerformanceOfTheWeekPayload;
+        if (!data?.actorName || cancelled) return;
+        setWeeklyFeatured(data);
       } catch {
         /* silent */
       }
@@ -757,7 +759,7 @@ export default function HomePageClient({
 
       <LastRatedStrip />
 
-      <FeaturedPerformanceSection performance={weeklyFeatured} />
+      <FeaturedPerformanceSection featured={weeklyFeatured} />
 
       <div className="bg-[#0a0a0a] border-y border-white/[0.05]">
         <LetsYouSection />
