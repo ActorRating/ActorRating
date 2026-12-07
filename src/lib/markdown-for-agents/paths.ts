@@ -6,6 +6,54 @@
 const BEST_PERFORMANCES =
   /^\/movies\/[^/]+\/best-performances\/?$/
 
+/**
+ * First path segments that map to real App Router / pages routes.
+ * Used so Accept: text/markdown does not Markdown-404 live HTML pages
+ * like /news, /discover, /stories.
+ *
+ * Keep in sync with top-level folders under src/app (and pages/ if any).
+ */
+const KNOWN_APP_SEGMENTS = new Set([
+  "about",
+  "actors",
+  "admin",
+  "auth",
+  "contact",
+  "craft",
+  "dashboard",
+  "directors",
+  "discover",
+  "faceoff",
+  "forum",
+  "genres",
+  "i",
+  "kvkk",
+  "leaderboard",
+  "lists",
+  "login",
+  "methodology",
+  "movies",
+  "news",
+  "onboarding",
+  "performance-of-the-week",
+  "performances",
+  "post-auth",
+  "privacy",
+  "privacy-tr",
+  "profile",
+  "r",
+  "rate",
+  "rating-success",
+  "s",
+  "search",
+  "stories",
+  "terms",
+  "test-optimized",
+  "test-sliders",
+  "test-star-score",
+  "u",
+])
+
 /** Normalize pathname: strip trailing slash except for root. */
 export function normalizePathname(pathname: string): string {
   if (!pathname || pathname === "/") return "/"
@@ -22,6 +70,18 @@ export function isMarkdownNegotiatedPath(pathname: string): boolean {
   if (path === "/about") return true
   if (BEST_PERFORMANCES.test(path)) return true
   return false
+}
+
+/**
+ * True when the path is under a known app segment (or `/`).
+ * Nested misses under these segments still render the HTML not-found page.
+ */
+export function isKnownAppPath(pathname: string): boolean {
+  const path = normalizePathname(pathname)
+  if (path === "/") return true
+  const first = path.split("/").filter(Boolean)[0]
+  if (!first) return true
+  return KNOWN_APP_SEGMENTS.has(first)
 }
 
 /**

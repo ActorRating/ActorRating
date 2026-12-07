@@ -4,6 +4,7 @@
 
 import {
   bestPerformancesSlug,
+  isKnownAppPath,
   isMarkdownNegotiatedPath,
   isProbablyStaticAsset,
   normalizePathname,
@@ -47,5 +48,15 @@ describe("markdown-for-agents paths", () => {
       bestPerformancesSlug("/movies/the-odyssey-2026/best-performances"),
     ).toBe("the-odyssey-2026")
     expect(bestPerformancesSlug("/lists")).toBeNull()
+  })
+
+  it("recognizes known app paths vs unknown 404 paths", () => {
+    expect(isKnownAppPath("/")).toBe(true)
+    expect(isKnownAppPath("/news")).toBe(true)
+    expect(isKnownAppPath("/stories/some-slug")).toBe(true)
+    expect(isKnownAppPath("/discover")).toBe(true)
+    expect(isKnownAppPath("/contact")).toBe(true)
+    expect(isKnownAppPath("/does-not-exist")).toBe(false)
+    expect(isKnownAppPath("/xyzzy")).toBe(false)
   })
 })

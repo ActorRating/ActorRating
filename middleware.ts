@@ -2,10 +2,9 @@ import NextAuth from "next-auth"
 import { authConfig } from "./src/auth.config"
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
-import { prefersMarkdown } from "./src/lib/markdown-for-agents/accept"
+import { shouldRewriteToAgentMarkdown } from "./src/lib/markdown-for-agents/negotiate"
 import {
   isMarkdownNegotiatedPath,
-  isProbablyStaticAsset,
   normalizePathname,
 } from "./src/lib/markdown-for-agents/paths"
 import { publicSiteUrl } from "./src/lib/site-url"
@@ -55,9 +54,10 @@ export default auth((req: NextRequest & { auth: unknown }) => {
 
   const normalized = normalizePathname(lowerPath)
 
-  // Agent Markdown: rewrite to Node route handler (works behind Coolify/Traefik).
-  // Skip static public files (e.g. /llms.txt) so Accept: text/markdown does not 404 them.
-  if (prefersMarkdown(req.headers.get("accept")) && !isProbablyStaticAsset(normalized)) {
+  // Agent Markdown: rewrite only for the corpus (/, /lists, hubs, …) when Accept
+  // prefers text/markdown — or for unknown paths that would HTML-404.
+  // Known HTML surfaces (/news, /discover, /stories, …) always fall through.
+  if (shouldRewriteToAgentMarkdown(normalized, req.headers.get("accept"))) {
     const rewriteUrl = req.nextUrl.clone()
     rewriteUrl.pathname = "/api/agent-markdown"
     rewriteUrl.search = ""
