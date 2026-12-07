@@ -15,6 +15,7 @@ import {
 } from '@/lib/non-rateable'
 import { isMovieComingSoon } from '@/lib/movie-release'
 import { getRatePageInternalLinks } from '@/lib/rate-page-internal-links'
+import { getCommunityStatsForPair } from '@/lib/ratings/community-stats'
 import RatePageInternalLinksSection from '@/components/seo/RatePageInternalLinksSection'
 import PerformanceEditorialSection from '@/components/seo/PerformanceEditorialSection'
 import RatePageCrawlShell from '@/components/seo/RatePageCrawlShell'
@@ -232,6 +233,13 @@ export default async function RatePage({
     communityTake: string
     notableMoments: string
   }
+  let communityStats: Awaited<ReturnType<typeof getCommunityStatsForPair>> | null = null
+  try {
+    // Same signed-in query the client hits via GET /api/ratings/community-stats.
+    communityStats = await getCommunityStatsForPair(prisma, actorRow.id, movieRow.id)
+  } catch (err) {
+    console.error('Rate page community stats failed:', err)
+  }
   try {
     internalLinks = await getRatePageInternalLinks(prisma, {
       actorId: actorRow.id,
@@ -279,12 +287,17 @@ export default async function RatePage({
     console.error('Rate page editorial load failed:', err)
   }
 
+  const plainCommunityStats = communityStats
+    ? (JSON.parse(JSON.stringify(communityStats)) as typeof communityStats)
+    : null
+
   return (
     <>
       <RatePageClient
         initialMovie={plainMovie}
         initialActor={plainActor}
         initialSeededAggregateScore={seededAggregateScore}
+        initialCommunityStats={plainCommunityStats}
       />
       <div className="pb-20 sm:pb-28">
         <RatePageCrawlShell
@@ -295,6 +308,7 @@ export default async function RatePage({
           movieYear={movieRow.year}
           character={character}
           director={movieRow.director}
+          communityStats={plainCommunityStats}
         />
         {editorial ? (
           <PerformanceEditorialSection
