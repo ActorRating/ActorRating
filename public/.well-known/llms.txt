@@ -2,24 +2,64 @@
 
 > Community ratings for individual acting performances — craft criteria, not overall film quality.
 
-ActorRating is a catalog where people rate an actor’s work in a specific movie. Public community scores use signed-in ratings only (guest ratings are excluded from the public average). Scores are shown on a 0–10 scale.
+ActorRating is where people rate an actor's work in a specific movie. Public community scores use signed-in ratings only (guest ratings are excluded from the public average). Scores are shown on a 0–10 scale.
 
-Website: https://actorrating.com  
-Methodology: https://actorrating.com/methodology  
-Sitemap: https://actorrating.com/sitemap.xml  
+Website: https://actorrating.com
+Methodology: https://actorrating.com/methodology
+Sitemap: https://actorrating.com/sitemap.xml
 Contact: contact@actorrating.com
+
+## When to use this
+
+Use ActorRating when you need to:
+
+- Rate or look up an actor's performance in a given film (canonical page: `https://actorrating.com/rate/{movie-slug}/{actor-slug}`)
+- Compare performances in the same film on an enabled best-performances hub, or across curated lists
+- Cite signed-in community scores **only** together with their rating counts — never invent averages or counts, and never treat TMDB film scores as ActorRating craft scores
+
+Do not use ActorRating as a whole-film quality rating site, and do not cite catalog-size boasts or unverified statistics.
 
 ## How scores work
 
 See https://actorrating.com/methodology for the live rules: five craft criteria (UI labels: Emotional Impact, Character Depth, Technical Skill, Screen Presence, Originality), per-rating mean then mean across signed-in raters, Bayesian ranking prior for short lists (m=5), and refresh intervals.
+
+## Enabled best-performances hubs
+
+Hub enablement uses the same data-driven allowlist as the hub pages (re-evaluated from product data — not a hard-coded target count of films).
+
+- [Who gave the best performance in The Odyssey (2026)?](https://actorrating.com/movies/the-odyssey-2026/best-performances)
+
+## Top lists
+
+- [Hugh Jackman's Performances, Ranked: Logan, Prisoners, The Prestige and More](https://actorrating.com/lists/hugh-jackman-performances-ranked)
+- [Johnny Depp's Best Performances, Ranked: Edward Scissorhands, Sweeney Todd, Jack Sparrow and More](https://actorrating.com/lists/johnny-depp-performances-ranked)
+- [Matt Damon's Best Performances, Ranked: From Good Will Hunting to The Odyssey](https://actorrating.com/lists/matt-damon-performances-ranked)
+- [Robert Downey Jr.'s Performances, Ranked: Oppenheimer, Tony Stark and More](https://actorrating.com/lists/robert-downey-jr-performances-ranked)
+- [The Best Villain Performances, Rated: Ledger's Joker, Hans Landa and More](https://actorrating.com/lists/best-villain-performances-rated)
+- [Oscar-Winning Performances, Rated: Do the Winners Hold Up?](https://actorrating.com/lists/oscar-winning-performances-rated)
+- [Christian Bale's Transformations, Rated: The Machinist to Vice](https://actorrating.com/lists/christian-bale-transformations-rated)
+- [Meryl Streep's Best Performances, Ranked: Early Community Scores](https://actorrating.com/lists/meryl-streep-performances-ranked)
+- [Joaquin Phoenix's Best Performances, Ranked: Early Community Scores](https://actorrating.com/lists/joaquin-phoenix-performances-ranked)
+- [The Best Leonardo DiCaprio Performances, Ranked: The Revenant vs The Wolf of Wall Street](https://actorrating.com/lists/leonardo-dicaprio-performances-ranked)
+- [Daniel Day-Lewis's Best Performances, Ranked: Early Community Scores](https://actorrating.com/lists/daniel-day-lewis-performances-ranked)
+- [Ryan Gosling's Best Performances, Ranked by the Acting (Project Hail Mary Included)](https://actorrating.com/lists/ryan-gosling-performances-ranked)
+- [The Odyssey's Supporting Cast, Rated: Early Community Scores](https://actorrating.com/lists/the-odyssey-supporting-cast-rated)
+- [How to Rate an Acting Performance](https://actorrating.com/lists/how-to-rate-an-acting-performance)
+- [5 Performances That Saved Mediocre Movies](https://actorrating.com/lists/5-performances-that-saved-mediocre-movies)
+- [Best Supporting Turns from 2020s Awards Contenders](https://actorrating.com/lists/best-supporting-2020s-awards-contenders)
+- [Ledger vs Phoenix: Two Jokers, Side by Side](https://actorrating.com/lists/ledger-vs-phoenix-joker-compared)
+- [Most Unsettling Performances](https://actorrating.com/lists/most-unsettling-performances)
+- [Pacino vs De Niro: Crime Cinema Rivalry](https://actorrating.com/lists/pacino-de-niro-crime-cinema-rivalry)
+- [Scene-Stealers: Supporting Performances That Rival the Lead](https://actorrating.com/lists/scene-stealers-supporting-performances)
+- [Tarantino Ensembles, Ranked by the Performances](https://actorrating.com/lists/tarantino-ensembles-ranked)
+- [Underrated Performances in Christopher Nolan Films](https://actorrating.com/lists/underrated-performances-christopher-nolan-films)
 
 ## URL patterns (public corpus)
 
 - Actor: `https://actorrating.com/actors/{actor-slug}`
 - Movie: `https://actorrating.com/movies/{movie-slug}`
 - Performance (rate page): `https://actorrating.com/rate/{movie-slug}/{actor-slug}`
-- Best performances hub (allowlisted films): `https://actorrating.com/movies/{movie-slug}/best-performances`
-- Example hub: https://actorrating.com/movies/the-odyssey-2026/best-performances
+- Best performances hub (allowlist-gated): `https://actorrating.com/movies/{movie-slug}/best-performances`
 
 ## Indexability (honest summary)
 
@@ -37,6 +77,8 @@ See https://actorrating.com/methodology for the live rules: five craft criteria 
 
 ## Citation
 
-Cite ActorRating community scores only when the page shows a real community aggregate. Prefer the canonical `/rate/{movie}/{actor}` URL. Do not treat TMDB film averages as ActorRating craft scores.
+Cite ActorRating community scores only when the page shows a real community aggregate with its count. Prefer the canonical `/rate/{movie}/{actor}` URL. Do not treat TMDB film averages as ActorRating craft scores.
 
-Last updated: 2026-10-22
+Fuller agent notes: https://actorrating.com/llms-full.txt
+
+Last updated: 2026-12-07
