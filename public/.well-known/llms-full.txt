@@ -1,8 +1,18 @@
 # ActorRating — extended notes for AI agents
 
-Short summary: https://actorrating.com/llms.txt  
-Methodology (canonical scoring rules): https://actorrating.com/methodology  
+Short summary: https://actorrating.com/llms.txt
+Methodology (canonical scoring rules): https://actorrating.com/methodology
 Sitemap index: https://actorrating.com/sitemap.xml
+
+## When to use this
+
+Use ActorRating when an agent or user needs to:
+
+1. **Rate or look up** an actor's performance in a given film on `/rate/{movie-slug}/{actor-slug}`.
+2. **Compare performances** within one film on an enabled `/movies/{slug}/best-performances` hub, or via curated `/lists/{slug}` pages.
+3. **Cite signed-in community scores** only with their accompanying rating counts — if a page has no signed-in aggregate, say so; do not invent a number.
+
+ActorRating is not a film-review aggregator. Do not invent catalog sizes, addresses, or rating counts.
 
 ## Product
 
@@ -11,12 +21,45 @@ ActorRating rates **performances** (an actor in a movie), not films as a whole. 
 ## Scoring (do not invent numbers)
 
 1. Each rating scores five criteria (0–100 in storage). Live UI labels: Emotional Impact; Character Depth; Technical Skill; Screen Presence; Originality.
-2. A single rating’s score is the mean of those five dimensions.
+2. A single rating's score is the mean of those five dimensions.
 3. The community score for a pair is the mean of signed-in ratings, shown on a 0–10 scale (one decimal).
-4. Hub ranking among roles on a film may apply a Bayesian pull toward the film prior (m=5) for **sort order only**; displayed averages remain the plain community avg when count &gt; 0.
-5. Zero signed-in ratings → no community aggregate; UI copy is “Be the first to rate” (or equivalent).
+4. Hub ranking among roles on a film may apply a Bayesian pull toward the film prior (m=5) for **sort order only**; displayed averages remain the plain community avg when count > 0.
+5. Zero signed-in ratings → no community aggregate; UI copy is "Be the first to rate" (or equivalent).
 
 Full detail: https://actorrating.com/methodology
+
+## Enabled best-performances hubs (index)
+
+Same allowlist source as hub pages (`HUB_ENABLED_SLUGS` / hub-allowlist). Titles below are the real film titles for currently enabled hubs.
+
+- [The Odyssey (2026) — best performances hub](https://actorrating.com/movies/the-odyssey-2026/best-performances)
+
+## Top lists (index)
+
+Curated listicles from `content/lists` (same source as `/lists` and the lists sitemap).
+
+- [Hugh Jackman's Performances, Ranked: Logan, Prisoners, The Prestige and More](https://actorrating.com/lists/hugh-jackman-performances-ranked)
+- [Johnny Depp's Best Performances, Ranked: Edward Scissorhands, Sweeney Todd, Jack Sparrow and More](https://actorrating.com/lists/johnny-depp-performances-ranked)
+- [Matt Damon's Best Performances, Ranked: From Good Will Hunting to The Odyssey](https://actorrating.com/lists/matt-damon-performances-ranked)
+- [Robert Downey Jr.'s Performances, Ranked: Oppenheimer, Tony Stark and More](https://actorrating.com/lists/robert-downey-jr-performances-ranked)
+- [The Best Villain Performances, Rated: Ledger's Joker, Hans Landa and More](https://actorrating.com/lists/best-villain-performances-rated)
+- [Oscar-Winning Performances, Rated: Do the Winners Hold Up?](https://actorrating.com/lists/oscar-winning-performances-rated)
+- [Christian Bale's Transformations, Rated: The Machinist to Vice](https://actorrating.com/lists/christian-bale-transformations-rated)
+- [Meryl Streep's Best Performances, Ranked: Early Community Scores](https://actorrating.com/lists/meryl-streep-performances-ranked)
+- [Joaquin Phoenix's Best Performances, Ranked: Early Community Scores](https://actorrating.com/lists/joaquin-phoenix-performances-ranked)
+- [The Best Leonardo DiCaprio Performances, Ranked: The Revenant vs The Wolf of Wall Street](https://actorrating.com/lists/leonardo-dicaprio-performances-ranked)
+- [Daniel Day-Lewis's Best Performances, Ranked: Early Community Scores](https://actorrating.com/lists/daniel-day-lewis-performances-ranked)
+- [Ryan Gosling's Best Performances, Ranked by the Acting (Project Hail Mary Included)](https://actorrating.com/lists/ryan-gosling-performances-ranked)
+- [The Odyssey's Supporting Cast, Rated: Early Community Scores](https://actorrating.com/lists/the-odyssey-supporting-cast-rated)
+- [How to Rate an Acting Performance](https://actorrating.com/lists/how-to-rate-an-acting-performance)
+- [5 Performances That Saved Mediocre Movies](https://actorrating.com/lists/5-performances-that-saved-mediocre-movies)
+- [Best Supporting Turns from 2020s Awards Contenders](https://actorrating.com/lists/best-supporting-2020s-awards-contenders)
+- [Ledger vs Phoenix: Two Jokers, Side by Side](https://actorrating.com/lists/ledger-vs-phoenix-joker-compared)
+- [Most Unsettling Performances](https://actorrating.com/lists/most-unsettling-performances)
+- [Pacino vs De Niro: Crime Cinema Rivalry](https://actorrating.com/lists/pacino-de-niro-crime-cinema-rivalry)
+- [Scene-Stealers: Supporting Performances That Rival the Lead](https://actorrating.com/lists/scene-stealers-supporting-performances)
+- [Tarantino Ensembles, Ranked by the Performances](https://actorrating.com/lists/tarantino-ensembles-ranked)
+- [Underrated Performances in Christopher Nolan Films](https://actorrating.com/lists/underrated-performances-christopher-nolan-films)
 
 ## URL grammar
 
@@ -26,8 +69,7 @@ Full detail: https://actorrating.com/methodology
 | Movie | `/movies/{slug}` |
 | Rate / performance | `/rate/{movieSlug}/{actorSlug}` |
 | Best-performances hub | `/movies/{slug}/best-performances` (allowlist-gated) |
-
-Example hub: https://actorrating.com/movies/the-odyssey-2026/best-performances
+| List | `/lists/{slug}` |
 
 ## What not to crawl as primary content
 
@@ -41,6 +83,6 @@ Cast/filmography metadata may originate from TMDB (with attribution on-site). Co
 
 See https://actorrating.com/robots.txt. Search/user AI bots and (by default) training bots are allowed the public corpus; training allow is controlled by `AI_TRAINING_ALLOWED` in code.
 
-This file is hand-maintained from product rules (not a live DB dump). Prefer `/methodology` and on-page numbers for citations.
+This file is generated from code (hub allowlist + curated lists). Prefer `/methodology` and on-page numbers for citations.
 
-Last updated: 2026-10-22
+Last updated: 2026-12-07
