@@ -38,6 +38,10 @@ import { normalizeInviteCode } from "@/lib/invites"
 import {
   applyPageviewAttributionCookies,
   AR_UTM_CAMPAIGN_COOKIE,
+  AR_UTM_CONTENT_COOKIE,
+  AR_UTM_MEDIUM_COOKIE,
+  AR_UTM_SOURCE_COOKIE,
+  AR_UTM_TERM_COOKIE,
 } from "@/lib/tracking/attribution-cookies"
 import {
   AR_SRC_COOKIE,
@@ -45,6 +49,15 @@ import {
   isValidSource,
   normalizeAcquisitionSource,
 } from "@/lib/tracking/source"
+import { REF_COOKIE } from "@/lib/referral/constants"
+import {
+  applySignupAttributionExtraCookies,
+  AR_REFERRAL_COOKIE,
+  AR_REFERRER_DOMAIN_COOKIE,
+  extractReferrerDomain,
+  normalizeReferralCode,
+  referralCodeFromSearchParams,
+} from "@/lib/tracking/signup-attribution"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -70,6 +83,26 @@ type AttributionToSet = {
 type ResponseExtras = {
   attribution?: AttributionToSet
   campaign?: { utmCampaign: string | null; existingCampaign: string | null }
+  utm?: {
+    utmSource: string | null
+    utmMedium: string | null
+    utmCampaign: string | null
+    utmTerm: string | null
+    utmContent: string | null
+    existing: {
+      utmSource: string | null
+      utmMedium: string | null
+      utmCampaign: string | null
+      utmTerm: string | null
+      utmContent: string | null
+    }
+  }
+  signupExtras?: {
+    referralCode: string | null
+    referrerDomain: string | null
+    existingReferralCode: string | null
+    existingReferrerDomain: string | null
+  }
   identity?: { visitorId: string; sessionId: string } | null
 }
 
@@ -83,9 +116,17 @@ function respond(pageViewId: string | null, extras: ResponseExtras = {}) {
     : new NextResponse(null, { status: 204 })
   applyPageviewAttributionCookies(res, {
     attribution: extras.attribution,
-    utmCampaign: extras.campaign?.utmCampaign,
+    utmSource: extras.utm?.utmSource,
+    utmMedium: extras.utm?.utmMedium,
+    utmCampaign: extras.campaign?.utmCampaign ?? extras.utm?.utmCampaign,
+    utmTerm: extras.utm?.utmTerm,
+    utmContent: extras.utm?.utmContent,
     existingCampaign: extras.campaign?.existingCampaign,
+    existingUtm: extras.utm?.existing,
   })
+  if (extras.signupExtras) {
+    applySignupAttributionExtraCookies(res, extras.signupExtras)
+  }
   if (extras.identity) {
     applyVisitorSessionCookies(res, extras.identity)
   }
@@ -132,7 +173,16 @@ async function flagSiblingsAsBots(siblingIds: string[], reason: string) {
 export async function POST(request: NextRequest) {
   let campaignFromUrl: string | null = null
   const existingCampaign = request.cookies.get(AR_UTM_CAMPAIGN_COOKIE)?.value ?? null
+  const existingUtm = {
+    utmSource: request.cookies.get(AR_UTM_SOURCE_COOKIE)?.value ?? null,
+    utmMedium: request.cookies.get(AR_UTM_MEDIUM_COOKIE)?.value ?? null,
+    utmCampaign: existingCampaign,
+    utmTerm: request.cookies.get(AR_UTM_TERM_COOKIE)?.value ?? null,
+    utmContent: request.cookies.get(AR_UTM_CONTENT_COOKIE)?.value ?? null,
+  }
   let attributionToSet: AttributionToSet = null
+  let utmExtras: ResponseExtras["utm"] = undefined
+  let signupExtras: ResponseExtras["signupExtras"] = undefined
   let identity: { visitorId: string; sessionId: string } | null = null
   let createdId: string | null = null
 
@@ -170,12 +220,30 @@ export async function POST(request: NextRequest) {
 
     const { utmSource, utmMedium, utmCampaign, utmTerm, utmContent } = parseUtmParams(params)
     campaignFromUrl = utmCampaign
+    utmExtras = {
+      utmSource,
+      utmMedium,
+      utmCampaign,
+      utmTerm,
+      utmContent,
+      existing: existingUtm,
+    }
 
     const referrer = truncateReferrer(
       typeof body.referrer === "string"
         ? body.referrer
         : request.headers.get("referer"),
     )
+
+    signupExtras = {
+      referralCode:
+        referralCodeFromSearchParams(params) ??
+        normalizeReferralCode(request.cookies.get(REF_COOKIE)?.value),
+      referrerDomain: extractReferrerDomain(referrer),
+      existingReferralCode: request.cookies.get(AR_REFERRAL_COOKIE)?.value ?? null,
+      existingReferrerDomain:
+        request.cookies.get(AR_REFERRER_DOMAIN_COOKIE)?.value ?? null,
+    }
 
     // Prefer tagged utm_source / ?src=; fall back to organic referrer (Google, Bing, X, …)
     const srcParam = normalizeAcquisitionSource(params.get("src"))
@@ -224,6 +292,8 @@ export async function POST(request: NextRequest) {
       return respond(null, {
         attribution: attributionToSet,
         campaign: { utmCampaign: campaignFromUrl, existingCampaign },
+        utm: utmExtras,
+        signupExtras,
         identity,
       })
     }
@@ -374,6 +444,8 @@ export async function POST(request: NextRequest) {
   return respond(createdId, {
     attribution: attributionToSet,
     campaign: { utmCampaign: campaignFromUrl, existingCampaign },
+    utm: utmExtras,
+    signupExtras,
     identity,
   })
 }
