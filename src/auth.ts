@@ -11,6 +11,7 @@ import { authConfig } from "./auth.config"
 import { cookies } from "next/headers"
 import { AR_SRC_COOKIE, isValidSource } from "@/lib/tracking/source"
 import { readSignupUtmFromCookieStore } from "@/lib/tracking/attribution-cookies"
+import { readSignupAttributionExtrasFromCookieStore } from "@/lib/tracking/signup-attribution"
 import {
   clearPendingSignupCookie,
   readPendingSignupCookie,
@@ -75,6 +76,18 @@ async function getSignupUtmFromCookies() {
       signupUtmCampaign: null,
       signupUtmTerm: null,
       signupUtmContent: null,
+    }
+  }
+}
+
+async function getSignupAttributionExtrasFromCookies() {
+  try {
+    const store = await cookies()
+    return readSignupAttributionExtrasFromCookieStore(store)
+  } catch {
+    return {
+      signupReferralCode: null,
+      signupReferrerDomain: null,
     }
   }
 }
@@ -164,6 +177,12 @@ function createAdapter() {
       const cookieSource = await getAcquisitionSourceFromCookie()
       const finalSource = isValidSource(cookieSource) ? cookieSource : null
       const signupUtm = await getSignupUtmFromCookies()
+      const signupExtras = await getSignupAttributionExtrasFromCookies()
+      const attributionFields = {
+        ...signupUtm,
+        ...signupExtras,
+        signupAttributionCapturedAt: new Date(),
+      }
       const pendingFields = await resolvePendingSignupFields(data?.email)
 
       if (isInviteGateEnabled()) {
@@ -185,7 +204,7 @@ function createAdapter() {
             onboardingCompleted: pendingFields.onboardingCompleted,
             name: data?.name || pendingFields.username || null,
             source: finalSource,
-            ...signupUtm,
+            ...attributionFields,
             firstSeenAt: new Date(),
           },
         })
@@ -217,7 +236,7 @@ function createAdapter() {
           data: {
             ...data,
             source: finalSource,
-            ...signupUtm,
+            ...attributionFields,
             firstSeenAt: new Date(),
           },
         })

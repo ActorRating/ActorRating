@@ -164,7 +164,77 @@ export function fillEmptyCampaignCookie(
   response.cookies.set(AR_UTM_CAMPAIGN_COOKIE, campaign, UTM_COOKIE_OPTIONS)
 }
 
-/** ar_src first-touch, then a campaign fill that does not depend on ar_src. */
+function fillEmptyUtmCookie(
+  response: NextResponse,
+  name: string,
+  nextValue: string | null | undefined,
+  existingValue: string | null | undefined,
+  max: number,
+) {
+  if (response.cookies.get(name)?.value) return
+  if (clip(existingValue, max)) return
+  const next = clip(nextValue, max)
+  if (!next) return
+  response.cookies.set(name, next, UTM_COOKIE_OPTIONS)
+}
+
+/**
+ * Fill empty first-touch UTM detail cookies from the landing URL.
+ * Independent of recognized ar_src channels; never overwrites an existing cookie.
+ */
+export function fillEmptyUtmDetailCookies(
+  response: NextResponse,
+  input: {
+    utmSource?: string | null
+    utmMedium?: string | null
+    utmCampaign?: string | null
+    utmTerm?: string | null
+    utmContent?: string | null
+    existing?: {
+      utmSource?: string | null
+      utmMedium?: string | null
+      utmCampaign?: string | null
+      utmTerm?: string | null
+      utmContent?: string | null
+    }
+  },
+) {
+  const existing = input.existing ?? {}
+  fillEmptyUtmCookie(
+    response,
+    AR_UTM_SOURCE_COOKIE,
+    input.utmSource,
+    existing.utmSource,
+    100,
+  )
+  fillEmptyUtmCookie(
+    response,
+    AR_UTM_MEDIUM_COOKIE,
+    input.utmMedium,
+    existing.utmMedium,
+    100,
+  )
+  fillEmptyCampaignCookie(response, {
+    utmCampaign: input.utmCampaign,
+    existingCampaign: existing.utmCampaign,
+  })
+  fillEmptyUtmCookie(
+    response,
+    AR_UTM_TERM_COOKIE,
+    input.utmTerm,
+    existing.utmTerm,
+    200,
+  )
+  fillEmptyUtmCookie(
+    response,
+    AR_UTM_CONTENT_COOKIE,
+    input.utmContent,
+    existing.utmContent,
+    200,
+  )
+}
+
+/** ar_src first-touch, then UTM fills that do not depend on ar_src. */
 export function applyPageviewAttributionCookies(
   response: NextResponse,
   input: {
@@ -177,19 +247,40 @@ export function applyPageviewAttributionCookies(
       utmContent: string | null
       existingSource?: string | null
     } | null
+    utmSource?: string | null
+    utmMedium?: string | null
     utmCampaign?: string | null
+    utmTerm?: string | null
+    utmContent?: string | null
     existingCampaign?: string | null
+    existingUtm?: {
+      utmSource?: string | null
+      utmMedium?: string | null
+      utmCampaign?: string | null
+      utmTerm?: string | null
+      utmContent?: string | null
+    }
   },
 ) {
   const attribution = input.attribution
   if (attribution?.source && isValidSource(attribution.source)) {
     applyFirstTouchAttributionCookies(response, {
       ...attribution,
-      existingCampaign: input.existingCampaign,
+      existingCampaign: input.existingCampaign ?? input.existingUtm?.utmCampaign,
     })
   }
-  fillEmptyCampaignCookie(response, {
+  fillEmptyUtmDetailCookies(response, {
+    utmSource: input.utmSource ?? attribution?.utmSource,
+    utmMedium: input.utmMedium ?? attribution?.utmMedium,
     utmCampaign: input.utmCampaign,
-    existingCampaign: input.existingCampaign,
+    utmTerm: input.utmTerm ?? attribution?.utmTerm,
+    utmContent: input.utmContent ?? attribution?.utmContent,
+    existing: {
+      utmSource: input.existingUtm?.utmSource,
+      utmMedium: input.existingUtm?.utmMedium,
+      utmCampaign: input.existingCampaign ?? input.existingUtm?.utmCampaign,
+      utmTerm: input.existingUtm?.utmTerm,
+      utmContent: input.existingUtm?.utmContent,
+    },
   })
 }

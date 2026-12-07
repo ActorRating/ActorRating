@@ -27,6 +27,12 @@ model User {
   signupUtmCampaign String? @db.VarChar(200)
   signupUtmTerm     String? @db.VarChar(200)
   signupUtmContent  String? @db.VarChar(200)
+  /// First-touch invite/referral code from ?ref= / ?invite= / personal ref cookie at signup.
+  signupReferralCode String? @db.VarChar(64)
+  /// First-touch HTTP referrer hostname only (no path/query), at signup.
+  signupReferrerDomain String? @db.VarChar(253)
+  /// Set on every signup after attribution tracking shipped; null = pre-tracking user.
+  signupAttributionCapturedAt DateTime?
   /// Personal referral invite code for /i/<code>. Generated on first view; never a signup field.
   inviteCode        String?  @unique @db.VarChar(16)
   /// Opt-in to the public weekly ratings leaderboard (username only). Off by default.

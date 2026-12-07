@@ -12,6 +12,7 @@ import { PaidAttributionFunnel } from "@/components/admin/PaidAttributionFunnel"
 import { getPaidAttributionFunnel } from "@/lib/admin/getPaidAttributionFunnel"
 import XTrafficSection from "@/components/admin/XTrafficSection"
 import InviteAnalyticsSection from "@/components/admin/InviteAnalyticsSection"
+import ActivationStatsSection from "@/components/admin/ActivationStatsSection"
 import ModerationQueue from "@/components/admin/ModerationQueue"
 import CommentedRatingsPanel from "@/components/admin/CommentedRatingsPanel"
 import Cohort1RecentlyIndexablePanel from "@/components/admin/Cohort1RecentlyIndexablePanel"
@@ -37,6 +38,10 @@ import { QualifiedTrafficSection } from "@/components/admin/QualifiedTrafficSect
 import { AiTrafficSection } from "@/components/admin/AiTrafficSection"
 import { getXTrafficAnalytics } from "@/lib/admin/getXTrafficAnalytics"
 import { getInviteAnalytics } from "@/lib/admin/getInviteAnalytics"
+import {
+  getActivationStats,
+  parseActivationLookbackDays,
+} from "@/lib/admin/getActivationStats"
 import { formatAdminDateTime, formatRelativeTime } from "@/lib/admin/time"
 import { prisma } from "@/lib/prisma"
 import { getCache, setCache } from "@/lib/admin/cache"
@@ -54,6 +59,8 @@ type AdminSearchParams = {
   page?: string
   /** Pageview / X analytics window: 1|24|7|30 */
   pv?: string
+  /** Activation stats lookback days (default 30) */
+  actDays?: string
   /** Ratings list filter: all | signed | guest */
   auth?: string
 }
@@ -391,16 +398,19 @@ async function UsersTab({
   safeUsersPage: number
   pvDays: number
 }) {
-  const [data, users, waitlist, inviteAnalytics] = await Promise.all([
-    getAdminData(),
-    getUsersWithStats({
-      search: searchParams.usersQ,
-      page: safeUsersPage,
-      take: 50,
-    }),
-    loadWaitlist(),
-    getInviteAnalytics(pvDays as 1 | 7 | 30),
-  ])
+  const actDays = parseActivationLookbackDays(searchParams.actDays)
+  const [data, users, waitlist, inviteAnalytics, activationStats] =
+    await Promise.all([
+      getAdminData(),
+      getUsersWithStats({
+        search: searchParams.usersQ,
+        page: safeUsersPage,
+        take: 50,
+      }),
+      loadWaitlist(),
+      getInviteAnalytics(pvDays as 1 | 7 | 30),
+      getActivationStats(actDays),
+    ])
 
   return (
     <div className="space-y-6">
@@ -410,6 +420,16 @@ async function UsersTab({
           createQueryString(searchParams, {
             tab: "users",
             pv: String(days === 1 ? 24 : days),
+          })
+        }
+      />
+
+      <ActivationStatsSection
+        data={activationStats}
+        hrefForDays={(days) =>
+          createQueryString(searchParams, {
+            tab: "users",
+            actDays: String(days),
           })
         }
       />
