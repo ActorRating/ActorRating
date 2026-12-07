@@ -1,7 +1,7 @@
 import { TWITTER_CREATOR } from "@/lib/seo/social"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
-import { isRatePageIndexable } from "@/lib/rate-page-seo"
+import { isRatePageIndexable } from "@/lib/seo/indexable"
 import { pickCanonicalPerformanceSeoMeta } from "@/lib/rate-page-canonical-perf"
 
 const movieSelect = {

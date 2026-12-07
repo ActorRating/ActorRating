@@ -1,7 +1,8 @@
 import type { PrismaClient } from "@prisma/client"
+import { isEntityCatalogIndexable } from "@/lib/seo/indexable"
 
 /**
- * Align actor/movie robots with sitemap thresholds:
+ * Align actor/movie robots with sitemap thresholds via shared isEntityCatalogIndexable:
  * indexable when ≥1 community rating OR ≥5 performances on non-featurette titles.
  */
 export async function isActorCatalogIndexable(
@@ -12,12 +13,16 @@ export async function isActorCatalogIndexable(
     where: { actorId, movie: { isFeaturette: false } },
     select: { id: true },
   })
-  if (hasRating) return true
+  const perfCount = hasRating
+    ? 0
+    : await prisma.performance.count({
+        where: { actorId, movie: { isFeaturette: false } },
+      })
 
-  const perfCount = await prisma.performance.count({
-    where: { actorId, movie: { isFeaturette: false } },
+  return isEntityCatalogIndexable({
+    ratingCount: hasRating ? 1 : 0,
+    performanceCount: perfCount,
   })
-  return perfCount >= 5
 }
 
 export async function isMovieCatalogIndexable(
@@ -28,10 +33,14 @@ export async function isMovieCatalogIndexable(
     where: { movieId },
     select: { id: true },
   })
-  if (hasRating) return true
+  const perfCount = hasRating
+    ? 0
+    : await prisma.performance.count({
+        where: { movieId },
+      })
 
-  const perfCount = await prisma.performance.count({
-    where: { movieId },
+  return isEntityCatalogIndexable({
+    ratingCount: hasRating ? 1 : 0,
+    performanceCount: perfCount,
   })
-  return perfCount >= 5
 }

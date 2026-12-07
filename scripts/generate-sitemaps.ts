@@ -24,13 +24,20 @@ import { pickCanonicalPerformanceSeoMeta } from "../src/lib/rate-page-canonical-
 import { isSitemapEligibleRateMovie } from "../src/lib/rate-page-sitemap-eligibility"
 import { listStaticSitemapPaths } from "../src/lib/seo/static-sitemap-urls"
 import { listPriorityStaticSitemapPaths } from "../src/lib/seo/priority-sitemap"
-import { HUB_ENABLED_SLUGS } from "../src/lib/movie-best-performances/hub-allowlist"
+import {
+  isHubPageIndexable,
+  shouldIncludeRateUrlInPrioritySitemap,
+} from "../src/lib/seo/indexable"
+import {
+  HUB_ENABLED_SLUGS,
+  isHubEnabledSlug,
+} from "../src/lib/movie-best-performances/hub-allowlist"
 
 /**
  * Bump when sitemap indexability logic changes — printed at gen start so
  * production logs prove which build is running (independent of Coolify env).
  */
-const SITEMAP_BUILD_ID = "live-editorial-sitemaps-v1-2026-12-06"
+const SITEMAP_BUILD_ID = "indexable-only-sitemaps-v2-2026-12-07"
 
 /**
  * Served by `src/app/sitemaps/[...slug]/route.ts` (force-dynamic).
@@ -609,8 +616,9 @@ type SignedInPerfRow = {
 }
 
 /**
- * Priority child sitemap: static subset + lists + entities with ≥1 signed-in rating.
- * Duplicates with other sitemap files are intentional. lastmod = latest rating / update.
+ * Priority child sitemap: static subset + lists + hubs + entities with ≥1 signed-in rating.
+ * Rate URLs: only when shared isRatePageIndexable says indexable AND performances-* will
+ * not already list them (no noindex, no duplicates). lastmod = real updatedAt / rating time.
  */
 async function generatePriority(
   outDir: string,
@@ -625,7 +633,45 @@ async function generatePriority(
     urls.push(entry)
   }
 
+  let rateIncluded = 0
+  let rateSkippedNotIndexable = 0
+  let rateSkippedInPerformances = 0
+
   for (const entry of listPriorityStaticSitemapPaths()) {
+    // Hubs: only advertise when the movie exists (same gate as hub robots).
+    if (entry.path.includes("/best-performances")) {
+      const slug = entry.path.split("/")[2]
+      if (!slug || !isHubEnabledSlug(slug)) {
+        continue
+      }
+      const hubMovie = await prisma.movie.findFirst({
+        where: { slug },
+        select: { id: true, isFeaturette: true, updatedAt: true },
+      })
+      if (!isHubPageIndexable(Boolean(hubMovie && !hubMovie.isFeaturette))) continue
+
+      const hubRows = await prisma.$queryRaw<
+        Array<{ lastRatingAt: Date | null; updatedAt: Date }>
+      >`
+        SELECT MAX(r."updatedAt") AS "lastRatingAt", m."updatedAt"
+        FROM "Movie" m
+        LEFT JOIN "Rating" r ON r."movieId" = m.id AND r."userId" IS NOT NULL
+        WHERE m.slug = ${slug}
+        GROUP BY m.id, m."updatedAt"
+        LIMIT 1
+      `
+      const lm =
+        maxDate([hubRows[0]?.lastRatingAt, hubRows[0]?.updatedAt, hubMovie?.updatedAt]) ??
+        activityFallback
+      push({
+        url: `${BASE_URL}${entry.path}`,
+        lastModified: lm,
+        changeFrequency: entry.changeFrequency,
+        priority: entry.priority,
+      })
+      continue
+    }
+
     push({
       url: entry.path === "/" ? BASE_URL : `${BASE_URL}${entry.path}`,
       lastModified: staticPathLastmod(entry.path, activityFallback),
@@ -638,24 +684,6 @@ async function generatePriority(
     push(listEntry)
   }
 
-  // Hub lastmod: prefer latest signed-in rating on that film, else movie.updatedAt.
-  for (const slug of HUB_ENABLED_SLUGS) {
-    const hubUrl = `${BASE_URL}/movies/${slug}/best-performances`
-    const hubRows = await prisma.$queryRaw<Array<{ lastRatingAt: Date | null; updatedAt: Date }>>`
-      SELECT MAX(r."updatedAt") AS "lastRatingAt", m."updatedAt"
-      FROM "Movie" m
-      LEFT JOIN "Rating" r ON r."movieId" = m.id AND r."userId" IS NOT NULL
-      WHERE m.slug = ${slug}
-      GROUP BY m.id, m."updatedAt"
-      LIMIT 1
-    `
-    if (hubRows[0]) {
-      const lm = maxDate([hubRows[0].lastRatingAt, hubRows[0].updatedAt]) ?? activityFallback
-      const existing = urls.find((u) => u.url === hubUrl)
-      if (existing) existing.lastModified = lm
-    }
-  }
-
   const actors = await prisma.$queryRaw<SignedInEntityRow[]>`
     SELECT a.id, a.slug, a."updatedAt", MAX(r."updatedAt") AS "lastRatingAt"
     FROM "Rating" r
@@ -665,6 +693,7 @@ async function generatePriority(
     ORDER BY MAX(r."updatedAt") DESC
   `
   for (const row of actors) {
+    // Signed-in rating ⇒ catalog-indexable (shared isEntityCatalogIndexable).
     push({
       url: `${BASE_URL}/actors/${row.slug ?? row.id}`,
       lastModified: maxDate([row.lastRatingAt, row.updatedAt]) ?? activityFallback,
@@ -709,13 +738,13 @@ async function generatePriority(
     ORDER BY MAX(r."updatedAt") DESC
   `
 
-  // Batch hydrate for rate URLs (eligibility only — do not change isRatePageIndexable).
+  // Batch hydrate: shared isRatePageIndexable + exclude URLs performances-* will list.
   const BATCH = 500
   for (let i = 0; i < pairs.length; i += BATCH) {
     const slice = pairs.slice(i, i + BATCH)
     const actorIds = [...new Set(slice.map((p) => p.actorId))]
     const movieIds = [...new Set(slice.map((p) => p.movieId))]
-    const [actorRows, movieRows] = await Promise.all([
+    const [actorRows, movieRows, pairPerformances, ratingGroups] = await Promise.all([
       prisma.actor.findMany({
         where: { id: { in: actorIds } },
         select: { id: true, slug: true },
@@ -731,23 +760,83 @@ async function generatePriority(
           isFeaturette: true,
           releaseDate: true,
           year: true,
+          indexingCohort: true,
         },
+      }),
+      prisma.performance.findMany({
+        where: {
+          OR: slice.map((p) => ({ actorId: p.actorId, movieId: p.movieId })),
+        },
+        select: {
+          actorId: true,
+          movieId: true,
+          character: true,
+          tier: true,
+          seededAggregateScore: true,
+          userId: true,
+          order: true,
+          createdAt: true,
+        },
+      }),
+      prisma.rating.groupBy({
+        by: ["actorId", "movieId"],
+        where: { OR: slice.map((p) => ({ actorId: p.actorId, movieId: p.movieId })) },
+        _count: { _all: true },
       }),
     ])
     const actorMap = new Map(actorRows.map((a) => [a.id, a]))
     const movieMap = new Map(movieRows.map((m) => [m.id, m]))
+    const ratingCountMap = new Map(
+      ratingGroups.map((r) => [`${r.actorId}:${r.movieId}`, r._count._all]),
+    )
+    const perfRowsByPair = new Map<string, typeof pairPerformances>()
+    for (const perf of pairPerformances) {
+      const key = `${perf.actorId}:${perf.movieId}`
+      const list = perfRowsByPair.get(key)
+      if (list) list.push(perf)
+      else perfRowsByPair.set(key, [perf])
+    }
 
     for (const pair of slice) {
       const actor = actorMap.get(pair.actorId)
       const movie = movieMap.get(pair.movieId)
       if (!actor || !movie) continue
-      if (!isSitemapEligibleRateMovie(movie)) continue
+
+      const key = `${pair.actorId}:${pair.movieId}`
+      const perfRows = perfRowsByPair.get(key) ?? []
+      const meta = pickCanonicalPerformanceSeoMeta(perfRows)
+      const communityRatingCount = ratingCountMap.get(key) ?? 0
+      const rateIndexable = isRatePageIndexable({
+        movieSlug: movie.slug,
+        movieTitle: movie.title,
+        indexingCohort: movie.indexingCohort,
+        seededAggregateScore: meta.seededAggregateScore,
+        communityRatingCount,
+        tier: meta.tier,
+      })
+      const listedInPerformancesSitemap =
+        isSitemapEligibleRateMovie(movie) &&
+        !isSelfOnlyCreditPair(meta.characters) &&
+        rateIndexable
+
+      if (
+        !shouldIncludeRateUrlInPrioritySitemap({
+          rateIndexable,
+          listedInPerformancesSitemap,
+        })
+      ) {
+        if (!rateIndexable) rateSkippedNotIndexable += 1
+        else rateSkippedInPerformances += 1
+        continue
+      }
+
       push({
         url: `${BASE_URL}/rate/${movie.slug ?? movie.id}/${actor.slug ?? actor.id}`,
         lastModified: pair.lastRatingAt,
         changeFrequency: "weekly",
         priority: 0.85,
       })
+      rateIncluded += 1
     }
   }
 
@@ -760,12 +849,17 @@ async function generatePriority(
   writeXml(outDir, "priority.xml", buildUrlsetXml(urls))
   recordLastmod(lastmods, "priority.xml", urls)
   console.log(
-    `    → ${urls.length} priority URL(s) (static+lists+signed-in actors/movies/performances)`,
+    `    → ${urls.length} priority URL(s) (static+lists+hubs+signed-in actors/movies` +
+      `; rate included=${rateIncluded} skippedNotIndexable=${rateSkippedNotIndexable}` +
+      ` skippedInPerformances=${rateSkippedInPerformances})`,
   )
   return urls.length > 0 ? 1 : 0
 }
 
-/** Sitemap: ≥1 rating on non-featurette OR ≥5 performances on non-featurette. */
+/**
+ * Bulk actors shards (still written for reversibility; not listed in sitemap index).
+ * Gate matches shared isEntityCatalogIndexable. lastmod = max(updatedAt, last rating).
+ */
 async function generateActors(
   outDir: string,
   lastmods: Record<string, string>,
@@ -775,8 +869,18 @@ async function generateActors(
   let processed = 0
 
   while (true) {
-    const rows = await prisma.$queryRaw<Array<{ id: string; slug: string | null; updatedAt: Date }>>`
-      SELECT a.id, a.slug, a."updatedAt"
+    const rows = await prisma.$queryRaw<
+      Array<{ id: string; slug: string | null; updatedAt: Date; lastRatingAt: Date | null }>
+    >`
+      SELECT
+        a.id,
+        a.slug,
+        a."updatedAt",
+        (
+          SELECT MAX(r."updatedAt") FROM "Rating" r
+          INNER JOIN "Movie" m ON m.id = r."movieId" AND NOT m."isFeaturette"
+          WHERE r."actorId" = a.id
+        ) AS "lastRatingAt"
       FROM "Actor" a
       WHERE a.id > ${lastId}
         AND (
@@ -799,7 +903,7 @@ async function generateActors(
     for (const row of rows) {
       writer.push({
         url: `${BASE_URL}/actors/${row.slug ?? row.id}`,
-        lastModified: row.updatedAt,
+        lastModified: maxDate([row.lastRatingAt, row.updatedAt]) ?? row.updatedAt,
         changeFrequency: "weekly",
         priority: 0.8,
       })
@@ -811,11 +915,16 @@ async function generateActors(
   }
 
   const result = writer.finalize()
-  console.log(`    → ${result.totalUrls} URLs across ${result.fileCount} file(s)`)
+  console.log(
+    `    → ${result.totalUrls} URLs across ${result.fileCount} file(s) (not advertised in sitemap index)`,
+  )
   return result.fileCount
 }
 
-/** Sitemap: ≥1 rating OR ≥5 performances (non-featurette); junk/adult excluded. */
+/**
+ * Bulk movies shards (still written for reversibility; not listed in sitemap index).
+ * Gate matches shared isEntityCatalogIndexable. lastmod = max(updatedAt, last rating).
+ */
 async function generateMovies(
   outDir: string,
   lastmods: Record<string, string>,
@@ -827,9 +936,19 @@ async function generateMovies(
 
   while (true) {
     const rows = await prisma.$queryRaw<
-      Array<{ id: string; slug: string | null; updatedAt: Date; title: string; genre: string | null; overview: string | null }>
+      Array<{
+        id: string
+        slug: string | null
+        updatedAt: Date
+        title: string
+        genre: string | null
+        overview: string | null
+        lastRatingAt: Date | null
+      }>
     >`
-      SELECT m.id, m.slug, m."updatedAt", m.title, m.genre, m.overview
+      SELECT
+        m.id, m.slug, m."updatedAt", m.title, m.genre, m.overview,
+        (SELECT MAX(r."updatedAt") FROM "Rating" r WHERE r."movieId" = m.id) AS "lastRatingAt"
       FROM "Movie" m
       WHERE m.id > ${lastId}
         AND NOT m."isFeaturette"
@@ -846,7 +965,7 @@ async function generateMovies(
       if (!shouldIncludeMovie(row)) continue
       writer.push({
         url: `${BASE_URL}/movies/${row.slug ?? row.id}`,
-        lastModified: row.updatedAt,
+        lastModified: maxDate([row.lastRatingAt, row.updatedAt]) ?? row.updatedAt,
         changeFrequency: "weekly",
         priority: 0.8,
       })
@@ -859,7 +978,9 @@ async function generateMovies(
   }
 
   const result = writer.finalize()
-  console.log(`    → ${result.totalUrls} URLs across ${result.fileCount} file(s)`)
+  console.log(
+    `    → ${result.totalUrls} URLs across ${result.fileCount} file(s) (not advertised in sitemap index)`,
+  )
   return result.fileCount
 }
 
