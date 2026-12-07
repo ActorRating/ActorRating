@@ -310,6 +310,7 @@ model Performance {
   movie                  Movie           @relation(fields: [movieId], references: [id], onDelete: Cascade)
   user                   User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
   faceOffEntity          FaceOffEntity?
+  performanceOfTheWeekPins PerformanceOfTheWeekPin[]
 
   @@unique([userId, actorId, movieId])
   @@index([actorId])
@@ -317,6 +318,23 @@ model Performance {
   @@index([actorId, movieId])
   @@index([tier])
   @@index([seededAggregateScore])
+}
+
+/// Admin pin for Performance of the Week (Mon–Sun Europe/Istanbul).
+/// When no row exists for the current weekStartKey, the app picks automatically.
+model PerformanceOfTheWeekPin {
+  id            String   @id @default(cuid())
+  /// Istanbul Monday calendar date YYYY-MM-DD (matches leaderboard weekStartKey).
+  weekStartKey  String   @unique @db.VarChar(10)
+  performanceId String
+  note          String?  @db.VarChar(280)
+  pinnedByEmail String?  @db.VarChar(320)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  performance   Performance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+
+  @@index([performanceId])
+  @@index([weekStartKey])
 }
 
 model Rating {
