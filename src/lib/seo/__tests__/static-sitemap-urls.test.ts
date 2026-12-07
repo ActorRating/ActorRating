@@ -16,6 +16,10 @@ const STATIC_XML = path.join(REPO, "public", "sitemaps", "static.xml")
 const SITEMAP_ROUTE = path.join(REPO, "src", "app", "sitemap.xml", "route.ts")
 
 describe("static sitemap URLs", () => {
+  it("includes contact once", () => {
+    expect(countStaticSitemapPath("/contact")).toBe(1)
+  })
+
   it("includes performance of the week once", () => {
     expect(countStaticSitemapPath("/performance-of-the-week")).toBe(1)
   })

@@ -28,6 +28,7 @@ import {
   SITE_URL,
   TWITTER_CREATOR,
 } from "@/lib/seo/social";
+import { buildOrganizationJsonLd } from "@/lib/seo/organization-jsonld";
 
 // --- SEO Metadata ---
 export const metadata: Metadata = {
@@ -95,22 +96,9 @@ export default async function Home() {
     withEditorialCovers(allStories.slice(0, 7)),
     withEditorialCovers(allNews.slice(0, 5)),
   ]);
-  // Publisher entity (brand/knowledge-panel signal). sameAs lists only profiles
-  // confirmed in the codebase (@ActorRating on X).
-  const organizationSchema = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": `${SITE_URL}/#organization`,
-    name: "ActorRating",
-    url: SITE_URL,
-    logo: {
-      "@type": "ImageObject",
-      url: `${SITE_URL}/logos/android-chrome-512x512.png`,
-      width: 512,
-      height: 512,
-    },
-    sameAs: ["https://x.com/ActorRating"],
-  };
+  // Publisher entity (brand/knowledge-panel signal). Email-only contactPoint;
+  // no invented postal address / phone / legalName.
+  const organizationSchema = buildOrganizationJsonLd(SITE_URL);
 
   // JSON-LD structured data
   const jsonLd = {
