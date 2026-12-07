@@ -11,7 +11,8 @@ import { getCommunityStatsForPair } from '@/lib/ratings/community-stats'
  * for a single actor+movie pair. Used by the rate page to show the score bubble
  * without the overhead of the full /api/performances/by-lookup POST.
  *
- * Response is CDN-cached for 60 s so repeat visits are nearly instant.
+ * Not CDN-cached: stale-while-revalidate previously let the client bubble disagree
+ * with the SSR CrawlShell (same getCommunityStatsForPair query) for up to ~3 minutes.
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
   try {
     const stats = await getCommunityStatsForPair(prisma, actorId, movieId)
     const res = NextResponse.json(stats)
-    res.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120')
+    res.headers.set('Cache-Control', 'private, no-store')
     return res
   } catch (err) {
     console.error('community-stats error', err)

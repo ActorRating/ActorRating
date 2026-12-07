@@ -10,14 +10,20 @@
 
 import {
   isRatePageIndexable,
+  isRatePageHttpResolvable,
   type RatePageIndexabilityInput,
+  type RatePageResolvableInput,
 } from "@/lib/rate-page-seo"
 
 export {
   isRatePageIndexable,
+  isRatePageHttpResolvable,
+  measureRatePageEditorialTextChars,
   MIN_COMMUNITY_RATINGS_FOR_INDEX,
+  MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX,
   isMalformedMovieForSeo,
   type RatePageIndexabilityInput,
+  type RatePageResolvableInput,
 } from "@/lib/rate-page-seo"
 
 /** Actor/movie catalog: ≥1 community rating OR ≥5 performances. */
@@ -46,14 +52,18 @@ export function isHubPageIndexable(movieExistsAndNotFeaturette: boolean): boolea
 }
 
 /**
- * Rate URLs for priority.xml: indexable pages that performances-* will not list.
- * Prevents noindex URLs and duplicates with performances-1.xml (etc.).
+ * Rate URLs for priority.xml: indexable pages that actually resolve AND that
+ * performances-* will not list. Prevents noindex URLs, 404s (Self credits),
+ * and duplicates with performances-1.xml (etc.).
  */
 export function shouldIncludeRateUrlInPrioritySitemap(input: {
   rateIndexable: boolean
   /** True when generatePerformances would emit this URL. */
   listedInPerformancesSitemap: boolean
+  /** Same gates as the /rate page Server Component (notFound vs 200). */
+  pageResolves: boolean
 }): boolean {
+  if (!input.pageResolves) return false
   if (!input.rateIndexable) return false
   if (input.listedInPerformancesSitemap) return false
   return true
@@ -62,4 +72,9 @@ export function shouldIncludeRateUrlInPrioritySitemap(input: {
 /** Convenience: rate-page indexability from the shared RatePageIndexabilityInput. */
 export function isIndexableRatePage(input: RatePageIndexabilityInput): boolean {
   return isRatePageIndexable(input)
+}
+
+/** Convenience: HTTP-resolvable rate page (sitemap must not emit 404s). */
+export function isResolvableRatePage(input: RatePageResolvableInput): boolean {
+  return isRatePageHttpResolvable(input)
 }

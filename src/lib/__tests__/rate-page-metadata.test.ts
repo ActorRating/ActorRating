@@ -48,6 +48,13 @@ const leadPerformance = {
   createdAt: new Date("1972-03-24T00:00:00.000Z"),
 }
 
+const longEditorialOverview =
+  "Marlon Brando as Vito Corleone gives raters a clear craft target inside this crime drama. " +
+  "Community scores currently sit near 9.2/10, which places the work among stronger rated turns. " +
+  "On ActorRating, this page is about the acting — not a verdict on the movie as a whole. " +
+  "x".repeat(600)
+const longEditorialRest = "y".repeat(200)
+
 function source(overrides: Partial<RatePageMetadataSource> = {}): RatePageMetadataSource {
   return {
     actor,
@@ -55,9 +62,12 @@ function source(overrides: Partial<RatePageMetadataSource> = {}): RatePageMetada
     communityRatingCount: 4,
     tier: "LEAD",
     seededAggregateScore: 9.2,
-    editorialOverview: null,
-    editorialWordCount: 0,
-    editorialPublished: false,
+    editorialOverview: longEditorialOverview,
+    editorialScoreAnalysis: longEditorialRest,
+    editorialCommunityTake: longEditorialRest,
+    editorialNotableMoments: longEditorialRest,
+    editorialWordCount: 200,
+    editorialPublished: true,
     ...overrides,
   }
 }
@@ -73,7 +83,14 @@ function mockResolvablePair(ratingCount = 4, tier = "LEAD") {
   })
   prismaMock.rating.count.mockResolvedValue(ratingCount)
   prismaMock.performance.findMany.mockResolvedValue([{ ...leadPerformance, tier }])
-  prismaMock.performanceEditorial.findUnique.mockResolvedValue(null)
+  prismaMock.performanceEditorial.findUnique.mockResolvedValue({
+    status: "PUBLISHED",
+    overview: longEditorialOverview,
+    scoreAnalysis: longEditorialRest,
+    communityTake: longEditorialRest,
+    notableMoments: longEditorialRest,
+    wordCount: 200,
+  })
 }
 
 describe("rate page metadata", () => {
@@ -143,14 +160,27 @@ describe("rate page metadata", () => {
     expect(metadata.alternates).toBeUndefined()
   })
 
-  it("noindexes a real performance that has fewer than two community ratings", () => {
-    const metadata = buildRatePageMetadata(source({ communityRatingCount: 1 }))
+  it("noindexes a real performance that has fewer than three signed-in ratings", () => {
+    const metadata = buildRatePageMetadata(source({ communityRatingCount: 2 }))
 
     expect(metadata.title).toBe("Rate Marlon Brando in The Godfather (1972)")
     expect(metadata.robots).toEqual({ index: false, follow: true })
     expect(metadata.alternates).toEqual({
       canonical: "https://actorrating.com/rate/the-godfather-1972/marlon-brando",
     })
+  })
+
+  it("noindexes thin pages without enough SSR editorial text", () => {
+    const metadata = buildRatePageMetadata(
+      source({
+        communityRatingCount: 5,
+        editorialPublished: false,
+        editorialOverview: null,
+        editorialWordCount: 0,
+      }),
+    )
+
+    expect(metadata.robots).toEqual({ index: false, follow: true })
   })
 
   it("noindexes a MINOR credit even when it has enough ratings", () => {
