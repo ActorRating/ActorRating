@@ -153,9 +153,9 @@ export function Footer() {
               <Link href="/kvkk" className="text-sm text-[#666] hover:text-[#FFD700] transition-colors duration-200">
                 KVKK
               </Link>
-              <a href="mailto:contact@actorrating.com" className="text-sm text-[#666] hover:text-[#FFD700] transition-colors duration-200">
+              <Link href="/contact" className="text-sm text-[#666] hover:text-[#FFD700] transition-colors duration-200">
                 Contact
-              </a>
+              </Link>
             </nav>
           </div>
         </div>
