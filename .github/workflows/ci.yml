@@ -37,3 +37,14 @@ jobs:
       - run: npx prisma migrate deploy
       - run: npm run demo:seed
       - run: npm test
+      # Project post-hygiene URL set from the live sitemap (drop actor/movie shards +
+      # noindex/duplicate priority URLs) and verify every remaining URL is 200 /
+      # indexable / self-canonical. After Coolify regenerates sitemaps, switch to
+      # `npm run check:sitemaps` (strict index mode).
+      - name: Check sitemaps (live hygiene projection)
+        run: npm run check:sitemaps:live-projection
+        env:
+          SITEMAP_CHECK_BASE_URL: https://actorrating.com
+          # Keep concurrency modest — live Coolify/Hetzner returns 502 under burst load.
+          SITEMAP_CHECK_CONCURRENCY: "6"
+          SITEMAP_CHECK_TIMEOUT_MS: "30000"

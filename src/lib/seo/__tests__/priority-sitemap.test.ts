@@ -29,7 +29,7 @@ describe("priority sitemap helpers", () => {
     expect(paths).not.toContain("/about")
   })
 
-  it("orders index: priority → performances → lists → stories → news → actors → movies → static", () => {
+  it("orders index: priority → performances → lists → stories → news → static (no actor/movie shards)", () => {
     const names = listSitemapIndexFilenames({
       prioritySitemapCount: 1,
       performanceSitemapCount: 1,
@@ -46,10 +46,24 @@ describe("priority sitemap helpers", () => {
       "lists.xml",
       "stories.xml",
       "news.xml",
+      "static.xml",
+    ])
+    expect(names.some((n) => n.startsWith("actors-"))).toBe(false)
+    expect(names.some((n) => n.startsWith("movies-"))).toBe(false)
+  })
+
+  it("can re-advertise actor/movie shards when explicitly enabled (reversible)", () => {
+    const names = listSitemapIndexFilenames({
+      prioritySitemapCount: 1,
+      performanceSitemapCount: 0,
+      actorSitemapCount: 1,
+      movieSitemapCount: 1,
+      advertiseActorMovieShards: true,
+    })
+    expect(names).toEqual([
+      "priority.xml",
       "actors-1.xml",
-      "actors-2.xml",
       "movies-1.xml",
-      "movies-2.xml",
       "static.xml",
     ])
   })

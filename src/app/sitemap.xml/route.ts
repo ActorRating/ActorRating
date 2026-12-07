@@ -133,8 +133,8 @@ export async function GET() {
   const today = new Date().toISOString().split("T")[0]
   const genDate = (manifest.generatedAt || new Date().toISOString()).split("T")[0]
 
-  const actorCount = existingChunkCount("actors", manifest.actorSitemapCount || 0)
-  const movieCount = existingChunkCount("movies", manifest.movieSitemapCount || 0)
+  // Actor/movie shards may still exist on disk (reversible) but are not advertised
+  // in the index — signed-in entities and hubs live in priority.xml instead.
   const performanceCount = existingChunkCount(
     "performances",
     manifest.performanceSitemapCount || 0,
@@ -158,12 +158,11 @@ export async function GET() {
 
   const filenames = listSitemapIndexFilenames({
     prioritySitemapCount: priorityExists ? 1 : 0,
-    actorSitemapCount: actorCount,
-    movieSitemapCount: movieCount,
     performanceSitemapCount: performanceCount,
     listSitemapCount: hasLists ? 1 : 0,
     storySitemapCount: storiesLastmod ? 1 : 0,
     newsSitemapCount: newsLastmod ? 1 : 0,
+    advertiseActorMovieShards: false,
   }).filter((name) => {
     if (name === "static.xml") {
       return fs.existsSync(path.join(SITEMAPS_DIR, "static.xml"))

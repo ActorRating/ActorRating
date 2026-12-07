@@ -33,18 +33,29 @@ export function listPriorityStaticSitemapPaths(): StaticSitemapUrl[] {
 
 export type SitemapIndexManifestCounts = {
   prioritySitemapCount?: number
-  actorSitemapCount: number
-  movieSitemapCount: number
+  /**
+   * Bulk actor/movie shards are still generated on disk (reversible) but are
+   * omitted from the sitemap index unless explicitly re-enabled. Indexable
+   * actors/movies with signed-in ratings (and hubs) live in priority.xml.
+   */
+  actorSitemapCount?: number
+  movieSitemapCount?: number
   performanceSitemapCount: number
   listSitemapCount?: number
   storySitemapCount?: number
   newsSitemapCount?: number
+  /**
+   * When true, advertise actors-*.xml / movies-*.xml again. Default false —
+   * those shards are noisy (many thin pages) and conflict with the
+   * indexable-only sitemap goal.
+   */
+  advertiseActorMovieShards?: boolean
 }
 
 /**
  * Child sitemap filenames in crawl-priority order for the sitemap index.
- * priority → performances → lists → stories → news → actors → movies,
- * then static.xml (still listed; no URLs removed from any existing sitemap).
+ * Default: priority → performances → lists → stories → news → static.
+ * actors-*.xml / movies-*.xml stay off the index unless advertiseActorMovieShards.
  */
 export function listSitemapIndexFilenames(
   counts: SitemapIndexManifestCounts,
@@ -63,11 +74,13 @@ export function listSitemapIndexFilenames(
   if ((counts.storySitemapCount ?? 0) > 0) out.push("stories.xml")
   if ((counts.newsSitemapCount ?? 0) > 0) out.push("news.xml")
 
-  for (let i = 1; i <= (counts.actorSitemapCount || 0); i++) {
-    out.push(`actors-${i}.xml`)
-  }
-  for (let i = 1; i <= (counts.movieSitemapCount || 0); i++) {
-    out.push(`movies-${i}.xml`)
+  if (counts.advertiseActorMovieShards) {
+    for (let i = 1; i <= (counts.actorSitemapCount || 0); i++) {
+      out.push(`actors-${i}.xml`)
+    }
+    for (let i = 1; i <= (counts.movieSitemapCount || 0); i++) {
+      out.push(`movies-${i}.xml`)
+    }
   }
 
   // Keep static advertised; appended so the approved priority order stays first.

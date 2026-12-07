@@ -33,6 +33,8 @@
     "remove-adult-performers": "tsx scripts/remove-adult-performers.ts",
     "remove-adult-performers:yes": "tsx scripts/remove-adult-performers.ts --yes",
     "generate:sitemaps": "tsx scripts/generate-sitemaps.ts",
+    "check:sitemaps": "tsx scripts/check-sitemaps.ts",
+    "check:sitemaps:live-projection": "tsx scripts/check-sitemaps.ts --live-hygiene-projection --concurrency=6",
     "backfill:movie-tmdb-ratings": "tsx scripts/backfill-movie-tmdb-ratings.ts",
     "backfill:movie-tmdb-ratings:dry": "tsx scripts/backfill-movie-tmdb-ratings.ts --dry-run",
     "seed:aggregate-scores": "tsx scripts/seed-aggregate-scores.ts --cohort=1 --mark-from-tmdb-fetch",
