@@ -3,8 +3,16 @@ import {
   getTopRatedPerformancesBySignedIn,
   type TopRatedPerformanceLink,
 } from "@/lib/top-rated-community"
-import { hubBestPerformancesPath } from "@/lib/movie-best-performances/hub-allowlist"
 import { isStaticProductionBuild } from "@/lib/is-static-build"
+import { prisma } from "@/lib/prisma"
+import { loadAllStoriesAsync } from "@/lib/editorial/load-editorial"
+import { loadAllLists } from "@/lib/lists/load-lists"
+import {
+  enabledHubLinksWithoutDb,
+  featuredListLinksFrom,
+  latestStoryLinksFrom,
+  loadEnabledHubLinks,
+} from "@/lib/home-strong-pages"
 
 const DISPLAY: React.CSSProperties = {
   fontFamily:
@@ -54,6 +62,28 @@ function PerformanceList({
   )
 }
 
+function TextLinkList({
+  items,
+}: {
+  items: Array<{ href: string; label: string }>
+}) {
+  if (items.length === 0) return null
+  return (
+    <ul className="space-y-2 text-sm text-zinc-300">
+      {items.map((item) => (
+        <li key={item.href} className="leading-snug">
+          <Link
+            href={item.href}
+            className="text-zinc-200 hover:text-[#FFD700] transition-colors"
+          >
+            {item.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /** Discover: longer top-rated list. Throws on DB failure (caller must not swallow). */
 export async function DiscoverTopRatedPerformancesSection() {
   if (isStaticProductionBuild()) return null
@@ -91,58 +121,92 @@ export async function DiscoverTopRatedPerformancesSection() {
 }
 
 /**
- * Homepage: ~8 crawlable links (hub, methodology, top performances).
- * Throws on DB failure.
+ * Homepage SSR strong-page links: every enabled hub, 6 featured lists, 3 latest stories.
+ * Hubs come from the same allowlist the hub routes use (data-driven enablement elsewhere).
  */
 export async function HomeTopRatedLinksSection() {
   if (isStaticProductionBuild()) return null
-  const hubPath = hubBestPerformancesPath("the-odyssey-2026")
-  const rows = await getTopRatedPerformancesBySignedIn({
-    limit: 6,
-    indexableOnly: true,
-  })
+
+  let hubs: Awaited<ReturnType<typeof loadEnabledHubLinks>> = []
+  try {
+    hubs = await loadEnabledHubLinks(prisma)
+  } catch {
+    hubs = enabledHubLinksWithoutDb()
+  }
+  if (hubs.length === 0) {
+    hubs = enabledHubLinksWithoutDb()
+  }
+
+  const lists = featuredListLinksFrom(loadAllLists())
+  const stories = latestStoryLinksFrom(await loadAllStoriesAsync())
+
+  if (!hubs.length && !lists.length && !stories.length) return null
 
   return (
     <section
       className="bg-black border-t border-white/10"
-      aria-labelledby="home-top-rated-heading"
+      aria-label="Top-rated performances, lists, and latest stories"
     >
-      <div className="max-w-3xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
-        <h2
-          id="home-top-rated-heading"
-          className="text-sm font-semibold tracking-[0.2em] uppercase text-zinc-400 mb-4"
-        >
-          Top rated performances
-        </h2>
-        <ul className="space-y-2 text-sm text-zinc-300 mb-6">
-          {hubPath ? (
-            <li>
-              <Link
-                href={hubPath}
-                className="hover:text-[#FFD700] transition-colors"
-              >
-                Community ranking for The Odyssey (2026)
-              </Link>
-            </li>
-          ) : null}
-          <li>
-            <Link
-              href="/methodology"
-              className="hover:text-[#FFD700] transition-colors"
+      <div className="max-w-3xl mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-12">
+        {hubs.length > 0 ? (
+          <div aria-labelledby="home-top-rated-heading">
+            <h2
+              id="home-top-rated-heading"
+              className="text-sm font-semibold tracking-[0.2em] uppercase text-zinc-400 mb-4"
             >
-              How ActorRating scores work
-            </Link>
-          </li>
-        </ul>
-        {rows.length > 0 ? <PerformanceList rows={rows} compact /> : null}
-        <p className="mt-6 text-sm text-zinc-500">
-          <Link
-            href="/discover"
-            className="hover:text-[#FFD700] transition-colors underline underline-offset-4 decoration-zinc-700 hover:decoration-[#FFD700]/50"
-          >
-            Browse top-rated performances →
-          </Link>
-        </p>
+              Top-rated performances
+            </h2>
+            <TextLinkList items={hubs} />
+            <p className="mt-4 text-sm text-zinc-500">
+              <Link
+                href="/methodology"
+                className="hover:text-[#FFD700] transition-colors underline-offset-4 hover:underline"
+              >
+                How ActorRating scores work
+              </Link>
+            </p>
+          </div>
+        ) : null}
+
+        {lists.length > 0 ? (
+          <div aria-labelledby="home-lists-heading">
+            <h2
+              id="home-lists-heading"
+              className="text-sm font-semibold tracking-[0.2em] uppercase text-zinc-400 mb-4"
+            >
+              Lists
+            </h2>
+            <TextLinkList items={lists} />
+            <p className="mt-4 text-sm text-zinc-500">
+              <Link
+                href="/lists"
+                className="hover:text-[#FFD700] transition-colors underline underline-offset-4 decoration-zinc-700 hover:decoration-[#FFD700]/50"
+              >
+                All lists →
+              </Link>
+            </p>
+          </div>
+        ) : null}
+
+        {stories.length > 0 ? (
+          <div aria-labelledby="home-latest-stories-heading">
+            <h2
+              id="home-latest-stories-heading"
+              className="text-sm font-semibold tracking-[0.2em] uppercase text-zinc-400 mb-4"
+            >
+              Latest stories
+            </h2>
+            <TextLinkList items={stories} />
+            <p className="mt-4 text-sm text-zinc-500">
+              <Link
+                href="/stories"
+                className="hover:text-[#FFD700] transition-colors underline underline-offset-4 decoration-zinc-700 hover:decoration-[#FFD700]/50"
+              >
+                All stories →
+              </Link>
+            </p>
+          </div>
+        ) : null}
       </div>
     </section>
   )
