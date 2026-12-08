@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
 import { geistMono } from "@/lib/fonts-mono"
 
-/**
- * Do not force-dynamic the whole /rate tree — pair pages need ISR + short
- * s-maxage for anonymous HTML. The /rate index opts into dynamic on its page.
- */
+/** Self-hosted Coolify/Hetzner: ISR on /rate pair pages 500s; keep the tree dynamic. */
+export const dynamic = "force-dynamic"
+
 export const metadata: Metadata = {
   title: "Rate Acting Performances",
   description:

@@ -65,9 +65,21 @@ function toNumber(value: number | bigint | null | undefined): number {
   return typeof value === "bigint" ? Number(value) : Number(value)
 }
 
-function avg100To10(avg100: number | null | undefined): number | null {
-  if (avg100 == null || !Number.isFinite(avg100) || avg100 <= 0) return null
-  return Number((avg100 / 10).toFixed(1))
+/**
+ * Coerce Prisma `$queryRaw` AVG values (Decimal | string | number) to a finite
+ * number before scaling. Skipping Number() left criteriaAverages as null in prod
+ * while topPerformances worked (those already coerced with Number()).
+ */
+function coerceFiniteNumber(value: unknown): number | null {
+  if (value == null) return null
+  const n = typeof value === "number" ? value : Number(value)
+  return Number.isFinite(n) ? n : null
+}
+
+function avg100To10(avg100: unknown): number | null {
+  const n = coerceFiniteNumber(avg100)
+  if (n == null || n <= 0) return null
+  return Number((n / 10).toFixed(1))
 }
 
 /**
@@ -174,12 +186,11 @@ export async function getPublicStats(
     (field) => ({
       field,
       label: COMMUNITY_CRITERION_LABELS[field],
-      average10: avg100To10(criteria?.[field] ?? null),
+      average10: avg100To10(criteria?.[field]),
     }),
   )
 
   const topPerformances: PublicStatsTopPerformance[] = topRows.map((row) => {
-    const avg100 = row.avgScore == null ? null : Number(row.avgScore)
     return {
       actorName: row.actorName,
       actorSlug: row.actorSlug,
@@ -187,7 +198,7 @@ export async function getPublicStats(
       movieSlug: row.movieSlug,
       movieYear: row.movieYear,
       character: row.character,
-      score: avg100To10(avg100) ?? 0,
+      score: avg100To10(row.avgScore) ?? 0,
       signedInCount: toNumber(row.signedInCount),
     }
   })
