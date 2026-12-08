@@ -29,6 +29,10 @@ import {
   TWITTER_CREATOR,
 } from "@/lib/seo/social";
 import { buildOrganizationJsonLd } from "@/lib/seo/organization-jsonld";
+import {
+  formatCatalogSizePhrase,
+  getCatalogSizeStats,
+} from "@/lib/seo/catalog-size";
 
 // --- SEO Metadata ---
 export const metadata: Metadata = {
@@ -100,6 +104,14 @@ export default async function Home() {
   // no invented postal address / phone / legalName.
   const organizationSchema = buildOrganizationJsonLd(SITE_URL);
 
+  let websiteDescription =
+    "Community-driven platform for rating acting performances. Quick single-slider or 5-criteria ratings.";
+  try {
+    websiteDescription = `${formatCatalogSizePhrase(await getCatalogSizeStats())}. Quick single-slider or 5-criteria ratings.`;
+  } catch {
+    /* keep soft fallback */
+  }
+
   // JSON-LD structured data
   const jsonLd = {
     "@context": "https://schema.org",
@@ -108,7 +120,7 @@ export default async function Home() {
     publisher: { "@id": `${SITE_URL}/#organization` },
     name: "ActorRating",
     url: "https://actorrating.com",
-    description: "Community-driven platform for rating 570K+ acting performances and 208K+ actors. Quick single-slider or 5-criteria ratings.",
+    description: websiteDescription,
   };
 
   // FAQ Schema for AI Q&A optimization
