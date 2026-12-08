@@ -22,15 +22,15 @@ describe("hub score parity with community-stats rule", () => {
       isFeaturette: false,
     }
 
-    const leadRatings = [
-      {
-        emotionalRangeDepth: 90,
-        characterBelievability: 90,
-        technicalSkill: 90,
-        screenPresence: 90,
-        chemistryInteraction: 90,
-      },
-    ]
+    const one = {
+      emotionalRangeDepth: 90,
+      characterBelievability: 90,
+      technicalSkill: 90,
+      screenPresence: 90,
+      chemistryInteraction: 90,
+    }
+    // Hub boards only rank roles with ≥3 signed-in ratings.
+    const leadRatings = [one, one, one]
     const expectedLead = computeCommunityStatsFromRatings(leadRatings)
 
     const prisma = {
@@ -85,16 +85,22 @@ describe("hub score parity with community-stats rule", () => {
     const hub = await loadMovieBestPerformancesHub(prisma as never, "the-odyssey-2026")
     expect(hub).not.toBeNull()
     expect(hub!.movie.slug).toBe("the-odyssey-2026")
-    expect(hub!.totalSignedInRatings).toBe(1)
+    expect(hub!.totalSignedInRatings).toBe(3)
     expect(hub!.rankedLeadsAndSupporting).toHaveLength(1)
     expect(hub!.rankedLeadsAndSupporting[0].avg10).toBe(expectedLead.avg10)
     expect(hub!.rankedLeadsAndSupporting[0].count).toBe(expectedLead.count)
-    expect(hub!.fullCastMinors).toHaveLength(1)
-    expect(hub!.fullCastMinors[0].avg10).toBeNull()
-    expect(hub!.fullCastMinors[0].count).toBe(0)
+    // Zero-rating MINOR stays off the board (n < 3 gate).
+    expect(hub!.fullCastMinors).toHaveLength(0)
   })
 
   it("omits character when Performance rows disagree for the same pair", async () => {
+    const dims = {
+      emotionalRangeDepth: 80,
+      characterBelievability: 80,
+      technicalSkill: 80,
+      screenPresence: 80,
+      chemistryInteraction: 80,
+    }
     const prisma = {
       movie: {
         findFirst: jest.fn().mockResolvedValue({
@@ -134,10 +140,17 @@ describe("hub score parity with community-stats rule", () => {
           },
         ]),
       },
-      rating: { findMany: jest.fn().mockResolvedValue([]) },
+      rating: {
+        findMany: jest.fn().mockResolvedValue([
+          { ...dims, actorId: "a1" },
+          { ...dims, actorId: "a1" },
+          { ...dims, actorId: "a1" },
+        ]),
+      },
     }
 
     const hub = await loadMovieBestPerformancesHub(prisma as never, "the-odyssey-2026")
+    expect(hub!.rankedLeadsAndSupporting).toHaveLength(1)
     expect(hub!.rankedLeadsAndSupporting[0].character).toBeNull()
     expect(hub!.omittedCharacters).toEqual([
       {
