@@ -20,6 +20,7 @@ import { syncEditorialCommunityNumbers } from '@/lib/editorial/sync-editorial-co
 import RatePageInternalLinksSection from '@/components/seo/RatePageInternalLinksSection'
 import PerformanceEditorialSection from '@/components/seo/PerformanceEditorialSection'
 import RatePageCrawlShell from '@/components/seo/RatePageCrawlShell'
+import PlusReserveBanner from '@/components/plus/PlusReserveBanner'
 import RatePageClient from './RatePageClient'
 
 function toIsoDateSafe(value: string | Date | undefined): string {
@@ -306,6 +307,7 @@ export default async function RatePage({
         initialSeededAggregateScore={seededAggregateScore}
         initialCommunityStats={plainCommunityStats}
       />
+      <PlusReserveBanner />
       <div className="pb-20 sm:pb-28">
         <RatePageCrawlShell
           actorName={actorRow.name}
