@@ -42,6 +42,11 @@ export default function AdminNav() {
       label: 'ARIE',
       match: (path: string) => path.startsWith('/admin/arie'),
     },
+    {
+      href: '/admin/plus-reservations',
+      label: 'Plus',
+      match: (path: string) => path.startsWith('/admin/plus-reservations'),
+    },
   ];
 
   return (

@@ -63,6 +63,7 @@ model User {
   /// At most one personal referral that brought this user in.
   receivedInvite  Invite?  @relation("ReceivedInvite")
   faceOffSessions FaceOffSession[]
+  plusReservations PlusReservation[]
 
   @@index([createdAt])
   @@index([email])
@@ -501,6 +502,19 @@ model WaitlistEntry {
 
   @@index([createdAt])
   @@index([inviteEmailScheduledFor, inviteEmailSentAt])
+}
+
+/// Interest list for ActorRating Plus (€19/yr demand test). No billing.
+model PlusReservation {
+  id         String   @id @default(cuid())
+  email      String   @unique @db.VarChar(254)
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  sourcePath String?  @db.VarChar(500)
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
 }
 
 /// Invite codes gate new account creation when INVITE_GATE_ENABLED=1.
