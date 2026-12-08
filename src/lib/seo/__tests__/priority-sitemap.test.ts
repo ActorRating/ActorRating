@@ -22,6 +22,7 @@ describe("priority sitemap helpers", () => {
     const paths = listPriorityStaticSitemapPaths().map((e) => e.path)
     expect(paths).toContain("/")
     expect(paths).toContain("/methodology")
+    expect(paths).toContain("/stats")
     expect(paths).toContain("/discover")
     expect(paths).toContain("/craft/emotional-range")
     expect(paths).toContain("/movies/the-odyssey-2026/best-performances")

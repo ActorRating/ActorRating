@@ -77,6 +77,7 @@ describe("llms.txt builders", () => {
       "https://actorrating.com/movies/the-odyssey-2026/best-performances",
     )
     expect(urls).toContain("https://actorrating.com/methodology")
+    expect(urls).toContain("https://actorrating.com/stats")
   })
 
   it("formatLlmsLastUpdated returns YYYY-MM-DD", () => {

@@ -223,6 +223,10 @@ export default function MethodologyPage() {
 
             <p className="text-sm text-white/50">
               Also see{" "}
+              <Link href="/stats" className="text-[#FFD700] hover:underline">
+                Stats
+              </Link>
+              ,{" "}
               <Link href="/about" className="text-[#FFD700] hover:underline">
                 About
               </Link>{" "}

@@ -26,6 +26,7 @@ export function listPriorityStaticSitemapPaths(
   return [
     { path: "/", changeFrequency: "daily", priority: 1.0 },
     { path: "/methodology", changeFrequency: "monthly", priority: 0.9 },
+    { path: "/stats", changeFrequency: "weekly", priority: 0.85 },
     { path: "/discover", changeFrequency: "daily", priority: 0.95 },
     { path: "/craft/emotional-range", changeFrequency: "daily", priority: 0.75 },
     { path: "/craft/screen-presence", changeFrequency: "daily", priority: 0.75 },

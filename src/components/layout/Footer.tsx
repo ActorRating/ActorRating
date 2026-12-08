@@ -144,6 +144,9 @@ export function Footer() {
               <Link href="/methodology" className="text-sm text-[#666] hover:text-[#FFD700] transition-colors duration-200">
                 Methodology
               </Link>
+              <Link href="/stats" className="text-sm text-[#666] hover:text-[#FFD700] transition-colors duration-200">
+                Stats
+              </Link>
               <Link href="/privacy" className="text-sm text-[#666] hover:text-[#FFD700] transition-colors duration-200">
                 Privacy Policy
               </Link>

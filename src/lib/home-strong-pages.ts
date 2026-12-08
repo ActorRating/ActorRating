@@ -14,6 +14,17 @@ import { isHubPageIndexable } from "@/lib/seo/indexable"
 export const HOME_FEATURED_LISTS_COUNT = 6
 export const HOME_LATEST_STORIES_COUNT = 3
 
+/** Refreshed ranked lists linked from the homepage (content bundle 2026-12-08). */
+export const HOME_RANKED_LIST_SLUGS = [
+  "how-to-rate-an-acting-performance",
+  "the-odyssey-supporting-cast-rated",
+  "matt-damon-performances-ranked",
+  "leonardo-dicaprio-performances-ranked",
+  "best-villain-performances-rated",
+  "oscar-winning-performances-rated",
+  "johnny-depp-performances-ranked",
+] as const
+
 export type StrongPageLink = {
   href: string
   label: string
@@ -27,6 +38,20 @@ export function featuredListLinksFrom(
     href: `/lists/${list.slug}`,
     label: list.title,
   }))
+}
+
+/** Prefer the seven refreshed lists in stable order; fall back to title from loadAllLists. */
+export function rankedListLinksFrom(
+  lists: Array<{ slug: string; title: string }>,
+  slugs: readonly string[] = HOME_RANKED_LIST_SLUGS,
+): StrongPageLink[] {
+  const bySlug = new Map(lists.map((list) => [list.slug, list.title]))
+  return slugs
+    .filter((slug) => bySlug.has(slug))
+    .map((slug) => ({
+      href: `/lists/${slug}`,
+      label: bySlug.get(slug)!,
+    }))
 }
 
 export function allListPathsFrom(
@@ -105,10 +130,12 @@ export function enabledHubLinksWithoutDb(): StrongPageLink[] {
 export function homepageStrongOutboundPaths(input: {
   hubHrefs: string[]
   featuredListHrefs: string[]
+  rankedListHrefs?: string[]
   latestStoryHrefs: string[]
 }): string[] {
   return [
     ...input.hubHrefs,
+    ...(input.rankedListHrefs ?? []),
     ...input.featuredListHrefs,
     "/lists",
     ...input.latestStoryHrefs,

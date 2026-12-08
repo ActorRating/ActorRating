@@ -6,6 +6,7 @@ ActorRating is where people rate an actor's work in a specific movie. Public com
 
 Website: https://actorrating.com
 Methodology: https://actorrating.com/methodology
+Stats: https://actorrating.com/stats
 Sitemap: https://actorrating.com/sitemap.xml
 Contact: contact@actorrating.com
 
@@ -69,6 +70,7 @@ Hub enablement uses the same data-driven allowlist as the hub pages (re-evaluate
 ## Key pages
 
 - [Methodology](https://actorrating.com/methodology)
+- [Stats](https://actorrating.com/stats)
 - [About](https://actorrating.com/about)
 - [Discover](https://actorrating.com/discover)
 - [Lists](https://actorrating.com/lists)
