@@ -2,6 +2,7 @@
 
 Short summary: https://actorrating.com/llms.txt
 Methodology (canonical scoring rules): https://actorrating.com/methodology
+Public rating aggregates: https://actorrating.com/stats
 Sitemap index: https://actorrating.com/sitemap.xml
 
 ## When to use this
@@ -70,6 +71,7 @@ Curated listicles from `content/lists` (same source as `/lists` and the lists si
 | Rate / performance | `/rate/{movieSlug}/{actorSlug}` |
 | Best-performances hub | `/movies/{slug}/best-performances` (allowlist-gated) |
 | List | `/lists/{slug}` |
+| Public rating aggregates | `/stats` (signed-in totals; also `/api/stats`) |
 
 ## What not to crawl as primary content
 

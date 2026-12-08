@@ -4,6 +4,7 @@
 
 import {
   getPublicStats,
+  PUBLIC_STATS_MOST_RATED_LIMIT,
   PUBLIC_STATS_TOP_LIMIT,
   PUBLIC_STATS_WINDOW_DAYS,
 } from "@/lib/stats/public-stats"
@@ -43,6 +44,18 @@ describe("getPublicStats", () => {
             avgScore: 77,
             signedInCount: 5,
           },
+        ])
+        .mockResolvedValueOnce([
+          {
+            actorName: "Cillian Murphy",
+            actorSlug: "cillian-murphy",
+            movieTitle: "Oppenheimer",
+            movieSlug: "oppenheimer-2023",
+            movieYear: 2023,
+            character: "J. Robert Oppenheimer",
+            avgScore: 89,
+            signedInCount: 24,
+          },
         ]),
     }
 
@@ -55,6 +68,7 @@ describe("getPublicStats", () => {
     expect(stats.generatedAt).toBe(now.toISOString())
     expect(PUBLIC_STATS_WINDOW_DAYS).toBe(30)
     expect(PUBLIC_STATS_TOP_LIMIT).toBe(10)
+    expect(PUBLIC_STATS_MOST_RATED_LIMIT).toBe(5)
 
     expect(stats.topPerformances).toEqual([
       {
@@ -66,6 +80,19 @@ describe("getPublicStats", () => {
         character: "Penelope",
         score: 7.7,
         signedInCount: 5,
+      },
+    ])
+
+    expect(stats.mostRatedPerformances).toEqual([
+      {
+        actorName: "Cillian Murphy",
+        actorSlug: "cillian-murphy",
+        movieTitle: "Oppenheimer",
+        movieSlug: "oppenheimer-2023",
+        movieYear: 2023,
+        character: "J. Robert Oppenheimer",
+        score: 8.9,
+        signedInCount: 24,
       },
     ])
 
@@ -126,6 +153,7 @@ describe("getPublicStats", () => {
             chemistryInteraction: "75",
           },
         ])
+        .mockResolvedValueOnce([])
         .mockResolvedValueOnce([]),
     }
 

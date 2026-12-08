@@ -21,6 +21,10 @@ entries:
     movieSlug: django-unchained-2012
   - actorSlug: ralph-fiennes
     movieSlug: harry-potter-and-the-deathly-hallows-part-2-2011
+  - actorSlug: jk-simmons
+    movieSlug: whiplash-2014
+  - actorSlug: jack-nicholson
+    movieSlug: batman-1989
   - actorSlug: joaquin-phoenix
     movieSlug: gladiator-2000
   - actorSlug: denzel-washington
@@ -31,25 +35,27 @@ entries:
     movieSlug: one-battle-after-another-2025
   - actorSlug: robert-de-niro
     movieSlug: the-untouchables-1987
-  - actorSlug: jk-simmons
-    movieSlug: whiplash-2014
-  - actorSlug: jack-nicholson
-    movieSlug: the-shining-1980
   - actorSlug: willem-dafoe
     movieSlug: spider-man-2002
+  - actorSlug: jack-nicholson
+    movieSlug: the-shining-1980
   - actorSlug: tom-hardy
     movieSlug: the-dark-knight-rises-2012
 ---
+
+**Last updated: 8 December 2026**
+
+Who is the highest-rated movie villain on ActorRating? As of 8 December 2026, signed-in members score Heath Ledger's Joker in [*The Dark Knight*](/rate/the-dark-knight-2008/heath-ledger) highest where the sample is real: 9.4/10 from 17 ratings. Christoph Waltz's [Hans Landa](/rate/inglourious-basterds-2009/christoph-waltz) has 9.6 from 3. Of the 19 performances below, 15 have only one or two ratings, so treat most of this as first impressions.
 
 A great villain is the easiest performance to remember and one of the hardest to judge fairly. Menace is fun to watch, so it is tempting to score the character, the costume or the script's best lines instead of what the actor actually did. ActorRating asks the narrower question: how good is the acting? Each performance is scored on five criteria, separately from how good the film is. The [methodology page](/methodology) explains the scoring, and [how to rate an acting performance](/lists/how-to-rate-an-acting-performance) walks through it with examples.
 
 ### Where the board actually stands
 
-This is an early board, and we'd rather say so up front. As of 5 December 2026 (Europe/Istanbul), the 18 villain performances below had **57 ActorRating ratings between them** on their actors' pages. One role has real depth: Heath Ledger's Joker, with 23 ratings. Christoph Waltz's Hans Landa has three and Leonardo DiCaprio's Calvin Candie has seven. Ten roles have two ratings and **six have a single rating**, so treat those as first impressions, not a verdict. The live community score next to each entry updates on its own; the table is a dated snapshot.
+This is an early board, and we'd rather say so up front. As of 8 December 2026 (Europe/Istanbul), the 19 villain performances below had **52 signed-in ActorRating ratings between them**. One role has real depth: Heath Ledger's Joker, with 17. Leonardo DiCaprio's Calvin Candie has seven; Christoph Waltz's Hans Landa and Jack Nicholson's Jack Torrance have three each. Seven roles have two ratings and **eight have a single rating**, so treat those as first impressions, not a verdict. The live community score next to each entry updates on its own; the table is a dated snapshot.
 
-| Order on this page | Performance | Score on 5 Dec 2026 | Ratings |
+| Order on this page | Performance | Signed-in score, 8 Dec 2026 | Signed-in ratings |
 |---:|---|---:|---:|
-| 1 | Heath Ledger, Joker, *The Dark Knight* (2008) | 9.5/10 | 23 |
+| 1 | Heath Ledger, Joker, *The Dark Knight* (2008) | 9.4/10 | 17 |
 | 2 | Christoph Waltz, Hans Landa, *Inglourious Basterds* (2009) | 9.6/10 | 3 |
 | 3 | Anthony Hopkins, Hannibal Lecter, *The Silence of the Lambs* (1991) | 10.0/10 | 1 |
 | 4 | Tom Hardy, John Fitzgerald, *The Revenant* (2015) | 9.8/10 | 1 |
@@ -58,29 +64,30 @@ This is an early board, and we'd rather say so up front. As of 5 December 2026 (
 | 7 | Paul Dano, The Riddler, *The Batman* (2022) | 9.1/10 | 2 |
 | 8 | Leonardo DiCaprio, Calvin Candie, *Django Unchained* (2012) | 9.0/10 | 7 |
 | 9 | Ralph Fiennes, Lord Voldemort, *Harry Potter and the Deathly Hallows: Part 2* (2011) | 9.2/10 | 1 |
-| 10 | Joaquin Phoenix, Commodus, *Gladiator* (2000) | 8.9/10 | 1 |
-| 11 | Denzel Washington, Alonzo, *Training Day* (2001) | 8.6/10 | 1 |
-| 12 | Javier Bardem, Silva, *Skyfall* (2012) | 8.7/10 | 2 |
-| 13 | Sean Penn, Col. Steven J. Lockjaw, *One Battle After Another* (2025) | 8.7/10 | 2 |
-| 14 | Robert De Niro, Al Capone, *The Untouchables* (1987) | 8.7/10 | 2 |
-| 15 | J.K. Simmons, Fletcher, *Whiplash* (2014) | 8.6/10 | 2 |
-| 16 | Jack Nicholson, Jack Torrance, *The Shining* (1980) | 8.5/10 | 2 |
+| 10 | J.K. Simmons, Fletcher, *Whiplash* (2014) | 9.0/10 | 1 |
+| 11 | Jack Nicholson, Jack Napier / The Joker, *Batman* (1989) | 9.0/10 | 1 |
+| 12 | Joaquin Phoenix, Commodus, *Gladiator* (2000) | 8.9/10 | 1 |
+| 13 | Denzel Washington, Alonzo, *Training Day* (2001) | 8.6/10 | 1 |
+| 14 | Javier Bardem, Silva, *Skyfall* (2012) | 8.7/10 | 2 |
+| 15 | Sean Penn, Col. Steven J. Lockjaw, *One Battle After Another* (2025) | 8.7/10 | 2 |
+| 16 | Robert De Niro, Al Capone, *The Untouchables* (1987) | 8.7/10 | 2 |
 | 17 | Willem Dafoe, Green Goblin, *Spider-Man* (2002) | 8.4/10 | 2 |
-| 18 | Tom Hardy, Bane, *The Dark Knight Rises* (2012) | 6.3/10 | 2 |
+| 18 | Jack Nicholson, Jack Torrance, *The Shining* (1980) | 8.5/10 | 3 |
+| 19 | Tom Hardy, Bane, *The Dark Knight Rises* (2012) | 6.3/10 | 2 |
 
-**How the order works.** A single 10 shouldn't automatically beat a 9.5 that 23 people agree on, so this page uses the same small-sample weighting as ActorRating's film hubs: each score is pulled toward the average of the 18 performances on this page (8.9) until it has more ratings behind it (a weight of five). That is why the Joker sits first despite three higher raw scores, and why Calvin Candie (9.0 from seven) sits level with performances that score higher from two. The numbers shown are the plain averages. One more rating on any of these can reorder the list, which is the point: rate the ones you've seen and the page changes.
+**How the order works.** A single 10 shouldn't automatically beat a 9.4 that 17 people agree on, so this page uses the same small-sample weighting as ActorRating's film hubs: each score is pulled toward the average of the 19 performances on this page (8.9) until it has more ratings behind it (a weight of five). That is why the Joker sits first despite four higher raw scores (Hopkins 10.0, Hardy 9.8, Waltz 9.6 and Bates 9.5, all from fewer ratings), and why Calvin Candie (9.0 from seven) sits level with performances that score higher from two. The numbers shown are the plain averages. One more rating on any of these can reorder the list, which is the point: rate the ones you've seen and the page changes.
 
 ### What's in, and what isn't
 
 Three of the most-discussed villains on ActorRating are deliberately not here: Javier Bardem's Anton Chigurh, Daniel Day-Lewis's Daniel Plainview and Christian Bale's Patrick Bateman already lead [the most unsettling performances](/lists/most-unsettling-performances), and this page is not a rerun of that one. Joaquin Phoenix's Arthur Fleck is covered in [Ledger vs Phoenix: the Joker compared](/lists/ledger-vs-phoenix-joker-compared).
 
-Some famous villains have **no ActorRating ratings yet**, so they can't be ranked honestly: Ralph Fiennes as Amon Goeth in [*Schindler's List*](/rate/schindlers-list-1993/ralph-fiennes), Louise Fletcher as Nurse Ratched in [*One Flew Over the Cuckoo's Nest*](/rate/one-flew-over-the-cuckoos-nest-1975/louise-fletcher), Gary Oldman as Stansfield in [*Léon: The Professional*](/rate/leon-the-professional-1994/gary-oldman), Jack Nicholson's own Joker in [*Batman* (1989)](/rate/batman-1989/jack-nicholson) and Josh Brolin's Thanos in [*Avengers: Infinity War*](/rate/avengers-infinity-war-2018/josh-brolin). Yours would be the first rating on any of them.
+Some famous villains have **no ActorRating ratings yet**, so they can't be ranked honestly: Ralph Fiennes as Amon Goeth in [*Schindler's List*](/rate/schindlers-list-1993/ralph-fiennes), Louise Fletcher as Nurse Ratched in [*One Flew Over the Cuckoo's Nest*](/rate/one-flew-over-the-cuckoos-nest-1975/louise-fletcher), Gary Oldman as Stansfield in [*Léon: The Professional*](/rate/leon-the-professional-1994/gary-oldman) and Josh Brolin's Thanos in [*Avengers: Infinity War*](/rate/avengers-infinity-war-2018/josh-brolin). Yours would be the first rating on any of them.
 
 A villain's job is to be watchable while doing terrible things. When you rate one, try to keep Screen Presence separate from Character Believability: plenty of villains dominate every scene without ever feeling like a real person, and a few manage both.
 
 ## The Dark Knight
 
-Heath Ledger's Joker is the most-rated performance on this page by a distance: 9.5/10 from 23 ratings as of 5 December, which is why it holds the top spot even against higher single scores. The performance is easy to reduce to the make-up and the voice, but what's worth scoring is underneath: the improvised-feeling rhythm, the way he changes his origin story every time he tells it, and the stillness between outbursts. It also won Ledger a posthumous Academy Award. [Rate Ledger's Joker](/rate/the-dark-knight-2008/heath-ledger), or read how it compares in [Ledger vs Phoenix](/lists/ledger-vs-phoenix-joker-compared).
+Heath Ledger's Joker is the most-rated performance on this page by a distance: 9.4/10 from 17 ratings as of 8 December, which is why it holds the top spot even against higher single scores. The performance is easy to reduce to the make-up and the voice, but what's worth scoring is underneath: the improvised-feeling rhythm, the way he changes his origin story every time he tells it, and the stillness between outbursts. It also won Ledger a posthumous Academy Award. [Rate Ledger's Joker](/rate/the-dark-knight-2008/heath-ledger), or read how it compares in [Ledger vs Phoenix](/lists/ledger-vs-phoenix-joker-compared).
 
 ## Inglourious Basterds
 
@@ -96,7 +103,7 @@ Tom Hardy's John Fitzgerald is the villain people forget DiCaprio was up against
 
 ## Misery
 
-Kathy Bates won Best Actress for Annie Wilkes, the nurse who rescues a novelist and then refuses to let him leave. One rating on 5 December, 9.5/10. Annie can swing from cheerful to furious within a line, and Bates never signals the switch in advance. That unpredictability is the performance; the question for raters is whether it still reads as a person rather than a series of jolts. [Rate Annie Wilkes](/rate/misery-1990/kathy-bates).
+Kathy Bates won Best Actress for Annie Wilkes, the nurse who rescues a novelist and then refuses to let him leave. One rating on 8 December, 9.5/10. Annie can swing from cheerful to furious within a line, and Bates never signals the switch in advance. That unpredictability is the performance; the question for raters is whether it still reads as a person rather than a series of jolts. [Rate Annie Wilkes](/rate/misery-1990/kathy-bates).
 
 ## Thor: Love and Thunder
 
@@ -114,13 +121,21 @@ Leonardo DiCaprio's Calvin Candie is the second-most-rated villain on this list:
 
 Ralph Fiennes played Voldemort across four films; the final one is his highest-rated on ActorRating so far at 9.2/10, from a single rating. (*Deathly Hallows: Part 1* has 7.5 and *Order of the Phoenix* 7.3, each also from one.) Voldemort is a character built from effects and make-up, so the acting question is what Fiennes adds with voice and posture: the impatience, the fear of dying under the theatrics. [Rate Voldemort](/rate/harry-potter-and-the-deathly-hallows-part-2-2011/ralph-fiennes).
 
+## Whiplash
+
+J.K. Simmons won Best Supporting Actor for Fletcher, the jazz conductor whose teaching method is humiliation. One rating so far, 9.0/10. He's a villain without a crime, which makes the performance harder: Fletcher has to be frightening and also convincing as someone students would still want to impress. [Rate Fletcher](/rate/whiplash-2014/jk-simmons).
+
+## Batman
+
+**Jack Nicholson in Batman (1989)**: Jack Napier, who becomes the Joker, is the other famous screen Joker, and this page listed it as unrated on 5 December. It now has one signed-in rating, 9.0/10, so it is a first impression, not a verdict. It's a useful counterpoint to [Heath Ledger's version](/rate/the-dark-knight-2008/heath-ledger): Nicholson plays the part for comedy and showmanship, and the question for raters is how much of the menace is the performance and how much is the make-up and production design. [Rate Jack Napier](/rate/batman-1989/jack-nicholson).
+
 ## Gladiator
 
 Joaquin Phoenix's Commodus earned him an early Oscar nomination and has one ActorRating rating so far, 8.9/10. He's an emperor who wants to be loved and can't stand that he isn't, and Phoenix plays the self-pity as dangerous. It's worth comparing with his later work in [Joaquin Phoenix's performances, ranked](/lists/joaquin-phoenix-performances-ranked). [Rate Commodus](/rate/gladiator-2000/joaquin-phoenix).
 
 ## Training Day
 
-Denzel Washington won Best Actor for Alonzo Harris, the corrupt narcotics detective training a rookie over one long day. One rating on 5 December, 8.6/10. The interesting thing to rate is the charm: for the first half, Alonzo is the most fun person in the film, and the turn works because Washington never lets the charisma switch off. [Rate Alonzo](/rate/training-day-2001/denzel-washington).
+Denzel Washington won Best Actor for Alonzo Harris, the corrupt narcotics detective training a rookie over one long day. One rating on 8 December, 8.6/10. The interesting thing to rate is the charm: for the first half, Alonzo is the most fun person in the film, and the turn works because Washington never lets the charisma switch off. [Rate Alonzo](/rate/training-day-2001/denzel-washington).
 
 ## Skyfall
 
@@ -134,17 +149,13 @@ Sean Penn's Colonel Lockjaw is the only 2025 role on the list: 8.7/10 from two r
 
 Robert De Niro plays Al Capone in only a handful of scenes, including the baseball-bat dinner that most people remember. Two ratings, 8.7/10. It's a showy, outsized performance from an actor better known for internal ones, and that makes it a good test of the criteria: is Screen Presence carrying the score, or is there Character Depth here too? [Rate Al Capone](/rate/the-untouchables-1987/robert-de-niro).
 
-## Whiplash
-
-J.K. Simmons won Best Supporting Actor for Fletcher, the jazz conductor whose teaching method is humiliation. Two ratings so far, 8.6/10. He's a villain without a crime, which makes the performance harder: Fletcher has to be frightening and also convincing as someone students would still want to impress. [Rate Fletcher](/rate/whiplash-2014/jk-simmons).
-
-## The Shining
-
-Jack Nicholson's Jack Torrance is a much-quoted villain performance and a much-debated one: some viewers think he seems unhinged from the first scene, which leaves little room to fall. Two ratings so far, 8.5/10. That debate is exactly what the Character Believability slider is for. [Rate Jack Torrance](/rate/the-shining-1980/jack-nicholson).
-
 ## Spider-Man
 
 Willem Dafoe's Norman Osborn argues with himself in a mirror, and the scene works on almost no effects at all. Two ratings, 8.4/10. The Green Goblin costume is the weakest part of the character; the face-to-face scenes as Osborn are where Dafoe earns the score. [Rate the Green Goblin](/rate/spider-man-2002/willem-dafoe).
+
+## The Shining
+
+Jack Nicholson's Jack Torrance is a much-quoted villain performance and a much-debated one: some viewers think he seems unhinged from the first scene, which leaves little room to fall. Three ratings so far, 8.5/10. That debate is exactly what the Character Believability slider is for. [Rate Jack Torrance](/rate/the-shining-1980/jack-nicholson).
 
 ## The Dark Knight Rises
 

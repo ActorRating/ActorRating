@@ -6,8 +6,6 @@ entries:
   - actorSlug: matt-damon
     movieSlug: the-talented-mr-ripley-1999
   - actorSlug: matt-damon
-    movieSlug: the-odyssey-2026
-  - actorSlug: matt-damon
     movieSlug: the-departed-2006
   - actorSlug: matt-damon
     movieSlug: the-bourne-supremacy-2004
@@ -46,6 +44,8 @@ entries:
   - actorSlug: matt-damon
     movieSlug: oceans-twelve-2004
   - actorSlug: matt-damon
+    movieSlug: the-odyssey-2026
+  - actorSlug: matt-damon
     movieSlug: invictus-2009
   - actorSlug: matt-damon
     movieSlug: the-informant-2009
@@ -55,42 +55,46 @@ entries:
     movieSlug: stillwater-2021
 ---
 
-Matt Damon has spent almost thirty years being called reliable, which can sound like faint praise. He co-wrote and starred in *Good Will Hunting*, played Jason Bourne three times for two directors, and this year leads Christopher Nolan's *The Odyssey* as Odysseus. So which Matt Damon performance is the best? ActorRating doesn't score the films. It scores the acting, on five criteria, separately from how good the movie is. The [methodology page](/methodology) explains the scoring, and [how to rate an acting performance](/lists/how-to-rate-an-acting-performance) walks through it with examples.
+**Last updated: 8 December 2026**
+
+Which Matt Damon performance is rated best? As of 8 December 2026, signed-in ActorRating members score his Tom Ripley in [*The Talented Mr. Ripley*](/rate/the-talented-mr-ripley-1999/matt-damon) highest, at 9.8/10, but that is a single rating. His most-rated role is Odysseus in [*The Odyssey*](/rate/the-odyssey-2026/matt-damon): 7.8/10 from 6. In total there are 29 signed-in ratings across 21 of his roles, so this is an early, small-sample order.
+
+Matt Damon has spent almost thirty years being called reliable, which can sound like faint praise. He co-wrote and starred in *Good Will Hunting*, played Jason Bourne three times for two directors, and this year leads Christopher Nolan's *The Odyssey* as Odysseus. ActorRating doesn't score the films. It scores the acting, on five criteria, separately from how good the movie is. The [methodology page](/methodology) explains the scoring, and [how to rate an acting performance](/lists/how-to-rate-an-acting-performance) walks through it with examples.
 
 ### Where the board actually stands
 
-This is an early board, and most of it rests on very few ratings. As of 6 December 2026 (Europe/Istanbul), [Matt Damon's actor page](/actors/matt-damon) showed **37 ActorRating ratings across 21 of his 88 listed performances**, with an average of 8.2/10. Fourteen of those ratings are for *The Odyssey*. Only three other roles have two ratings each, and **the other 17 rated roles have a single rating**, so most of the order below is one person's view so far. The live community score next to each entry updates on its own; the table is a dated snapshot.
+This is an early board, and most of it rests on very few ratings. As of 8 December 2026 (Europe/Istanbul), signed-in members had left 29 ratings across 21 of the 88 performances listed on [Matt Damon's actor page](/actors/matt-damon). Six of those ratings are for *The Odyssey*. Only three other roles have two ratings each, and **the other 17 rated roles have a single rating**, so most of the order below is one person's view so far. The live community score next to each entry updates on its own; the table is a dated snapshot.
 
-| Order on this page | Performance | Score on 6 Dec 2026 | Ratings |
+| Order on this page | Performance | Signed-in score, 8 Dec 2026 | Signed-in ratings |
 |---:|---|---:|---:|
 | 1 | *The Talented Mr. Ripley* (1999), Tom Ripley | 9.8/10 | 1 |
-| 2 | *The Odyssey* (2026), Odysseus | 8.5/10* | 14* |
-| 3 | *The Departed* (2006), Colin Sullivan | 9.0/10 | 1 |
-| 4 | *The Bourne Supremacy* (2004), Jason Bourne | 9.0/10 | 1 |
-| 5 | *Rounders* (1998), Mike McDermott | 9.0/10 | 1 |
-| 6 | *Elysium* (2013), Max | 8.9/10 | 1 |
-| 7 | *The Bourne Ultimatum* (2007), Jason Bourne | 8.8/10 | 1 |
-| 8 | *Saving Private Ryan* (1998), Private Ryan | 8.8/10 | 1 |
-| 9 | *The Bourne Identity* (2002), Jason Bourne | 8.7/10 | 1 |
-| 10 | *Good Will Hunting* (1997), Will Hunting | 8.5/10 | 2 |
-| 11 | *Ford v Ferrari* (2019), Carroll Shelby | 8.6/10 | 1 |
-| 12 | *The Great Wall* (2016), William | 8.1/10 | 1 |
-| 13 | *The Brothers Grimm* (2005), Wilhelm Grimm | 8.0/10 | 1 |
-| 14 | *The Good Shepherd* (2006), Edward Wilson | 7.8/10 | 1 |
-| 15 | *Oppenheimer* (2023), Leslie Groves | 7.6/10 | 1 |
-| 16 | *Green Zone* (2010), Roy Miller | 7.8/10 | 2 |
-| 17 | *Interstellar* (2014), Dr. Mann | 7.7/10 | 2 |
-| 18 | *Ocean's Eleven* (2001), Linus Caldwell | 7.3/10 | 1 |
-| 19 | *Ocean's Thirteen* (2007), Linus Caldwell | 7.2/10 | 1 |
-| 20 | *The Martian* (2015), Mark Watney | 7.0/10 | 1 |
-| 21 | *Ocean's Twelve* (2004), Linus Caldwell | 7.0/10 | 1 |
+| 2 | *The Departed* (2006), Colin Sullivan | 9.0/10 | 1 |
+| 3 | *The Bourne Supremacy* (2004), Jason Bourne | 9.0/10 | 1 |
+| 4 | *Rounders* (1998), Mike McDermott | 9.0/10 | 1 |
+| 5 | *Elysium* (2013), Max | 8.9/10 | 1 |
+| 6 | *The Bourne Ultimatum* (2007), Jason Bourne | 8.8/10 | 1 |
+| 7 | *Saving Private Ryan* (1998), Private Ryan | 8.8/10 | 1 |
+| 8 | *The Bourne Identity* (2002), Jason Bourne | 8.7/10 | 1 |
+| 9 | *Good Will Hunting* (1997), Will Hunting | 8.5/10 | 2 |
+| 10 | *Ford v Ferrari* (2019), Carroll Shelby | 8.6/10 | 1 |
+| 11 | *The Great Wall* (2016), William | 8.1/10 | 1 |
+| 12 | *The Brothers Grimm* (2005), Wilhelm Grimm | 8.0/10 | 1 |
+| 13 | *The Good Shepherd* (2006), Edward Wilson | 7.8/10 | 1 |
+| 14 | *Oppenheimer* (2023), Leslie Groves | 7.6/10 | 1 |
+| 15 | *Green Zone* (2010), Roy Miller | 7.8/10 | 2 |
+| 16 | *Interstellar* (2014), Dr. Mann | 7.7/10 | 2 |
+| 17 | *Ocean's Eleven* (2001), Linus Caldwell | 7.3/10 | 1 |
+| 18 | *Ocean's Thirteen* (2007), Linus Caldwell | 7.2/10 | 1 |
+| 19 | *The Martian* (2015), Mark Watney | 7.0/10 | 1 |
+| 20 | *Ocean's Twelve* (2004), Linus Caldwell | 7.0/10 | 1 |
+| 21 | *The Odyssey* (2026), Odysseus | 7.8/10 | 6 |
 | – | *Invictus*, *The Informant!*, *Behind the Candelabra*, *Stillwater* | not yet rated | 0 |
 
-\* *The Odyssey* is the one Damon film with a [performance hub](/movies/the-odyssey-2026/best-performances), and the hub counts **signed-in ratings only**. On 6 December the hub had Damon's Odysseus **at #1 in the film, 7.7/10 from 5 signed-in ratings**, out of 26 signed-in ratings across the whole cast. The 8.5 from 14 in the table is the actor-page figure, which also counts guest ratings, the same basis as every other row here. We've used the actor-page figure for the order so the rows can be compared; on the stricter signed-in number alone (7.7 from 5), Odysseus would drop to the bottom of this page.
+Every score here is a signed-in community average, the same basis as the Odyssey performance hub. Damon's actor page shows higher totals because it also counts guest ratings; we don't use those figures.
 
-**Why isn't the order exactly by score?** Because a 9.0 from one person tells you much less than an 8.5 from fourteen. ActorRating's film hubs rank roles with a confidence adjustment that pulls small samples towards an average (see the [methodology](/methodology)). We've done the same by hand: each role's score is weighted against five "average" ratings at 8.2, the mean of his rated roles. That's why *The Odyssey* sits second and *Good Will Hunting* (two ratings) edges past *Ford v Ferrari* (one). With one rating each, *The Talented Mr. Ripley* still leads, because 9.8 is a very high score, but a second rating could move it a long way.
+**Why isn't the order exactly by score?** Because a 9.0 from one person tells you much less than a 7.8 from six. ActorRating's film hubs rank roles with a confidence adjustment that pulls small samples towards an average (see the [methodology](/methodology)). We've done the same by hand: each role's score is weighted against five "average" ratings at 8.2, the mean of his rated roles. That's why *Good Will Hunting* (two ratings) edges past *Ford v Ferrari* (one), and why *The Odyssey*, at 7.8 from six ratings, sits last: six ratings hold it close to its own average, which is below his 8.2 mean. With one rating each, *The Talented Mr. Ripley* still leads, because 9.8 is a very high score, but a second rating could move it a long way.
 
-Across his rated roles, the actor page's criterion averages are close together: 8.4 for Emotional Range & Depth and for Technical Skill & Authenticity, 8.3 for Character Believability and Screen Presence & Impact, and 8.2 for Chemistry & Interaction. (The rate pages and the [methodology](/methodology) use slightly different labels for the same five criteria.)
+Across his 29 signed-in ratings, the criterion averages are close together: about 8.2 for Emotional Impact and Screen Presence, 8.1 for Character Depth and Technical Skill, and 8.0 for Originality. (Some rate pages still show older labels for the same five sliders.)
 
 Some of his most discussed work has no ratings at all yet. Four of those roles are at the bottom of this page as invitations. A few more: [*The Last Duel*](/rate/the-last-duel-2021/matt-damon), [*Air*](/rate/air-2023/matt-damon), [*Contagion*](/rate/contagion-2011/matt-damon), [*True Grit*](/rate/true-grit-2010/matt-damon), [*Jason Bourne*](/rate/jason-bourne-2016/matt-damon) and this year's [*The Rip*](/rate/the-rip-2026/matt-damon). We've left voice roles, narration and uncredited cameos off the page.
 
@@ -98,11 +102,7 @@ For the rest of *The Odyssey*'s cast, see [The Odyssey's supporting cast, rated]
 
 ## The Talented Mr. Ripley
 
-Tom Ripley in Anthony Minghella's film is the darkest role on this page, and on 6 December it had the highest score: **9.8/10 from a single rating**. Ripley is a man pretending to be several other people, so the performance has to work on two levels: what Tom shows the people around him, and what the audience can see underneath. That's a good test of Character Believability. One rating is a starting point, not a verdict. [Rate Tom Ripley](/rate/the-talented-mr-ripley-1999/matt-damon).
-
-## The Odyssey
-
-Odysseus in Nolan's *The Odyssey* is by far the most-rated Damon performance on ActorRating, and the only one with a hub. On the [Odyssey hub](/movies/the-odyssey-2026/best-performances) on 6 December, signed-in raters had him **#1 among the film's roles at 7.7/10 from 5 ratings**, ahead of Anne Hathaway's Penelope (7.5 from 4). His actor page, which also counts guest ratings, showed 8.5/10 from 14. The signed-in figure is the stricter one, and the gap between the two is a reminder of how much a few ratings can move a score this early. It's a lead built on endurance more than speeches. Does it hold the film together across its long journey? [Rate Odysseus](/rate/the-odyssey-2026/matt-damon).
+Tom Ripley in Anthony Minghella's film is the darkest role on this page, and on 8 December it had the highest score: **9.8/10 from a single rating**. Ripley is a man pretending to be several other people, so the performance has to work on two levels: what Tom shows the people around him, and what the audience can see underneath. That's a good test of Character Believability. One rating is a starting point, not a verdict. [Rate Tom Ripley](/rate/the-talented-mr-ripley-1999/matt-damon).
 
 ## The Departed
 
@@ -134,7 +134,7 @@ Where the character started, in Doug Liman's film: a man who wakes up with skill
 
 ## Good Will Hunting
 
-Will Hunting earned Damon an Academy Award nomination for Best Actor, and he and Ben Affleck won the Oscar for the screenplay. **8.5/10 from 2 ratings**, so this is one of the few entries here with more than one rater. Robin Williams won Best Supporting Actor for the same film; his Sean Maguire had a single 10/10 on 6 December, and it's in [Oscar-winning performances, rated](/lists/oscar-winning-performances-rated). [Rate Will Hunting](/rate/good-will-hunting-1997/matt-damon).
+Will Hunting earned Damon an Academy Award nomination for Best Actor, and he and Ben Affleck won the Oscar for the screenplay. **8.5/10 from 2 ratings**, so this is one of the few entries here with more than one rater. Robin Williams won Best Supporting Actor for the same film; his Sean Maguire had a single 10/10 on 8 December, and it's in [Oscar-winning performances, rated](/lists/oscar-winning-performances-rated). [Rate Will Hunting](/rate/good-will-hunting-1997/matt-damon).
 
 ## Ford v Ferrari
 
@@ -174,11 +174,15 @@ Linus again, with a bigger share of the plot in the third film. **7.2/10 from on
 
 ## The Martian
 
-Mark Watney, an astronaut stranded on Mars, in Ridley Scott's film. It earned Damon an Academy Award nomination for Best Actor. On 6 December it was near the bottom of this page at **7.0/10 from a single rating**, which is the clearest case here of a well-known performance waiting for more raters. Much of the film is Damon talking to a camera on his own, which makes Screen Presence the slider to think about. [Rate Mark Watney](/rate/the-martian-2015/matt-damon).
+Mark Watney, an astronaut stranded on Mars, in Ridley Scott's film. It earned Damon an Academy Award nomination for Best Actor. On 8 December it was near the bottom of this page at **7.0/10 from a single rating**, which is the clearest case here of a well-known performance waiting for more raters. Much of the film is Damon talking to a camera on his own, which makes Screen Presence the slider to think about. [Rate Mark Watney](/rate/the-martian-2015/matt-damon).
 
 ## Ocean's Twelve
 
 The middle *Ocean's* film. **7.0/10 from one rating**, tied with *The Martian*. [Rate Linus Caldwell in Ocean's Twelve](/rate/oceans-twelve-2004/matt-damon).
+
+## The Odyssey
+
+Odysseus in Nolan's *The Odyssey* is the most-rated Damon performance on ActorRating, and the only one with a [performance hub](/movies/the-odyssey-2026/best-performances). On 8 December, signed-in raters had him **#1 among the film's roles at 7.8/10 from 6 ratings**, just ahead of Anne Hathaway's Penelope (7.7 from 5). He sits last on this page only because six ratings carry more weight than one, and his average is below his 8.2 mean across roles. It's a lead built on endurance more than speeches. Does it hold the film together across its long journey? [Rate Odysseus](/rate/the-odyssey-2026/matt-damon).
 
 ## Invictus
 

@@ -128,6 +128,17 @@ const nextConfig = {
         source: '/rate',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
       },
+      // /stats is force-dynamic (avoids ISR + no-store layout pitfalls on Coolify);
+      // still allow short CDN caching of the HTML response.
+      {
+        source: '/stats',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, s-maxage=300, stale-while-revalidate=600',
+          },
+        ],
+      },
       {
         source: '/(.*)',
         headers: [

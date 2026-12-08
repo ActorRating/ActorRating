@@ -12,6 +12,7 @@ import {
   featuredListLinksFrom,
   latestStoryLinksFrom,
   loadEnabledHubLinks,
+  rankedListLinksFrom,
 } from "@/lib/home-strong-pages"
 
 const DISPLAY: React.CSSProperties = {
@@ -138,10 +139,14 @@ export async function HomeTopRatedLinksSection() {
     hubs = enabledHubLinksWithoutDb()
   }
 
-  const lists = featuredListLinksFrom(loadAllLists())
+  const allLists = loadAllLists()
+  const rankedLists = rankedListLinksFrom(allLists)
+  const lists = featuredListLinksFrom(allLists)
   const stories = latestStoryLinksFrom(await loadAllStoriesAsync())
 
-  if (!hubs.length && !lists.length && !stories.length) return null
+  if (!hubs.length && !rankedLists.length && !lists.length && !stories.length) {
+    return null
+  }
 
   return (
     <section
@@ -164,6 +169,26 @@ export async function HomeTopRatedLinksSection() {
                 className="hover:text-[#FFD700] transition-colors underline-offset-4 hover:underline"
               >
                 How ActorRating scores work
+              </Link>
+            </p>
+          </div>
+        ) : null}
+
+        {rankedLists.length > 0 ? (
+          <div aria-labelledby="home-ranked-lists-heading">
+            <h2
+              id="home-ranked-lists-heading"
+              className="text-sm font-semibold tracking-[0.2em] uppercase text-zinc-400 mb-4"
+            >
+              Ranked lists
+            </h2>
+            <TextLinkList items={rankedLists} />
+            <p className="mt-4 text-sm text-zinc-500">
+              <Link
+                href="/lists"
+                className="hover:text-[#FFD700] transition-colors underline underline-offset-4 decoration-zinc-700 hover:decoration-[#FFD700]/50"
+              >
+                All lists →
               </Link>
             </p>
           </div>

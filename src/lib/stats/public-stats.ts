@@ -12,6 +12,7 @@ import {
 } from "@/lib/ratings/community-stats"
 
 export const PUBLIC_STATS_TOP_LIMIT = 10
+export const PUBLIC_STATS_MOST_RATED_LIMIT = 5
 export const PUBLIC_STATS_WINDOW_DAYS = 30
 
 export type PublicStatsTopPerformance = {
@@ -35,6 +36,7 @@ export type PublicStatsPayload = {
   totalSignedInRatings: number
   distinctSignedInRaters: number
   topPerformances: PublicStatsTopPerformance[]
+  mostRatedPerformances: PublicStatsTopPerformance[]
   criteriaAverages: PublicStatsCriteriaAverage[]
   ratingsLast30Days: number
   newRatersLast30Days: number
@@ -98,6 +100,7 @@ export async function getPublicStats(
     newRatersRows,
     criteriaRows,
     topRows,
+    mostRatedRows,
   ] = await Promise.all([
     prisma.rating.count({ where: { userId: { not: null } } }),
     prisma.$queryRaw<Array<{ count: bigint | number }>>`
@@ -179,6 +182,57 @@ export async function getPublicStats(
       ORDER BY s."avgScore" DESC NULLS LAST, s."signedInCount" DESC
       LIMIT ${PUBLIC_STATS_TOP_LIMIT}
     `,
+    prisma.$queryRaw<TopPerfRow[]>`
+      WITH signed AS (
+        SELECT
+          r."actorId",
+          r."movieId",
+          COUNT(*)::int AS "signedInCount",
+          AVG(
+            (
+              r."emotionalRangeDepth" +
+              r."characterBelievability" +
+              r."technicalSkill" +
+              r."screenPresence" +
+              r."chemistryInteraction"
+            ) / 5.0
+          ) AS "avgScore"
+        FROM "Rating" r
+        WHERE r."userId" IS NOT NULL
+        GROUP BY r."actorId", r."movieId"
+        HAVING COUNT(*) >= 1
+      )
+      SELECT
+        a.name AS "actorName",
+        a.slug AS "actorSlug",
+        m.title AS "movieTitle",
+        m.slug AS "movieSlug",
+        m.year AS "movieYear",
+        c.character,
+        s."avgScore",
+        s."signedInCount"
+      FROM signed s
+      JOIN "Actor" a ON a.id = s."actorId"
+      JOIN "Movie" m ON m.id = s."movieId"
+      LEFT JOIN LATERAL (
+        SELECT p.character
+        FROM "Performance" p
+        WHERE p."actorId" = s."actorId" AND p."movieId" = s."movieId"
+        ORDER BY
+          CASE
+            WHEN p.tier IN ('LEAD', 'SUPPORTING') THEN 0
+            WHEN p.tier IS NOT NULL AND p.tier::text <> 'MINOR' THEN 1
+            WHEN p.tier = 'MINOR' THEN 2
+            ELSE 3
+          END,
+          p."order" ASC NULLS LAST,
+          p."createdAt" ASC
+        LIMIT 1
+      ) c ON TRUE
+      WHERE NOT m."isFeaturette"
+      ORDER BY s."signedInCount" DESC, s."avgScore" DESC NULLS LAST
+      LIMIT ${PUBLIC_STATS_MOST_RATED_LIMIT}
+    `,
   ])
 
   const criteria = criteriaRows[0]
@@ -190,23 +244,26 @@ export async function getPublicStats(
     }),
   )
 
-  const topPerformances: PublicStatsTopPerformance[] = topRows.map((row) => {
-    return {
-      actorName: row.actorName,
-      actorSlug: row.actorSlug,
-      movieTitle: row.movieTitle,
-      movieSlug: row.movieSlug,
-      movieYear: row.movieYear,
-      character: row.character,
-      score: avg100To10(row.avgScore) ?? 0,
-      signedInCount: toNumber(row.signedInCount),
-    }
+  const mapPerf = (row: TopPerfRow): PublicStatsTopPerformance => ({
+    actorName: row.actorName,
+    actorSlug: row.actorSlug,
+    movieTitle: row.movieTitle,
+    movieSlug: row.movieSlug,
+    movieYear: row.movieYear,
+    character: row.character,
+    score: avg100To10(row.avgScore) ?? 0,
+    signedInCount: toNumber(row.signedInCount),
   })
+
+  const topPerformances: PublicStatsTopPerformance[] = topRows.map(mapPerf)
+  const mostRatedPerformances: PublicStatsTopPerformance[] =
+    mostRatedRows.map(mapPerf)
 
   return {
     totalSignedInRatings,
     distinctSignedInRaters: toNumber(distinctRows[0]?.count),
     topPerformances,
+    mostRatedPerformances,
     criteriaAverages,
     ratingsLast30Days,
     newRatersLast30Days: toNumber(newRatersRows[0]?.count),

@@ -27,6 +27,7 @@ import {
   latestStoryLinksFrom,
   minClickDepthByPath,
   normalizeInternalPath,
+  rankedListLinksFrom,
 } from "../src/lib/home-strong-pages"
 import { listEnabledHubPaths } from "../src/lib/movie-best-performances/hub-allowlist"
 import { loadAllLists } from "../src/lib/lists/load-lists"
@@ -197,12 +198,14 @@ function runOfflineProjection() {
   const lists = loadAllLists()
   const featured = featuredListLinksFrom(lists)
   const featuredHrefs = featured.map((l) => l.href)
+  const rankedHrefs = rankedListLinksFrom(lists).map((l) => l.href)
   const stories = latestStoryLinksFrom(loadStoryCardsFromFiles())
   const allLists = allListPathsFrom(lists)
 
   const homeOut = homepageStrongOutboundPaths({
     hubHrefs: hubs,
     featuredListHrefs: featuredHrefs,
+    rankedListHrefs: rankedHrefs,
     latestStoryHrefs: stories.map((s) => s.href),
   })
 

@@ -47,24 +47,28 @@ entries:
     movieSlug: gangs-of-new-york-2002
 ---
 
+**Last updated: 8 December 2026**
+
+Which Leonardo DiCaprio performance is rated highest? As of 8 December 2026, signed-in ActorRating members' weighted order puts his Jordan Belfort in [*The Wolf of Wall Street*](/rate/the-wolf-of-wall-street-2013/leonardo-dicaprio) first: 8.9/10 from 11 ratings, the most of any of his roles. Shutter Island and Django Unchained average 9.0 from 8 and 7 ratings, and Arnie Grape in [*What's Eating Gilbert Grape*](/rate/whats-eating-gilbert-grape-1993/leonardo-dicaprio) has his highest average, 9.3, from only 3. [*The Revenant*](/rate/the-revenant-2015/leonardo-dicaprio)'s Hugh Glass is 8.8 from 4. With 90 signed-in ratings across 35 roles, this is an early board.
+
 Ask people for the best Leonardo DiCaprio performance and the argument usually comes down to two films. *The Revenant* finally won him the Academy Award for Best Actor. *The Wolf of Wall Street*, two years earlier, is the one people quote. ActorRating doesn't score films or awards campaigns. It scores the acting, on five criteria, separately from how good the movie is. Rated that way, the early community data has a clear answer for now, and it isn't the Oscar winner. The [methodology page](/methodology) explains the scoring, and [how to rate an acting performance](/lists/how-to-rate-an-acting-performance) walks through it with examples.
 
 ### Where the board actually stands
 
-DiCaprio is one of the most-rated actors on ActorRating so far, but this is still an early board. As of 3 December 2026 (Europe/Istanbul), [Leonardo DiCaprio's actor page](/actors/leonardo-dicaprio) showed **92 ActorRating ratings across all 35 of his listed performances**, with an average of 7.9/10. Only five roles have more than four ratings. Many have one or two. The live community score next to each entry updates on its own; the table is a dated snapshot.
+DiCaprio is one of the most-rated actors on ActorRating so far, but this is still an early board. As of 8 December 2026 (Europe/Istanbul), signed-in members had left **90 ratings across all 35 of DiCaprio's listed performances**, and the mean of his role averages is 7.9/10. Only five roles have more than four ratings. Many have one or two. The live community score next to each entry updates on its own; the table is a dated snapshot.
 
-| Order on this page | Performance | Score on 3 Dec 2026 | Ratings |
+| Order on this page | Performance | Signed-in score, 8 Dec 2026 | Signed-in ratings |
 |---:|---|---:|---:|
-| 1 | *The Wolf of Wall Street* (2013), Jordan Belfort | 9.0/10 | 13 |
+| 1 | *The Wolf of Wall Street* (2013), Jordan Belfort | 8.9/10 | 11 |
 | 2 | *Shutter Island* (2010), Teddy Daniels | 9.0/10 | 8 |
 | 3 | *Django Unchained* (2012), Calvin Candie | 9.0/10 | 7 |
 | 4 | *What's Eating Gilbert Grape* (1993), Arnie Grape | 9.3/10 | 3 |
 | 5 | *The Great Gatsby* (2013), Jay Gatsby | 8.6/10 | 7 |
 | 6 | *The Revenant* (2015), Hugh Glass | 8.8/10 | 4 |
 | 7 | *Catch Me If You Can* (2002), Frank Abagnale Jr. | 8.8/10 | 4 |
-| 8 | *The Basketball Diaries* (1995), Jim Carroll | 9.2/10 | 2 |
+| 8 | *The Basketball Diaries* (1995), Jim Carroll | 9.1/10 | 2 |
 | 9 | *The Departed* (2006), Billy Costigan | 8.9/10 | 2 |
-| 10 | *The Aviator* (2004), Howard Hughes | 8.9/10 | 2 |
+| 10 | *The Aviator* (2004), Howard Hughes | 8.8/10 | 2 |
 | 11 | *Killers of the Flower Moon* (2023), Ernest Burkhart | 8.5/10 | 3 |
 | 12 | *Inception* (2010), Dom Cobb | 8.3/10 | 6 |
 | 13 | *Titanic* (1997), Jack Dawson | 8.6/10 | 2 |
@@ -77,13 +81,13 @@ DiCaprio is one of the most-rated actors on ActorRating so far, but this is stil
 | 20 | *Don't Look Up* (2021), Dr. Randall Mindy | 7.8/10 | 4 |
 | 21 | *Gangs of New York* (2002), Amsterdam Vallon | 7.5/10 | 1 |
 
-**Why isn't the highest score first?** Because a 9.3 from three people is less certain than a 9.0 from thirteen. ActorRating's film hubs rank roles with a confidence adjustment that pulls small samples towards the average (see the [methodology](/methodology)). We've applied the same idea by hand here: each role's score is weighted against five "average" ratings at his overall 7.9. That's why *The Wolf of Wall Street* leads and *What's Eating Gilbert Grape* sits fourth, despite the higher number.
+**Why isn't the highest score first?** Because a 9.3 from three people is less certain than an 8.9 from eleven. ActorRating's film hubs rank roles with a confidence adjustment that pulls small samples towards the average (see the [methodology](/methodology)). We've applied the same idea by hand here: each role's score is weighted against five "average" ratings at 7.9, the mean of his 35 role averages. That's why *The Wolf of Wall Street* leads and *What's Eating Gilbert Grape* sits fourth, despite the higher number.
 
-His five criteria were unusually even on 3 December: every one sat between 8.4 and 8.5 on his actor page (Technical Skill & Authenticity and Screen Presence & Impact at 8.5). Fourteen other rated roles are on his actor page too, mostly early, small or supporting parts with one rating each. We've left them off to keep this page to the performances people actually search for. That also leaves out a couple of catalogue oddities, a 1989 safety video and an uncredited cameo.
+His five criteria are unusually even: across his 90 signed-in ratings they average between 8.3 and 8.5 (Screen Presence highest at 8.5, Emotional Impact lowest at 8.3). Fourteen other rated roles are on his actor page too, mostly early, small or supporting parts with one rating each. We've left them off to keep this page to the performances people actually search for. That also leaves out a couple of catalogue oddities, a 1989 safety video and an uncredited cameo.
 
 ## The Wolf of Wall Street
 
-The most-rated DiCaprio performance on ActorRating, and the leader: **9.0/10 from 13 ratings** on 3 December. In his fifth film with Martin Scorsese, he plays Jordan Belfort, the real-life stockbroker whose firm was built on fraud. It earned him a Golden Globe and an Academy Award nomination for Best Actor. It's a loud, physical, often very funny performance, and the long Quaalude sequence alone is a case study in Technical Skill. Do thirteen raters have it right over *The Revenant*? [Rate Jordan Belfort](/rate/the-wolf-of-wall-street-2013/leonardo-dicaprio).
+The most-rated DiCaprio performance on ActorRating, and the leader: **8.9/10 from 11 ratings** on 8 December. In his fifth film with Martin Scorsese, he plays Jordan Belfort, the real-life stockbroker whose firm was built on fraud. It earned him a Golden Globe and an Academy Award nomination for Best Actor. It's a loud, physical, often very funny performance, and the long Quaalude sequence alone is a case study in Technical Skill. Do eleven raters have it right over *The Revenant*? [Rate Jordan Belfort](/rate/the-wolf-of-wall-street-2013/leonardo-dicaprio).
 
 ## Shutter Island
 
@@ -91,7 +95,7 @@ Teddy Daniels, a US Marshal investigating a disappearance at an island hospital 
 
 ## Django Unchained
 
-Calvin Candie, the plantation owner in Quentin Tarantino's film, was DiCaprio's first full villain role. **9.0/10 from 7 ratings**. He wasn't Oscar-nominated for it (Christoph Waltz won Best Supporting Actor for the same film), so this is one place where community scores and awards history clearly part ways. Screen Presence is where it scores easily; the dinner-table scene is the obvious test. [Rate Calvin Candie](/rate/django-unchained-2012/leonardo-dicaprio).
+Calvin Candie, the plantation owner in Quentin Tarantino's film, was DiCaprio's first full villain role, ranked in [the villain list](/lists/best-villain-performances-rated). **9.0/10 from 7 ratings**. He wasn't Oscar-nominated for it (Christoph Waltz won Best Supporting Actor for the same film), so this is one place where community scores and awards history clearly part ways. Screen Presence is where it scores easily; the dinner-table scene is the obvious test. [Rate Calvin Candie](/rate/django-unchained-2012/leonardo-dicaprio).
 
 ## What's Eating Gilbert Grape
 
@@ -103,7 +107,7 @@ Baz Luhrmann's adaptation, with DiCaprio as Jay Gatsby, has **8.6/10 from 7 rati
 
 ## The Revenant
 
-The Oscar winner sits sixth: **8.8/10 from 4 ratings** on 3 December. In Alejandro G. Iñárritu's film he plays Hugh Glass, a frontiersman left for dead after a bear attack in the 1820s, and the performance is largely physical and nearly wordless. That's the core of the debate with *Wolf*. One role is endurance, the other is talk and timing. Which scores higher on Emotional Range & Depth? Four ratings isn't enough to settle it, so add yours. [Rate Hugh Glass](/rate/the-revenant-2015/leonardo-dicaprio).
+The Oscar winner sits sixth: **8.8/10 from 4 ratings** on 8 December. In Alejandro G. Iñárritu's film he plays Hugh Glass, a frontiersman left for dead after a bear attack in the 1820s, and the performance is largely physical and nearly wordless. That's the core of the debate with *Wolf*. One role is endurance, the other is talk and timing. Which scores higher on Emotional Range & Depth? Four ratings isn't enough to settle it, so add yours. See where it sits among [Oscar-winning performances](/lists/oscar-winning-performances-rated). [Rate Hugh Glass](/rate/the-revenant-2015/leonardo-dicaprio).
 
 ## Catch Me If You Can
 
@@ -111,7 +115,7 @@ Frank Abagnale Jr., the teenage con man chased by Tom Hanks's FBI agent in Steve
 
 ## The Basketball Diaries
 
-**9.2/10 from 2 ratings.** He plays the writer Jim Carroll as a teenage basketball player sliding into heroin addiction. It's early, raw work that a lot of people haven't seen, and a high score that needs more raters behind it. [Rate Jim Carroll](/rate/the-basketball-diaries-1995/leonardo-dicaprio).
+**9.1/10 from 2 ratings.** He plays the writer Jim Carroll as a teenage basketball player sliding into heroin addiction. It's early, raw work that a lot of people haven't seen, and a high score that needs more raters behind it. [Rate Jim Carroll](/rate/the-basketball-diaries-1995/leonardo-dicaprio).
 
 ## The Departed
 
@@ -119,7 +123,7 @@ Billy Costigan, the undercover cop inside Jack Nicholson's Boston mob, in the Sc
 
 ## The Aviator
 
-Howard Hughes, from Hollywood daredevil to recluse, in Scorsese's biopic. It won him a Golden Globe and an Academy Award nomination for Best Actor. **8.9/10 from 2 ratings**. Playing a man's obsessive-compulsive disorder getting worse over two decades is a real Technical Skill test. [Rate Howard Hughes](/rate/the-aviator-2004/leonardo-dicaprio).
+Howard Hughes, from Hollywood daredevil to recluse, in Scorsese's biopic. It won him a Golden Globe and an Academy Award nomination for Best Actor. **8.8/10 from 2 ratings**. Playing a man's obsessive-compulsive disorder getting worse over two decades is a real Technical Skill test. [Rate Howard Hughes](/rate/the-aviator-2004/leonardo-dicaprio).
 
 ## Killers of the Flower Moon
 
@@ -143,7 +147,7 @@ Danny Archer, a Rhodesian smuggler in Sierra Leone's civil war, in Edward Zwick'
 
 ## One Battle After Another
 
-His newest performance here: Bob Ferguson, a paranoid, burnt-out former revolutionary trying to protect his teenage daughter (Chase Infiniti), in Paul Thomas Anderson's film. **8.1/10 from 2 ratings** on 3 December. It's a comic, ragged turn that's still finding its audience on this site. [Rate Bob Ferguson](/rate/one-battle-after-another-2025/leonardo-dicaprio).
+His newest performance here: Bob Ferguson, a paranoid, burnt-out former revolutionary trying to protect his teenage daughter (Chase Infiniti), in Paul Thomas Anderson's film. **8.1/10 from 2 ratings** on 8 December. It's a comic, ragged turn that's still finding its audience on this site. [Rate Bob Ferguson](/rate/one-battle-after-another-2025/leonardo-dicaprio).
 
 ## Revolutionary Road
 

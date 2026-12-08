@@ -4,8 +4,6 @@ description: "Johnny Depp's best performances ranked on five acting criteria: Fi
 publishedAt: 2026-12-07
 entries:
   - actorSlug: johnny-depp
-    movieSlug: finding-neverland-2004
-  - actorSlug: johnny-depp
     movieSlug: pirates-of-the-caribbean-dead-mans-chest-2006
   - actorSlug: johnny-depp
     movieSlug: sweeney-todd-the-demon-barber-of-fleet-street-2007
@@ -17,6 +15,8 @@ entries:
     movieSlug: ed-wood-1994
   - actorSlug: johnny-depp
     movieSlug: whats-eating-gilbert-grape-1993
+  - actorSlug: johnny-depp
+    movieSlug: finding-neverland-2004
   - actorSlug: johnny-depp
     movieSlug: once-upon-a-time-in-mexico-2003
   - actorSlug: johnny-depp
@@ -77,21 +77,25 @@ entries:
     movieSlug: jeanne-du-barry-2023
 ---
 
+**Last updated: 8 December 2026**
+
+Which Johnny Depp performance is rated highest? As of 8 December 2026, signed-in ActorRating members rate Jack Sparrow in [*Dead Man's Chest*](/rate/pirates-of-the-caribbean-dead-mans-chest-2006/johnny-depp) highest among the roles with more than one rating: 8.9/10 from 2. Three roles have a higher single score of 9.4, each from one rating: [Sweeney Todd](/rate/sweeney-todd-the-demon-barber-of-fleet-street-2007/johnny-depp), the [first Jack Sparrow](/rate/pirates-of-the-caribbean-the-curse-of-the-black-pearl-2003/johnny-depp) and [Edward Scissorhands](/rate/edward-scissorhands-1990/johnny-depp). There are 32 signed-in ratings across 31 roles, so this is a starting point, not a verdict.
+
 Ask people for Johnny Depp's best performance and you'll get very different answers: Edward Scissorhands, Jack Sparrow, Ed Wood, Sweeney Todd, Whitey Bulger. Few actors have moved between Tim Burton fantasies, blockbuster franchises, indie westerns and true-crime dramas as often. ActorRating doesn't rate the films. It rates the acting, on five criteria, separately from how good the movie is. The [methodology page](/methodology) explains the scoring, and [how to rate an acting performance](/lists/how-to-rate-an-acting-performance) walks through it with examples.
 
 ### Where the board actually stands
 
-This is an early, thin board, and we'd rather say so up front. As of 7 December 2026 (Europe/Istanbul), [Johnny Depp's actor page](/actors/johnny-depp) showed **33 ActorRating ratings across 31 of his 80 listed performances**, with an average of 7.8/10. Only two roles have more than one rating (*Finding Neverland* and *Dead Man's Chest*, two each). Every other role on this page has **a single rating**. So treat the order below as a starting point and a list of performances waiting for your score, not a verdict. The live community score next to each entry updates on its own; the table is a dated snapshot.
+This is an early, thin board, and we'd rather say so up front. As of 8 December 2026 (Europe/Istanbul), signed-in members had left **32 ratings across 31 of Johnny Depp's 80 listed performances**, and the mean of his role averages is 7.8/10. Only one role has more than one rating: *Dead Man's Chest*, with two. Every other role on this page has **a single rating**. So treat the order below as a starting point and a list of performances waiting for your score, not a verdict. The live community score next to each entry updates on its own; the table is a dated snapshot.
 
-| Order on this page | Performance | Score on 7 Dec 2026 | Ratings |
+| Order on this page | Performance | Signed-in score, 8 Dec 2026 | Signed-in ratings |
 |---:|---|---:|---:|
-| 1 | *Finding Neverland* (2004), Sir James Matthew Barrie | 9.1/10 | 2 |
-| 2 | *Pirates of the Caribbean: Dead Man's Chest* (2006), Jack Sparrow | 8.9/10 | 2 |
-| 3 | *Sweeney Todd: The Demon Barber of Fleet Street* (2007), Sweeney Todd | 9.4/10 | 1 |
-| 4 | *Pirates of the Caribbean: The Curse of the Black Pearl* (2003), Jack Sparrow | 9.4/10 | 1 |
-| 5 | *Edward Scissorhands* (1990), Edward Scissorhands | 9.4/10 | 1 |
-| 6 | *Ed Wood* (1994), Ed Wood | 9.0/10 | 1 |
-| 7 | *What's Eating Gilbert Grape* (1993), Gilbert Grape | 8.8/10 | 1 |
+| 1 | *Pirates of the Caribbean: Dead Man's Chest* (2006), Jack Sparrow | 8.9/10 | 2 |
+| 2 | *Sweeney Todd: The Demon Barber of Fleet Street* (2007), Sweeney Todd | 9.4/10 | 1 |
+| 3 | *Pirates of the Caribbean: The Curse of the Black Pearl* (2003), Jack Sparrow | 9.4/10 | 1 |
+| 4 | *Edward Scissorhands* (1990), Edward Scissorhands | 9.4/10 | 1 |
+| 5 | *Ed Wood* (1994), Ed Wood | 9.0/10 | 1 |
+| 6 | *What's Eating Gilbert Grape* (1993), Gilbert Grape | 8.8/10 | 1 |
+| 7 | *Finding Neverland* (2004), Sir James Matthew Barrie | 8.6/10 | 1 |
 | 8 | *Once Upon a Time in Mexico* (2003), CIA Agent Jeffrey Sands | 8.6/10 | 1 |
 | 9 | *Fantastic Beasts: The Crimes of Grindelwald* (2018), Grindelwald | 8.3/10 | 1 |
 | 10 | *Rango* (2011), Rango / Lars (voice) | 8.2/10 | 1 |
@@ -117,23 +121,19 @@ This is an early, thin board, and we'd rather say so up front. As of 7 December 
 | 30 | *Secret Window* (2004), Mort Rainey | 6.0/10 | 1 |
 | – | *Black Mass*, *Donnie Brasco*, *Fear and Loathing in Las Vegas*, *Blow*, *Minamata*, *Jeanne du Barry* | not yet rated | 0 |
 
-**Why isn't the order exactly by score?** Because one rating tells you less than two. ActorRating's film hubs rank roles with a confidence adjustment that pulls small samples towards an average (see the [methodology](/methodology)). None of Depp's films has a hub yet, so we've applied the same idea by hand: each role's score is weighted against five "average" ratings at 7.8, the mean of his rated roles. That's why *Finding Neverland* (9.1 from 2) sits above three single-rating 9.4s. Ties keep the same order as the actor page.
+**Why isn't the order exactly by score?** Because one rating tells you less than two. ActorRating's film hubs rank roles with a confidence adjustment that pulls small samples towards an average (see the [methodology](/methodology)). None of Depp's films has a hub yet, so we've applied the same idea by hand: each role's score is weighted against five "average" ratings at 7.8, the mean of his rated roles. That's why *Dead Man's Chest* (8.9 from 2) sits above three single-rating 9.4s. Ties keep the same order as the actor page.
 
-His criterion averages on the actor page were completely flat on 7 December: 7.8 for all five (Emotional Range & Depth, Character Believability, Technical Skill & Authenticity, Screen Presence & Impact, Chemistry & Interaction). With this few ratings per role that isn't surprising, and it's one of the things more ratings would change. (The rate pages and the [methodology](/methodology) use slightly different labels for the same five criteria.)
+His signed-in criterion averages are completely flat: 7.8 for all five (Emotional Impact, Character Depth, Technical Skill, Screen Presence, Originality). With this few ratings per role that isn't surprising, and it's one of the things more ratings would change. (The rate pages and the [methodology](/methodology) use slightly different labels for the same five criteria.)
 
 Several of the performances people most associate with him, *Black Mass*, *Donnie Brasco*, *Fear and Loathing in Las Vegas* and *Blow*, have **no ratings yet**. They're at the bottom of this page as invitations. We've left off uncredited cameos, narration and documentaries.
 
-## Finding Neverland
-
-J. M. Barrie, the playwright who invents Peter Pan while befriending a widow and her four sons. It earned Depp an Academy Award nomination for Best Actor, and it tops this page at **9.1/10 from 2 ratings** on 7 December. It's the only Depp role with more than one rating that also scores above 9, which is why it edges out three single-rating 9.4s. It's a quiet, inward performance by his standards, so Emotional Range & Depth and Character Believability are where most of the score should come from. [Rate J. M. Barrie in Finding Neverland](/rate/finding-neverland-2004/johnny-depp).
-
 ## Pirates of the Caribbean: Dead Man's Chest
 
-Captain Jack Sparrow's second outing, **8.9/10 from 2 ratings**. It's one of only two Depp roles with two ratings, and it currently outscores both the third and fourth *Pirates* films by a clear margin. The question for raters is how much of the character still feels discovered rather than repeated. [Rate Jack Sparrow in Dead Man's Chest](/rate/pirates-of-the-caribbean-dead-mans-chest-2006/johnny-depp).
+Captain Jack Sparrow's second outing, **8.9/10 from 2 signed-in ratings**, the best-supported score on this page. It's the only Depp role with two ratings, and it currently outscores both the third and fourth *Pirates* films by a clear margin. The question for raters is how much of the character still feels discovered rather than repeated. [Rate Jack Sparrow in Dead Man's Chest](/rate/pirates-of-the-caribbean-dead-mans-chest-2006/johnny-depp).
 
 ## Sweeney Todd: The Demon Barber of Fleet Street
 
-Tim Burton's film of Stephen Sondheim's musical, with Depp singing the role of the vengeful barber. It won him a Golden Globe and earned an Academy Award nomination for Best Actor. **9.4/10 from a single rating**, tied for the highest raw score on his actor page, which lists it as his top-rated role. One rating is not a consensus. [Rate Sweeney Todd](/rate/sweeney-todd-the-demon-barber-of-fleet-street-2007/johnny-depp).
+Tim Burton's film of Stephen Sondheim's musical, with Depp singing the role of the vengeful barber. It won him a Golden Globe and earned an Academy Award nomination for Best Actor. **9.4/10 from a single rating**, tied with the first Jack Sparrow and Edward Scissorhands for the highest raw score on this page. One rating is not a consensus. [Rate Sweeney Todd](/rate/sweeney-todd-the-demon-barber-of-fleet-street-2007/johnny-depp).
 
 ## Pirates of the Caribbean: The Curse of the Black Pearl
 
@@ -149,7 +149,11 @@ Burton again, in black and white, with Depp as the famously untalented, endlessl
 
 ## What's Eating Gilbert Grape
 
-Gilbert, the brother holding a struggling family together in a small Iowa town. **8.8/10 from a single rating**. Leonardo DiCaprio's Arnie in the same film had 9.3 from 3 ratings when we checked his page on 6 December, and he's on [our DiCaprio list](/lists/leonardo-dicaprio-performances-ranked). Depp's is the quieter, reactive role, so Chemistry & Interaction matters here. [Rate Gilbert Grape](/rate/whats-eating-gilbert-grape-1993/johnny-depp).
+Gilbert, the brother holding a struggling family together in a small Iowa town. **8.8/10 from a single rating**. Leonardo DiCaprio's Arnie in the same film has 9.3 from 3 ratings on 8 December, and he's on [our DiCaprio list](/lists/leonardo-dicaprio-performances-ranked). Depp's is the quieter, reactive role, so Chemistry & Interaction matters here. [Rate Gilbert Grape](/rate/whats-eating-gilbert-grape-1993/johnny-depp).
+
+## Finding Neverland
+
+J. M. Barrie, the playwright who invents Peter Pan while befriending a widow and her four sons. It earned Depp an Academy Award nomination for Best Actor. On 8 December it has **8.6/10 from a single signed-in rating**. The page showed 9.1 from 2 on 7 December, but that figure came from the actor page, which also counts guest ratings. It's a quiet, inward performance by his standards, so Emotional Range & Depth and Character Believability are where most of the score should come from. [Rate J. M. Barrie in Finding Neverland](/rate/finding-neverland-2004/johnny-depp).
 
 ## Once Upon a Time in Mexico
 

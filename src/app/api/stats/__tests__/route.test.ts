@@ -25,6 +25,7 @@ describe("GET /api/stats", () => {
       totalSignedInRatings: 1,
       distinctSignedInRaters: 1,
       topPerformances: [],
+      mostRatedPerformances: [],
       criteriaAverages: [],
       ratingsLast30Days: 0,
       newRatersLast30Days: 0,
