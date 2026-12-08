@@ -4,11 +4,14 @@ import { HomeLayout } from "@/components/layout"
 import { EditorialIndexGrid } from "@/components/editorial/EditorialIndexGrid"
 import { loadAllStoriesAsync } from "@/lib/editorial/load-editorial"
 import { withEditorialCovers } from "@/lib/editorial/enrich-covers"
+import { siteOgImageMeta } from "@/lib/seo/og-site-url"
+import { TWITTER_CREATOR } from "@/lib/seo/social"
 
 export const dynamic = "force-dynamic"
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "") || "https://actorrating.com"
 const DISPLAY = 'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif'
+const STORIES_OG = siteOgImageMeta("stories", {}, "ActorRating Stories")
 
 export const metadata: Metadata = {
   title: "Stories",
@@ -21,6 +24,15 @@ export const metadata: Metadata = {
       "Punchy ActorRating editorial — scoreboards, cast carousels, and performances worth fighting about.",
     url: `${BASE_URL}/stories`,
     type: "website",
+    images: [STORIES_OG],
+  },
+  twitter: {
+    card: "summary_large_image",
+    creator: TWITTER_CREATOR,
+    title: "Stories — ActorRating",
+    description:
+      "Punchy ActorRating editorial — scoreboards, cast carousels, and performances worth fighting about.",
+    images: [STORIES_OG.url],
   },
 }
 

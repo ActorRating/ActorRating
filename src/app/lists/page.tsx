@@ -6,10 +6,14 @@ import { HomeLayout } from "@/components/layout"
 import { loadAllLists } from "@/lib/lists/load-lists"
 import { enrichListEntries } from "@/lib/lists/enrich-entries"
 import { upgradeActorImageRes } from "@/lib/tmdb"
+import { siteOgImageMeta } from "@/lib/seo/og-site-url"
+import { TWITTER_CREATOR } from "@/lib/seo/social"
 
 export const dynamic = "force-dynamic"
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "") || "https://actorrating.com"
+
+const LISTS_OG = siteOgImageMeta("lists", {}, "ActorRating Lists")
 
 export const metadata: Metadata = {
   title: "Lists",
@@ -22,6 +26,15 @@ export const metadata: Metadata = {
       "Hand-authored performance listicles that dig into acting — with real links to ActorRating community scores.",
     url: `${BASE_URL}/lists`,
     type: "website",
+    images: [LISTS_OG],
+  },
+  twitter: {
+    card: "summary_large_image",
+    creator: TWITTER_CREATOR,
+    title: "Lists",
+    description:
+      "Hand-authored performance listicles that dig into acting — with real links to ActorRating community scores.",
+    images: [LISTS_OG.url],
   },
 }
 

@@ -122,6 +122,13 @@ describe("rate page metadata", () => {
     })
     expect(metadata.openGraph).toMatchObject({
       url: "https://actorrating.com/rate/the-godfather-1972/marlon-brando",
+      images: [
+        {
+          url: "https://actorrating.com/api/og/site?type=rate&movie=the-godfather-1972&actor=marlon-brando",
+          width: 1200,
+          height: 630,
+        },
+      ],
     })
   })
 

@@ -10,6 +10,7 @@ import { enrichListEntries } from "@/lib/lists/enrich-entries"
 import { computeRelatedLists } from "@/lib/lists/related-lists"
 import { upgradeActorImageRes } from "@/lib/tmdb"
 import { RatePerformanceCTA } from "@/components/rating/RatePerformanceCTA"
+import { siteOgImageMeta } from "@/lib/seo/og-site-url"
 
 /** Always enrich from live DB — never bake slug fallbacks into static HTML/JSON-LD at build. */
 export const dynamic = "force-dynamic"
@@ -27,16 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "List Not Found", robots: { index: false, follow: true } }
   }
   const url = `${BASE_URL}/lists/${list.slug}`
-
-  let ogImage: string | undefined
-  try {
-    const enriched = await enrichListEntries(list.entries.slice(0, 1), list.slug)
-    const first = enriched[0]
-    const img = upgradeActorImageRes(first?.actorImageUrl) ?? first?.moviePosterUrl
-    if (img) ogImage = img
-  } catch {
-    /* metadata still works without OG image */
-  }
+  const ogImage = siteOgImageMeta("list", { slug: list.slug }, list.title)
 
   return {
     title: list.title,
@@ -48,13 +40,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url,
       type: "article",
       publishedTime: list.publishedAt.toISOString(),
-      ...(ogImage ? { images: [{ url: ogImage }] } : {}),
+      images: [ogImage],
     },
     twitter: {
       card: "summary_large_image", creator: TWITTER_CREATOR,
       title: list.title,
       description: list.description,
-      ...(ogImage ? { images: [ogImage] } : {}),
+      images: [ogImage.url],
     },
   }
 }
