@@ -104,4 +104,39 @@ describe("getPublicStats", () => {
       where: { userId: { not: null } },
     })
   })
+
+  it("coerces Prisma Decimal/string AVG values so criteriaAverages are not null", async () => {
+    const now = new Date("2026-12-08T12:00:00.000Z")
+    // Simulate node-pg / Prisma $queryRaw AVG payloads (often string or Decimal-like).
+    const decimalish = (n: number) => ({ toString: () => String(n), valueOf: () => n })
+    const prisma = {
+      rating: {
+        count: jest.fn().mockResolvedValueOnce(10).mockResolvedValueOnce(1),
+      },
+      $queryRaw: jest
+        .fn()
+        .mockResolvedValueOnce([{ count: 2 }])
+        .mockResolvedValueOnce([{ count: 0 }])
+        .mockResolvedValueOnce([
+          {
+            emotionalRangeDepth: "81.0",
+            characterBelievability: decimalish(79),
+            technicalSkill: "77",
+            screenPresence: decimalish(83),
+            chemistryInteraction: "75",
+          },
+        ])
+        .mockResolvedValueOnce([]),
+    }
+
+    const stats = await getPublicStats(prisma as never, now)
+
+    expect(stats.criteriaAverages.map((c) => c.average10)).toEqual([
+      8.1,
+      7.9,
+      7.7,
+      8.3,
+      7.5,
+    ])
+  })
 })
