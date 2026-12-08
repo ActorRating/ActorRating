@@ -1,15 +1,16 @@
 import type { PerformanceFactsPack } from "@/lib/editorial/performance-facts"
 import type { EditorialDraftSections } from "@/lib/editorial/performance-editorial-prompt"
 import { TEMPLATE_VERSION } from "@/lib/editorial/editorial-version"
+import { COMMUNITY_CRITERION_LABELS } from "@/lib/ratings/community-stats"
 
 export { TEMPLATE_VERSION }
 
 const DIM_LABELS: Record<string, string> = {
-  emotionalRangeDepth: "Emotional Range & Depth",
-  characterBelievability: "Character Believability",
-  technicalSkill: "Technical Skill",
-  screenPresence: "Screen Presence",
-  chemistryInteraction: "Chemistry & Interaction",
+  emotionalRangeDepth: COMMUNITY_CRITERION_LABELS.emotionalRangeDepth,
+  characterBelievability: COMMUNITY_CRITERION_LABELS.characterBelievability,
+  technicalSkill: COMMUNITY_CRITERION_LABELS.technicalSkill,
+  screenPresence: COMMUNITY_CRITERION_LABELS.screenPresence,
+  chemistryInteraction: COMMUNITY_CRITERION_LABELS.chemistryInteraction,
 }
 
 function rolePhrase(facts: PerformanceFactsPack): string {
@@ -109,7 +110,7 @@ export function buildTemplateEditorial(facts: PerformanceFactsPack): EditorialDr
           ? `Only ${n} community rating${n === 1 ? " has" : "s have"} landed so far, so treat the average as an early read rather than a locked verdict.`
           : `No signed community ratings are recorded yet — seed context may exist for browsing, but consensus copy should stay cautious until people rate.`,
     avg
-      ? `The headline community average is ${avg}/10 across Emotional Range & Depth, Character Believability, Technical Skill, Screen Presence, and Chemistry & Interaction.`
+      ? `The headline community average is ${avg}/10 across ${COMMUNITY_CRITERION_LABELS.emotionalRangeDepth}, ${COMMUNITY_CRITERION_LABELS.characterBelievability}, ${COMMUNITY_CRITERION_LABELS.technicalSkill}, ${COMMUNITY_CRITERION_LABELS.screenPresence}, and ${COMMUNITY_CRITERION_LABELS.chemistryInteraction}.`
       : `Once ratings arrive, the headline average will summarize those five craft criteria on a 0–10 scale.`,
     `If your rating diverges from the pack, the dimension sliders are the best way to show where you part company.`,
   ]

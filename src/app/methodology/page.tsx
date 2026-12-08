@@ -4,7 +4,10 @@ import { HomeLayout } from "@/components/layout"
 import { breadcrumbJsonLd } from "@/lib/seo/breadcrumb-jsonld"
 import { BAYESIAN_M, BAYESIAN_PRIOR_FALLBACK } from "@/lib/movie-best-performances/ranking"
 import { MIN_COMMUNITY_RATINGS_FOR_INDEX } from "@/lib/rate-page-seo"
-import { COMMUNITY_STAT_FIELDS } from "@/lib/ratings/community-stats"
+import {
+  COMMUNITY_CRITERION_LABELS,
+  COMMUNITY_STAT_FIELDS,
+} from "@/lib/ratings/community-stats"
 import { pageSocial } from "@/lib/seo/social"
 
 export const revalidate = 86400
@@ -14,14 +17,8 @@ const BASE = (process.env.NEXT_PUBLIC_BASE_URL || "https://actorrating.com").rep
   "",
 )
 
-/** Live rate-UI labels (PerformanceRatingClientWrapper / About). */
-const CRITERION_LABELS: Record<(typeof COMMUNITY_STAT_FIELDS)[number], string> = {
-  emotionalRangeDepth: "Emotional Impact",
-  characterBelievability: "Character Depth",
-  technicalSkill: "Technical Skill",
-  screenPresence: "Screen Presence",
-  chemistryInteraction: "Originality",
-}
+/** Live rate-UI labels — single constant shared site-wide. */
+const CRITERION_LABELS = COMMUNITY_CRITERION_LABELS
 
 /** Page export revalidate values used across the public catalog (seconds). */
 const REVALIDATE_SECONDS = {
@@ -153,14 +150,13 @@ export default function MethodologyPage() {
               <h2 className="text-xl font-semibold text-[#FFD700]">Indexable rate pages</h2>
               <p className="text-white/80 leading-relaxed">
                 A <code className="text-sm">/rate/...</code> page is treated as indexable only when
-                the role is not MINOR, the movie is not a malformed/featurette junk title, the pair
-                has at least{" "}
+                the role is not MINOR, the movie is not a malformed/featurette junk title, and the
+                pair has at least{" "}
                 <strong className="text-white">
                   {MIN_COMMUNITY_RATINGS_FOR_INDEX} signed-in ratings
-                </strong>
-                , and the page has enough unique server-rendered editorial text (about 800
-                characters of non-boilerplate copy). Thin rating forms stay rateable but
-                noindex until those gates pass.
+                </strong>{" "}
+                (same signed-in count as the community-stats API). Thin rating forms stay rateable
+                but noindex until that gate passes.
               </p>
             </section>
 

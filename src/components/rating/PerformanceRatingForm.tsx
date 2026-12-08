@@ -9,6 +9,7 @@ import { useRecaptchaV3 } from "@/components/auth/ReCaptcha"
 import { useUser } from "@/components/providers/SessionProvider"
 import { motion } from "framer-motion"
 import { fadeInUp, getMotionProps, fadeIn } from "@/lib/animations"
+import { RATING_CRITERIA } from "@/lib/rating"
 
 interface PerformanceRating {
   emotionalRangeDepth: number
@@ -127,43 +128,43 @@ export function PerformanceRatingForm({
 
           <div className="space-y-8">
             <PerformanceSlider
-              label="Emotional Range & Depth"
+              label={RATING_CRITERIA.emotionalRangeDepth.label}
               value={rating.emotionalRangeDepth}
               onChange={handleEmotionalRangeChange}
               icon={<GiHeartWings className="w-6 h-6" />}
-              description="How convincingly the actor portrays different emotions and the complexity they bring to emotional moments"
+              description={RATING_CRITERIA.emotionalRangeDepth.description}
             />
 
             <PerformanceSlider
-              label="Character Believability"
+              label={RATING_CRITERIA.characterBelievability.label}
               value={rating.characterBelievability}
               onChange={handleCharacterBelievabilityChange}
               icon={<FaUserSecret className="w-6 h-6" />}
-              description="How completely the actor transforms into and embodies the character - do you forget you're watching an actor?"
+              description={RATING_CRITERIA.characterBelievability.description}
             />
 
             <PerformanceSlider
-              label="Performance Quality"
+              label={RATING_CRITERIA.technicalSkill.label}
               value={rating.technicalSkill}
               onChange={handleTechnicalSkillChange}
               icon={<GiClapperboard className="w-6 h-6" />}
-              description="Voice work, physicality, timing, dialogue delivery, and overall craft/technique"
+              description={RATING_CRITERIA.technicalSkill.description}
             />
 
             <PerformanceSlider
-              label="Screen Presence"
+              label={RATING_CRITERIA.screenPresence.label}
               value={rating.screenPresence}
               onChange={handleScreenPresenceChange}
               icon={<FaStar className="w-6 h-6" />}
-              description="Charisma, magnetism, and ability to command attention when on screen"
+              description={RATING_CRITERIA.screenPresence.description}
             />
 
             <PerformanceSlider
-              label="Chemistry & Interaction"
+              label={RATING_CRITERIA.chemistryInteraction.label}
               value={rating.chemistryInteraction}
               onChange={handleChemistryInteractionChange}
               icon={<FaHandshake className="w-6 h-6" />}
-              description="How well they connect with other actors, react authentically, and work within scenes"
+              description={RATING_CRITERIA.chemistryInteraction.description}
             />
           </div>
         </motion.div>

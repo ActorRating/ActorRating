@@ -92,7 +92,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function scoreLabel(avg10: number | null, count: number): string {
-  if (count <= 0 || avg10 == null) return "Be the first to rate"
+  // Ranked hub rows should already be filtered to n≥3; keep the gate defensive.
+  if (count < 3 || avg10 == null) return "Be the first to rate"
   return avg10.toFixed(1)
 }
 
@@ -443,7 +444,7 @@ export default async function BestPerformancesHubPage({ params }: Props) {
                   const actorHref = `/actors/${row.actorSlug ?? row.actorId}`
                   const face =
                     upgradeActorImageRes(row.actorImageUrl) ?? row.actorImageUrl
-                  const hasScore = row.count > 0 && row.avg10 != null
+                  const hasScore = row.count >= 3 && row.avg10 != null
                   const label = scoreLabel(row.avg10, row.count)
                   const isTop = index === 0 && hasScore
 
@@ -565,7 +566,7 @@ export default async function BestPerformancesHubPage({ params }: Props) {
                     const actorHref = `/actors/${row.actorSlug ?? row.actorId}`
                     const face =
                       upgradeActorImageRes(row.actorImageUrl) ?? row.actorImageUrl
-                    const hasScore = row.count > 0 && row.avg10 != null
+                    const hasScore = row.count >= 3 && row.avg10 != null
 
                     return (
                       <li

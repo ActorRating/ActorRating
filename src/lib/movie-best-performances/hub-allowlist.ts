@@ -102,17 +102,22 @@ export async function getHubQualifyingRoleCount(
   prisma: PrismaHub,
   slug: string,
 ): Promise<number> {
+  // EXISTS (not JOIN) so multiple Performance rows per actor/movie cannot
+  // multiply Rating rows and inflate HAVING COUNT(*) past the threshold.
   const rows = await prisma.$queryRaw<Array<{ qualifyingRoleCount: bigint | number }>>`
     SELECT COUNT(*)::int AS "qualifyingRoleCount"
     FROM (
       SELECT r."actorId"
       FROM "Rating" r
       JOIN "Movie" m ON m.id = r."movieId"
-      JOIN "Performance" p
-        ON p."movieId" = m.id AND p."actorId" = r."actorId"
       WHERE (m.slug = ${slug} OR m.id = ${slug})
         AND NOT m."isFeaturette"
         AND r."userId" IS NOT NULL
+        AND EXISTS (
+          SELECT 1
+          FROM "Performance" p
+          WHERE p."movieId" = m.id AND p."actorId" = r."actorId"
+        )
       GROUP BY r."actorId"
       HAVING COUNT(*) >= ${HUB_MIN_SIGNED_IN_RATINGS_PER_ROLE}
     ) q
@@ -143,9 +148,12 @@ export async function listEligibleHubMovies(
     FROM (
       SELECT r."movieId", r."actorId"
       FROM "Rating" r
-      JOIN "Performance" p
-        ON p."movieId" = r."movieId" AND p."actorId" = r."actorId"
       WHERE r."userId" IS NOT NULL
+        AND EXISTS (
+          SELECT 1
+          FROM "Performance" p
+          WHERE p."movieId" = r."movieId" AND p."actorId" = r."actorId"
+        )
       GROUP BY r."movieId", r."actorId"
       HAVING COUNT(*) >= ${HUB_MIN_SIGNED_IN_RATINGS_PER_ROLE}
     ) role_counts

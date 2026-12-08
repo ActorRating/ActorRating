@@ -49,7 +49,7 @@ describe("RatePageCrawlShell community summary", () => {
     expect(screen.queryByText(/not enough ratings yet/i)).toBeNull()
   })
 
-  it("shows not enough ratings yet and no score when count < 3", () => {
+  it("shows signed-in count without a community score when count < 3", () => {
     render(
       <RatePageCrawlShell
         {...baseProps}
@@ -69,10 +69,11 @@ describe("RatePageCrawlShell community summary", () => {
     )
 
     const summary = screen.getByLabelText("Community rating summary")
-    expect(summary.textContent).toMatch(/not enough ratings yet/i)
+    expect(summary.textContent).toMatch(/2 signed-in ratings so far/)
+    expect(summary.textContent).toMatch(/unlocks at 3/)
     expect(summary.textContent).not.toMatch(/Community score \d/)
     expect(summary.textContent).not.toMatch(/8\.0\/10/)
-    expect(summary.textContent).not.toMatch(/2 ratings/)
+    expect(screen.queryByText(/not enough ratings yet/i)).toBeNull()
   })
 
   it("shows not enough ratings yet for zero signed-in ratings", () => {

@@ -25,6 +25,7 @@ import {
 } from "@/lib/arie/types"
 import { computeContextCoverage } from "@/lib/arie/coverage"
 import { buildEvidenceLayer, type CorroborationInput } from "@/lib/arie/provenance"
+import { COMMUNITY_CRITERION_LABELS } from "@/lib/ratings/community-stats"
 
 const DIM_KEYS = [
   "emotionalRangeDepth",
@@ -35,11 +36,11 @@ const DIM_KEYS = [
 ] as const
 
 const DIM_LABELS: Record<(typeof DIM_KEYS)[number], string> = {
-  emotionalRangeDepth: "Emotional Range & Depth",
-  characterBelievability: "Character Believability",
-  technicalSkill: "Technical Skill",
-  screenPresence: "Screen Presence",
-  chemistryInteraction: "Chemistry & Interaction",
+  emotionalRangeDepth: COMMUNITY_CRITERION_LABELS.emotionalRangeDepth,
+  characterBelievability: COMMUNITY_CRITERION_LABELS.characterBelievability,
+  technicalSkill: COMMUNITY_CRITERION_LABELS.technicalSkill,
+  screenPresence: COMMUNITY_CRITERION_LABELS.screenPresence,
+  chemistryInteraction: COMMUNITY_CRITERION_LABELS.chemistryInteraction,
 }
 
 function siteOrigin(): string {

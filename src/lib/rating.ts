@@ -1,28 +1,33 @@
 import { PerformanceRating } from '@/types'
+import { COMMUNITY_CRITERION_LABELS } from '@/lib/ratings/community-stats'
 
+/**
+ * Single source for criterion labels: COMMUNITY_CRITERION_LABELS (live rate UI).
+ * Weights + descriptions stay here for scoring / About copy.
+ */
 export const RATING_CRITERIA = {
   emotionalRangeDepth: {
-    label: 'Emotional Range & Depth',
+    label: COMMUNITY_CRITERION_LABELS.emotionalRangeDepth,
     weight: 0.25,
     description: 'How convincingly the actor portrays different emotions and the complexity they bring to emotional moments',
   },
   characterBelievability: {
-    label: 'Character Believability',
+    label: COMMUNITY_CRITERION_LABELS.characterBelievability,
     weight: 0.25,
     description: 'How completely the actor transforms into and embodies the character - do you forget you\'re watching an actor?',
   },
   technicalSkill: {
-    label: 'Performance Quality',
+    label: COMMUNITY_CRITERION_LABELS.technicalSkill,
     weight: 0.20,
     description: 'Voice work, physicality, timing, dialogue delivery, and overall craft/technique',
   },
   screenPresence: {
-    label: 'Screen Presence',
+    label: COMMUNITY_CRITERION_LABELS.screenPresence,
     weight: 0.15,
     description: 'Charisma, magnetism, and ability to command attention when on screen',
   },
   chemistryInteraction: {
-    label: 'Chemistry & Interaction',
+    label: COMMUNITY_CRITERION_LABELS.chemistryInteraction,
     weight: 0.15,
     description: 'How well they connect with other actors, react authentically, and work within scenes',
   },

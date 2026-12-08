@@ -130,6 +130,10 @@ export default function RatePageCrawlShell({
                 </p>
               ) : null}
             </>
+          ) : count > 0 ? (
+            <p className="text-sm leading-relaxed text-zinc-500">
+              {`${count} signed-in ${ratingWord} so far — community average unlocks at ${MIN_SIGNED_IN_RATINGS_FOR_PUBLIC_SCORE}`}
+            </p>
           ) : (
             <p className="text-sm leading-relaxed text-zinc-500">
               Not enough ratings yet

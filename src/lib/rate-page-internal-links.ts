@@ -3,6 +3,7 @@ import { createSlug } from "@/lib/createSlug"
 import { isRatePageIndexable } from "@/lib/rate-page-seo"
 import { SYSTEM_USER_ID } from "@/lib/movie-ingestion"
 import { hubBestPerformancesPath } from "@/lib/movie-best-performances/hub-allowlist"
+import { COMMUNITY_CRITERION_LABELS } from "@/lib/ratings/community-stats"
 
 export type CraftDimensionKey =
   | "emotionalRangeDepth"
@@ -20,32 +21,32 @@ export const CRAFT_DIMENSIONS: Array<{
   {
     key: "emotionalRangeDepth",
     slug: "emotional-range",
-    label: "Emotional Range & Depth",
-    shortLabel: "Emotional Impact",
+    label: COMMUNITY_CRITERION_LABELS.emotionalRangeDepth,
+    shortLabel: COMMUNITY_CRITERION_LABELS.emotionalRangeDepth,
   },
   {
     key: "screenPresence",
     slug: "screen-presence",
-    label: "Screen Presence & Impact",
-    shortLabel: "Screen Presence",
+    label: COMMUNITY_CRITERION_LABELS.screenPresence,
+    shortLabel: COMMUNITY_CRITERION_LABELS.screenPresence,
   },
   {
     key: "characterBelievability",
     slug: "character-believability",
-    label: "Character Believability",
-    shortLabel: "Character Believability",
+    label: COMMUNITY_CRITERION_LABELS.characterBelievability,
+    shortLabel: COMMUNITY_CRITERION_LABELS.characterBelievability,
   },
   {
     key: "technicalSkill",
     slug: "technical-skill",
-    label: "Technical Skill",
-    shortLabel: "Technical Skill",
+    label: COMMUNITY_CRITERION_LABELS.technicalSkill,
+    shortLabel: COMMUNITY_CRITERION_LABELS.technicalSkill,
   },
   {
     key: "chemistryInteraction",
     slug: "chemistry-interaction",
-    label: "Chemistry & Interaction",
-    shortLabel: "Chemistry",
+    label: COMMUNITY_CRITERION_LABELS.chemistryInteraction,
+    shortLabel: COMMUNITY_CRITERION_LABELS.chemistryInteraction,
   },
 ]
 

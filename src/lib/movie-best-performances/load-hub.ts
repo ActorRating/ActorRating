@@ -6,7 +6,10 @@
 import type { PrismaClient } from "@prisma/client"
 import { isHubEnabled } from "@/lib/movie-best-performances/hub-allowlist"
 import { comparePerformanceSeoRows } from "@/lib/rate-page-canonical-perf"
-import { computeCommunityStatsFromRatings } from "@/lib/ratings/community-stats"
+import {
+  computeCommunityStatsFromRatings,
+  MIN_SIGNED_IN_RATINGS_FOR_PUBLIC_SCORE,
+} from "@/lib/ratings/community-stats"
 import {
   bayesianPriorC,
   rankPerformances,
@@ -14,6 +17,9 @@ import {
   type RankablePerformance,
   type RankedPerformance,
 } from "@/lib/movie-best-performances/ranking"
+
+/** Hub boards only rank/score roles that meet the public signed-in sample gate. */
+export const HUB_MIN_RATINGS_TO_RANK = MIN_SIGNED_IN_RATINGS_FOR_PUBLIC_SCORE
 
 export type HubMovie = {
   id: string
@@ -209,12 +215,16 @@ export async function loadMovieBestPerformancesHub(
   omittedCharacters.push(...dupOmitted)
 
   const totalSignedInRatings = allRoles.reduce((s, r) => s + r.count, 0)
-  const priorC = bayesianPriorC(allRoles)
 
-  const leadsAndSupporting = allRoles.filter(
+  // Rank/score only roles with enough signed-in ratings; thin samples stay
+  // off the board (still counted in totalSignedInRatings above).
+  const rankable = allRoles.filter((r) => r.count >= HUB_MIN_RATINGS_TO_RANK)
+  const priorC = bayesianPriorC(rankable)
+
+  const leadsAndSupporting = rankable.filter(
     (r) => r.tier === "LEAD" || r.tier === "SUPPORTING",
   )
-  const minors = allRoles.filter((r) => r.tier === "MINOR")
+  const minors = rankable.filter((r) => r.tier === "MINOR")
 
   return {
     movie: {
