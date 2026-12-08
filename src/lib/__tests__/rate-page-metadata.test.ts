@@ -2,7 +2,7 @@ jest.mock("@/lib/prisma", () => ({
   prisma: {
     movie: { findFirst: jest.fn() },
     actor: { findFirst: jest.fn() },
-    rating: { count: jest.fn(), aggregate: jest.fn() },
+    rating: { findMany: jest.fn(), count: jest.fn(), aggregate: jest.fn() },
     performance: { findMany: jest.fn() },
     performanceEditorial: { findUnique: jest.fn() },
   },
@@ -18,7 +18,7 @@ import {
 const prismaMock = prisma as unknown as {
   movie: { findFirst: jest.Mock }
   actor: { findFirst: jest.Mock }
-  rating: { count: jest.Mock }
+  rating: { findMany: jest.Mock }
   performance: { findMany: jest.Mock }
   performanceEditorial: { findUnique: jest.Mock }
 }
@@ -81,7 +81,17 @@ function mockResolvablePair(ratingCount = 4, tier = "LEAD") {
     if (where.slug === "marlon-brando" || where.id === "actor-1") return actor
     return null
   })
-  prismaMock.rating.count.mockResolvedValue(ratingCount)
+  // getCommunityStatsForPair reads Rating rows (signed-in only).
+  prismaMock.rating.findMany.mockResolvedValue(
+    Array.from({ length: ratingCount }, () => ({
+      emotionalRangeDepth: 90,
+      characterBelievability: 90,
+      technicalSkill: 90,
+      screenPresence: 90,
+      chemistryInteraction: 90,
+      updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+    })),
+  )
   prismaMock.performance.findMany.mockResolvedValue([{ ...leadPerformance, tier }])
   prismaMock.performanceEditorial.findUnique.mockResolvedValue({
     status: "PUBLISHED",
@@ -101,7 +111,7 @@ describe("rate page metadata", () => {
     jest.spyOn(global, "fetch").mockRejectedValue(new Error("public API unavailable"))
     prismaMock.movie.findFirst.mockReset()
     prismaMock.actor.findFirst.mockReset()
-    prismaMock.rating.count.mockReset()
+    prismaMock.rating.findMany.mockReset()
     prismaMock.performance.findMany.mockReset()
     prismaMock.performanceEditorial.findUnique.mockReset()
   })
@@ -177,7 +187,7 @@ describe("rate page metadata", () => {
     })
   })
 
-  it("noindexes thin pages without enough SSR editorial text", () => {
+  it("indexes pages with enough signed-in ratings even without editorial text", () => {
     const metadata = buildRatePageMetadata(
       source({
         communityRatingCount: 5,
@@ -187,7 +197,22 @@ describe("rate page metadata", () => {
       }),
     )
 
-    expect(metadata.robots).toEqual({ index: false, follow: true })
+    expect(metadata.robots).toBeUndefined()
+    // #49 dropped the editorial text gate; #48 still serves branded OG (never TMDB-only).
+    expect(metadata.openGraph).toMatchObject({
+      images: [
+        {
+          url: "https://actorrating.com/api/og/site?type=rate&movie=the-godfather-1972&actor=marlon-brando",
+          width: 1200,
+          height: 630,
+        },
+      ],
+    })
+    expect(metadata.twitter).toMatchObject({
+      images: [
+        "https://actorrating.com/api/og/site?type=rate&movie=the-godfather-1972&actor=marlon-brando",
+      ],
+    })
   })
 
   it("noindexes a MINOR credit even when it has enough ratings", () => {

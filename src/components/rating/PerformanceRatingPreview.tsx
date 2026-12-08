@@ -4,6 +4,7 @@ import React, { useState, useCallback, useMemo, memo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { SmoothSlider } from '@/components/ui/SmoothSlider'
 import { Heart, Award, Zap, Eye, Users, Star, TrendingUp, CheckCircle2, Trophy } from 'lucide-react'
+import { COMMUNITY_CRITERION_LABELS } from '@/lib/ratings/community-stats'
 
 // Local replica of the rating page's slider card for visual parity
 const RatingSliderCard = memo(function RatingSliderCard({
@@ -164,35 +165,35 @@ export function PerformanceRatingPreview() {
         <div className="relative space-y-6 sm:space-y-8">
           <RatingSliderCard
             icon={Heart}
-            label="Emotional Range & Depth"
+            label={COMMUNITY_CRITERION_LABELS.emotionalRangeDepth}
             description="How convincingly the actor portrays different emotions"
             value={emotionalRangeDepth}
             onValueChange={setEmotionalRangeDepth}
           />
           <RatingSliderCard
             icon={Award}
-            label="Character Believability"
+            label={COMMUNITY_CRITERION_LABELS.characterBelievability}
             description="How completely the actor transforms into the character"
             value={characterBelievability}
             onValueChange={setCharacterBelievability}
           />
           <RatingSliderCard
             icon={Zap}
-            label="Performance Quality"
+            label={COMMUNITY_CRITERION_LABELS.technicalSkill}
             description="Voice work, physicality, timing, and overall craft"
             value={technicalSkill}
             onValueChange={setTechnicalSkill}
           />
           <RatingSliderCard
             icon={Eye}
-            label="Screen Presence"
+            label={COMMUNITY_CRITERION_LABELS.screenPresence}
             description="Charisma and ability to command attention"
             value={screenPresence}
             onValueChange={setScreenPresence}
           />
           <RatingSliderCard
             icon={Users}
-            label="Chemistry & Interaction"
+            label={COMMUNITY_CRITERION_LABELS.chemistryInteraction}
             description="How well they connect with other actors"
             value={chemistryInteraction}
             onValueChange={setChemistryInteraction}

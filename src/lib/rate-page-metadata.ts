@@ -1,11 +1,9 @@
 import { TWITTER_CREATOR } from "@/lib/seo/social"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
-import {
-  isRatePageIndexable,
-  measureRatePageEditorialTextChars,
-} from "@/lib/seo/indexable"
+import { isRatePageIndexable } from "@/lib/seo/indexable"
 import { pickCanonicalPerformanceSeoMeta } from "@/lib/rate-page-canonical-perf"
+import { getCommunityStatsForPair } from "@/lib/ratings/community-stats"
 import { siteOgImageMeta } from "@/lib/seo/og-site-url"
 
 const movieSelect = {
@@ -74,14 +72,6 @@ function editorialDescription(source: RatePageMetadataSource): string | null {
 
 /** Title, canonical, and robots for a pair Prisma already resolved. */
 export function buildRatePageMetadata(source: RatePageMetadataSource): Metadata {
-  const ssrUniqueTextCharCount = measureRatePageEditorialTextChars({
-    editorialPublished: source.editorialPublished,
-    overview: source.editorialOverview,
-    scoreAnalysis: source.editorialScoreAnalysis,
-    communityTake: source.editorialCommunityTake,
-    notableMoments: source.editorialNotableMoments,
-  })
-
   const indexable = isRatePageIndexable({
     movieSlug: source.movie.slug ?? source.movie.id,
     movieTitle: source.movie.title,
@@ -89,7 +79,6 @@ export function buildRatePageMetadata(source: RatePageMetadataSource): Metadata 
     seededAggregateScore: source.seededAggregateScore,
     communityRatingCount: source.communityRatingCount,
     tier: source.tier,
-    ssrUniqueTextCharCount,
   })
   const robots = indexable ? undefined : ({ index: false as const, follow: true as const })
 
@@ -168,11 +157,9 @@ export async function loadRatePageForMetadata(
   const [movie, actor] = await Promise.all([findMovie(movieSlug), findActor(actorSlug)])
   if (!movie?.title || !actor?.name) return null
 
-  const [communityRatingCount, performances, editorial] = await Promise.all([
-    // Signed-in only — same basis as the shared indexability gate.
-    prisma.rating.count({
-      where: { actorId: actor.id, movieId: movie.id, userId: { not: null } },
-    }),
+  const [communityStats, performances, editorial] = await Promise.all([
+    // Same signed-in query as the rate page SSR / community-stats API.
+    getCommunityStatsForPair(prisma, actor.id, movie.id),
     prisma.performance.findMany({
       where: { actorId: actor.id, movieId: movie.id },
       select: {
@@ -204,7 +191,7 @@ export async function loadRatePageForMetadata(
   return {
     actor,
     movie,
-    communityRatingCount,
+    communityRatingCount: communityStats.count,
     tier: seo.tier,
     seededAggregateScore: seo.seededAggregateScore,
     editorialOverview: editorial?.overview ?? null,

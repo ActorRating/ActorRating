@@ -24,7 +24,7 @@ describe("isRatePageIndexable", () => {
     expect(isRatePageIndexable({ ...base, communityRatingCount: 3 })).toBe(true)
   })
 
-  it("requires ~800 chars of non-boilerplate SSR text when measured", () => {
+  it("does not require editorial SSR text once the signed-in count gate passes", () => {
     expect(MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX).toBe(800)
     expect(
       isRatePageIndexable({
@@ -32,12 +32,12 @@ describe("isRatePageIndexable", () => {
         communityRatingCount: 5,
         ssrUniqueTextCharCount: 350,
       }),
-    ).toBe(false)
+    ).toBe(true)
     expect(
       isRatePageIndexable({
         ...base,
         communityRatingCount: 5,
-        ssrUniqueTextCharCount: 800,
+        ssrUniqueTextCharCount: undefined,
       }),
     ).toBe(true)
   })

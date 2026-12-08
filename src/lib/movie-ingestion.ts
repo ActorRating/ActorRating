@@ -35,6 +35,7 @@ import { getMovieCreditsForIngestion, getMovieDetails, buildPosterUrl, TmdbNotFo
 import { isFeaturetteMovie, matchesFeaturetteTitle } from "@/lib/non-rateable";
 import { parseTmdbReleaseDate } from "@/lib/movie-release";
 import type { MovieCreditsForIngestion } from "@/lib/tmdb";
+import { resolvePerformanceCharacter } from "@/lib/performance-character-overrides";
 
 /** User id used for system-ingested performances (admin/bulk/seed). One performance per (userId, actorId, movieId). */
 export const SYSTEM_USER_ID = "uuid-from-auth-users";
@@ -242,7 +243,7 @@ export async function ingestMovieCast(
 
   const movie = await prisma.movie.findUnique({
     where: { id: movieId },
-    select: { id: true, title: true, year: true, tmdbId: true, isFeaturette: true },
+    select: { id: true, title: true, year: true, tmdbId: true, isFeaturette: true, slug: true },
   });
   if (!movie) {
     throw new Error(`Movie not found: ${movieId}`);
@@ -313,7 +314,7 @@ export async function ingestMovieCast(
   const tmdbIds = eligibleCast.map(({ member }) => member.id!);
   const existingActors = await prisma.actor.findMany({
     where: { tmdbId: { in: tmdbIds } },
-    select: { id: true, tmdbId: true },
+    select: { id: true, tmdbId: true, slug: true },
   });
   const actorByTmdbId = new Map(existingActors.map((a) => [a.tmdbId!, a]));
 
@@ -345,7 +346,11 @@ export async function ingestMovieCast(
     }
 
     const tier = computeTierSimple(order);
-    const characterName = member.character?.trim() || null;
+    const characterName = resolvePerformanceCharacter(
+      actor.slug,
+      movie.slug,
+      member.character?.trim() || null,
+    );
     const existing = performanceByActorId.get(actor.id);
 
     if (!existing) {

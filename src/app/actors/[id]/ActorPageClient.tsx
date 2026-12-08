@@ -20,6 +20,7 @@ import { PerformanceCardScoreSplit } from '@/components/rating/PerformanceCardSc
 import { PerformanceCardReviewSnippet } from '@/components/performance/PerformanceCardReviewSnippet'
 import { RateOrComingSoonButton } from '@/components/rating/RateOrComingSoonButton'
 import { isMovieComingSoon } from '@/lib/movie-release'
+import { COMMUNITY_CRITERION_LABELS } from '@/lib/ratings/community-stats'
 
 interface Award {
   title?: string
@@ -118,11 +119,11 @@ function formatBirthYear(birthDate: string | undefined | null): string | null {
 }
 
 const CAREER_CRITERIA = [
-  { key: 'emotionalRangeDepth' as const, label: 'Emotional Range & Depth', shortLabel: 'Emotional Range', Icon: Heart },
-  { key: 'characterBelievability' as const, label: 'Character Believability', shortLabel: 'Believability', Icon: Target },
-  { key: 'technicalSkill' as const, label: 'Technical Skill & Authenticity', shortLabel: 'Performance Quality', Icon: Zap },
-  { key: 'screenPresence' as const, label: 'Screen Presence & Impact', shortLabel: 'Screen Presence', Icon: Eye },
-  { key: 'chemistryInteraction' as const, label: 'Chemistry & Interaction', shortLabel: 'Chemistry', Icon: Users },
+  { key: 'emotionalRangeDepth' as const, label: COMMUNITY_CRITERION_LABELS.emotionalRangeDepth, shortLabel: 'Emotional', Icon: Heart },
+  { key: 'characterBelievability' as const, label: COMMUNITY_CRITERION_LABELS.characterBelievability, shortLabel: 'Depth', Icon: Target },
+  { key: 'technicalSkill' as const, label: COMMUNITY_CRITERION_LABELS.technicalSkill, shortLabel: 'Technical', Icon: Zap },
+  { key: 'screenPresence' as const, label: COMMUNITY_CRITERION_LABELS.screenPresence, shortLabel: 'Presence', Icon: Eye },
+  { key: 'chemistryInteraction' as const, label: COMMUNITY_CRITERION_LABELS.chemistryInteraction, shortLabel: 'Originality', Icon: Users },
 ]
 
 function FilmographyPosterBadge({ name, imageUrl }: { name: string; imageUrl?: string | null }) {

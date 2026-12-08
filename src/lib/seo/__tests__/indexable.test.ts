@@ -23,7 +23,7 @@ describe("shared indexable helpers", () => {
     expect(isHubPageIndexable(false)).toBe(false)
   })
 
-  it("rate pages defer to isRatePageIndexable (≥3 signed-in, SSR text, non-MINOR)", () => {
+  it("rate pages defer to isRatePageIndexable (≥3 signed-in, non-MINOR)", () => {
     const base = {
       movieSlug: "heat-1995",
       movieTitle: "Heat",
@@ -43,7 +43,7 @@ describe("shared indexable helpers", () => {
         communityRatingCount: 5,
         ssrUniqueTextCharCount: 350,
       }),
-    ).toBe(false)
+    ).toBe(true)
   })
 
   it("priority rate URLs: resolvable, indexable, and not already in performances sitemap", () => {
