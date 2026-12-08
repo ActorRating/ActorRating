@@ -15,6 +15,8 @@ export type OgCardProps = {
   /** Community score out of 10, when a real signed-in sample exists. */
   score10?: number | null
   ratingCount?: number | null
+  /** When set (e.g. list OG), shown instead of a performance score. */
+  metaLine?: string | null
   footer?: string
 }
 
@@ -24,9 +26,11 @@ export function OgCard({
   subtitle,
   score10,
   ratingCount,
+  metaLine,
   footer = "actorrating.com",
 }: OgCardProps) {
   const showScore =
+    !metaLine &&
     typeof score10 === "number" &&
     Number.isFinite(score10) &&
     typeof ratingCount === "number" &&
@@ -97,7 +101,20 @@ export function OgCard({
           width: "100%",
         }}
       >
-        {showScore ? (
+        {metaLine ? (
+          <div
+            style={{
+              display: "flex",
+              color: "rgba(255,255,255,0.72)",
+              fontSize: 28,
+              fontWeight: 500,
+              maxWidth: 780,
+              lineHeight: 1.35,
+            }}
+          >
+            {metaLine}
+          </div>
+        ) : showScore ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <div
               style={{

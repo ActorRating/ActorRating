@@ -106,10 +106,13 @@ export default async function Home() {
 
   let websiteDescription =
     "Community-driven platform for rating acting performances. Quick single-slider or 5-criteria ratings.";
+  let catalogPhrase =
+    "a large catalog of acting performances and actors, with a smaller set of community-rated performances";
   try {
-    websiteDescription = `${formatCatalogSizePhrase(await getCatalogSizeStats())}. Quick single-slider or 5-criteria ratings.`;
+    catalogPhrase = formatCatalogSizePhrase(await getCatalogSizeStats());
+    websiteDescription = `${catalogPhrase}. Quick single-slider or 5-criteria ratings.`;
   } catch {
-    /* keep soft fallback */
+    /* soft fallback when DB is unavailable */
   }
 
   // JSON-LD structured data
@@ -123,7 +126,7 @@ export default async function Home() {
     description: websiteDescription,
   };
 
-  // FAQ Schema for AI Q&A optimization
+  // FAQ Schema for AI Q&A optimization — keep FAQPage nodes; qualify catalog size.
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -133,7 +136,7 @@ export default async function Home() {
         name: "What is ActorRating?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "ActorRating is a community-driven platform to rate and analyze 570K+ acting performances and 208K+ actors. Rate with a quick single slider or across five Oscar-inspired criteria: Emotional Impact, Character Depth, Technical Skill, Screen Presence, and Originality."
+          text: `ActorRating is a community-driven platform to rate and analyze acting performances (${catalogPhrase}). Rate with a quick single slider or across five Oscar-inspired criteria: Emotional Impact, Character Depth, Technical Skill, Screen Presence, and Originality.`
         }
       },
       {
@@ -163,7 +166,7 @@ export default async function Home() {
     ]
   };
 
-  // HowTo Schema for instruction content
+  // HowTo Schema — keep HowTo nodes; no unqualified catalog-size boasts.
   const howToSchema = {
     "@context": "https://schema.org",
     "@type": "HowTo",
@@ -173,7 +176,7 @@ export default async function Home() {
       {
         "@type": "HowToStep",
         name: "Select an Actor's Performance",
-        text: "Choose an actor and a specific film role from 570K+ performances to rate",
+        text: `Choose an actor and a specific film role from the ActorRating catalog (${catalogPhrase}) to rate`,
         position: 1
       },
       {

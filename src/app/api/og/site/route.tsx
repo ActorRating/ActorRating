@@ -76,40 +76,53 @@ export async function GET(req: NextRequest) {
         )
       }
 
-      let score10: number | null = null
-      let ratingCount: number | null = null
+      const entryCount = list.entries.length
+      let totalSignedInRatings = 0
       try {
-        const first = list.entries[0]
-        if (first) {
-          const [actor, movie] = await Promise.all([
-            prisma.actor.findFirst({
-              where: { slug: first.actorSlug },
-              select: { id: true },
-            }),
-            prisma.movie.findFirst({
-              where: { slug: first.movieSlug },
-              select: { id: true },
-            }),
-          ])
-          if (actor && movie) {
-            const stats = await getCommunityStatsForPair(prisma, actor.id, movie.id)
-            if (stats.count > 0) {
-              ratingCount = stats.count
-              if (stats.avg10 != null) score10 = stats.avg10
-            }
+        const pairs = list.entries
+          .map((e) => ({ actorSlug: e.actorSlug, movieSlug: e.movieSlug }))
+          .filter((e) => e.actorSlug && e.movieSlug)
+        if (pairs.length > 0) {
+          const actors = await prisma.actor.findMany({
+            where: { slug: { in: [...new Set(pairs.map((p) => p.actorSlug))] } },
+            select: { id: true, slug: true },
+          })
+          const movies = await prisma.movie.findMany({
+            where: { slug: { in: [...new Set(pairs.map((p) => p.movieSlug))] } },
+            select: { id: true, slug: true },
+          })
+          const actorIdBySlug = new Map(actors.map((a) => [a.slug, a.id]))
+          const movieIdBySlug = new Map(movies.map((m) => [m.slug, m.id]))
+          const orFilters = pairs
+            .map((p) => {
+              const actorId = actorIdBySlug.get(p.actorSlug)
+              const movieId = movieIdBySlug.get(p.movieSlug)
+              if (!actorId || !movieId) return null
+              return { actorId, movieId, userId: { not: null } }
+            })
+            .filter((x): x is { actorId: string; movieId: string; userId: { not: null } } => x != null)
+          if (orFilters.length > 0) {
+            totalSignedInRatings = await prisma.rating.count({
+              where: { OR: orFilters },
+            })
           }
         }
       } catch {
         /* still emit branded card */
       }
 
+      const entryLabel = `${entryCount} ${entryCount === 1 ? "performance" : "performances"}`
+      const ratingLabel =
+        totalSignedInRatings > 0
+          ? ` · ${totalSignedInRatings} signed-in ${totalSignedInRatings === 1 ? "rating" : "ratings"}`
+          : ""
+
       return pngResponse(
         <OgCard
           eyebrow="List"
           title={truncate(list.title, 70)}
           subtitle={truncate(list.description, 120)}
-          score10={score10}
-          ratingCount={ratingCount}
+          metaLine={`${entryLabel}${ratingLabel}`}
         />,
       )
     }
