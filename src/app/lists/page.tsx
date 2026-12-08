@@ -1,15 +1,14 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { connection } from "next/server"
 import { HomeLayout } from "@/components/layout"
 import { loadAllLists } from "@/lib/lists/load-lists"
 import { enrichListEntries } from "@/lib/lists/enrich-entries"
 import { upgradeActorImageRes } from "@/lib/tmdb"
 import { siteOgImageMeta } from "@/lib/seo/og-site-url"
 import { TWITTER_CREATOR } from "@/lib/seo/social"
-
-export const dynamic = "force-dynamic"
+/** Anonymous HTML: short s-maxage; rating writes revalidate this path. */
+export const revalidate = 60
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "") || "https://actorrating.com"
 
@@ -39,7 +38,6 @@ export const metadata: Metadata = {
 }
 
 export default async function ListsIndexPage() {
-  await connection()
   const lists = loadAllLists()
 
   const covers = await Promise.all(

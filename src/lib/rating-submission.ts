@@ -94,8 +94,8 @@ function attributionWrite(attr?: RatingAttributionInput | null) {
 }
 
 const ratingInclude = {
-  actor: { select: { name: true, imageUrl: true } },
-  movie: { select: { title: true, year: true, director: true } },
+  actor: { select: { name: true, imageUrl: true, slug: true } },
+  movie: { select: { title: true, year: true, director: true, slug: true } },
 } as const
 
 export async function upsertUserRating(params: {

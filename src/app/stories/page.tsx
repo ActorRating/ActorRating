@@ -1,13 +1,11 @@
 import type { Metadata } from "next"
-import { connection } from "next/server"
 import { HomeLayout } from "@/components/layout"
 import { EditorialIndexGrid } from "@/components/editorial/EditorialIndexGrid"
 import { loadAllStoriesAsync } from "@/lib/editorial/load-editorial"
 import { withEditorialCovers } from "@/lib/editorial/enrich-covers"
 import { siteOgImageMeta } from "@/lib/seo/og-site-url"
 import { TWITTER_CREATOR } from "@/lib/seo/social"
-
-export const dynamic = "force-dynamic"
+export const revalidate = 60
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "") || "https://actorrating.com"
 const DISPLAY = 'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif'
@@ -37,7 +35,6 @@ export const metadata: Metadata = {
 }
 
 export default async function StoriesIndexPage() {
-  await connection()
   const stories = await withEditorialCovers(await loadAllStoriesAsync())
 
   return (

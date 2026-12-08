@@ -3,7 +3,6 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { connection } from "next/server"
 import { HomeLayout } from "@/components/layout"
 import { loadListBySlug, loadAllLists, renderMarkdownToHtml } from "@/lib/lists/load-lists"
 import { enrichListEntries } from "@/lib/lists/enrich-entries"
@@ -11,9 +10,12 @@ import { computeRelatedLists } from "@/lib/lists/related-lists"
 import { upgradeActorImageRes } from "@/lib/tmdb"
 import { RatePerformanceCTA } from "@/components/rating/RatePerformanceCTA"
 import { siteOgImageMeta } from "@/lib/seo/og-site-url"
+/** On-demand ISR (empty params) so anonymous HTML can carry short s-maxage. */
+export const revalidate = 60
 
-/** Always enrich from live DB — never bake slug fallbacks into static HTML/JSON-LD at build. */
-export const dynamic = "force-dynamic"
+export function generateStaticParams() {
+  return []
+}
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "") || "https://actorrating.com"
 
@@ -52,8 +54,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ListPage({ params }: Props) {
-  await connection()
-
   const { slug } = await params
   const list = loadListBySlug(slug)
   if (!list) notFound()

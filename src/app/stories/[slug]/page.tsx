@@ -1,11 +1,13 @@
 import { TWITTER_CREATOR } from "@/lib/seo/social"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { connection } from "next/server"
 import { EditorialArticlePage } from "@/components/editorial/EditorialArticlePage"
 import { loadStoryBySlug } from "@/lib/editorial/load-editorial"
+export const revalidate = 60
 
-export const dynamic = "force-dynamic"
+export function generateStaticParams() {
+  return []
+}
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "") || "https://actorrating.com"
 
@@ -42,7 +44,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function StoryPage({ params }: Props) {
-  await connection()
   const { slug } = await params
   const doc = await loadStoryBySlug(slug)
   if (!doc) notFound()
