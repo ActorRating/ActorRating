@@ -23,6 +23,7 @@ import { COMMENT_MAX_LENGTH } from '@/lib/validation/ratingComment'
 import { PerformanceReviewsSection } from '@/components/rating/PerformanceReviewsSection'
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
 import { LeaderboardOptInPrompt } from '@/components/rating/LeaderboardOptInPrompt'
+import { COMMUNITY_CRITERION_LABELS } from '@/lib/ratings/community-stats'
 
 const GOLD = 'linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)'
 const DISPLAY = 'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif'
@@ -2560,13 +2561,15 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
                       Community breakdown
                     </p>
                     <div className="grid gap-y-3" style={{ gridTemplateColumns: '130px 1fr 28px' }}>
-                      {([
-                        { key: 'emotionalRangeDepth', label: 'Emotional Impact' },
-                        { key: 'characterBelievability', label: 'Character Depth' },
-                        { key: 'technicalSkill', label: 'Technical Skill' },
-                        { key: 'screenPresence', label: 'Screen Presence' },
-                        { key: 'chemistryInteraction', label: 'Originality' },
-                      ] as const).map(({ key, label }) => {
+                      {(
+                        [
+                          { key: 'emotionalRangeDepth', label: COMMUNITY_CRITERION_LABELS.emotionalRangeDepth },
+                          { key: 'characterBelievability', label: COMMUNITY_CRITERION_LABELS.characterBelievability },
+                          { key: 'technicalSkill', label: COMMUNITY_CRITERION_LABELS.technicalSkill },
+                          { key: 'screenPresence', label: COMMUNITY_CRITERION_LABELS.screenPresence },
+                          { key: 'chemistryInteraction', label: COMMUNITY_CRITERION_LABELS.chemistryInteraction },
+                        ] as const
+                      ).map(({ key, label }) => {
                         const val = communityDimensions[key]
                         if (val == null) return null
                         return (

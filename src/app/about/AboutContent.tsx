@@ -23,26 +23,26 @@ const NAV = [
   { id: "film-data", label: "Film data" },
 ] as const;
 
-/** Labels match the in-depth sliders on the rate page */
+/** Labels match the in-depth sliders on the rate page (COMMUNITY_CRITERION_LABELS). */
 const CRITERIA = [
   {
-    title: "Emotional Impact",
+    title: RATING_CRITERIA.emotionalRangeDepth.label,
     description: RATING_CRITERIA.emotionalRangeDepth.description,
   },
   {
-    title: "Character Depth",
+    title: RATING_CRITERIA.characterBelievability.label,
     description: RATING_CRITERIA.characterBelievability.description,
   },
   {
-    title: "Technical Skill",
+    title: RATING_CRITERIA.technicalSkill.label,
     description: RATING_CRITERIA.technicalSkill.description,
   },
   {
-    title: "Screen Presence",
+    title: RATING_CRITERIA.screenPresence.label,
     description: RATING_CRITERIA.screenPresence.description,
   },
   {
-    title: "Originality",
+    title: RATING_CRITERIA.chemistryInteraction.label,
     description: RATING_CRITERIA.chemistryInteraction.description,
   },
 ] as const;

@@ -227,4 +227,111 @@ describe("hub allowlist / data-driven enablement", () => {
       3,
     )
   })
+
+  it("hub loader excludes roles with fewer than 3 signed-in ratings from ranking", async () => {
+    const prisma = {
+      $queryRaw: jest.fn(),
+      movie: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: "m1",
+          title: "The Odyssey",
+          year: 2026,
+          slug: "the-odyssey-2026",
+          posterUrl: null,
+          isFeaturette: false,
+        }),
+      },
+      performance: {
+        findMany: jest.fn().mockResolvedValue([
+          {
+            id: "p-thin",
+            actorId: "a-thin",
+            movieId: "m1",
+            character: "Thin",
+            tier: "LEAD",
+            order: 0,
+            userId: "uuid-from-auth-users",
+            createdAt: new Date("2026-01-01"),
+            seededAggregateScore: null,
+            actor: {
+              id: "a-thin",
+              name: "Thin Sample",
+              slug: "thin-sample",
+              imageUrl: null,
+            },
+          },
+          {
+            id: "p-ok",
+            actorId: "a-ok",
+            movieId: "m1",
+            character: "Ok",
+            tier: "SUPPORTING",
+            order: 1,
+            userId: "uuid-from-auth-users",
+            createdAt: new Date("2026-01-01"),
+            seededAggregateScore: null,
+            actor: {
+              id: "a-ok",
+              name: "Ok Sample",
+              slug: "ok-sample",
+              imageUrl: null,
+            },
+          },
+        ]),
+      },
+      rating: {
+        findMany: jest.fn().mockResolvedValue([
+          // 1 signed-in rating for thin role
+          {
+            actorId: "a-thin",
+            emotionalRangeDepth: 94,
+            characterBelievability: 94,
+            technicalSkill: 94,
+            screenPresence: 94,
+            chemistryInteraction: 94,
+          },
+          // 3 signed-in ratings for qualifying role
+          ...Array.from({ length: 3 }, () => ({
+            actorId: "a-ok",
+            emotionalRangeDepth: 80,
+            characterBelievability: 80,
+            technicalSkill: 80,
+            screenPresence: 80,
+            chemistryInteraction: 80,
+          })),
+        ]),
+      },
+    }
+
+    const hub = await loadMovieBestPerformancesHub(
+      prisma as never,
+      "the-odyssey-2026",
+    )
+    expect(hub).not.toBeNull()
+    expect(hub!.totalSignedInRatings).toBe(4)
+    expect(hub!.rankedLeadsAndSupporting.map((r) => r.actorName)).toEqual([
+      "Ok Sample",
+    ])
+    expect(hub!.rankedLeadsAndSupporting[0].count).toBe(3)
+  })
+
+  it("eligibility SQL uses EXISTS so duplicate Performance rows cannot inflate counts", async () => {
+    const prisma = {
+      $queryRaw: jest.fn().mockResolvedValue([{ qualifyingRoleCount: 0 }]),
+    }
+    await getHubQualifyingRoleCount(prisma as never, "inception-2010")
+    await listEligibleHubMovies(prisma as never)
+
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(2)
+    for (const call of prisma.$queryRaw.mock.calls) {
+      // Prisma tagged templates: strings array then interpolated values.
+      const strings = call[0] as TemplateStringsArray | string[]
+      const sql = Array.isArray(strings) ? strings.join("?") : String(strings)
+      expect(sql).toMatch(/EXISTS/i)
+      // Must not JOIN Performance in the Rating scan (that multiplied rows).
+      expect(sql).not.toMatch(
+        /FROM\s+"Rating"\s+r\s+JOIN\s+"Performance"/i,
+      )
+    }
+  })
 })

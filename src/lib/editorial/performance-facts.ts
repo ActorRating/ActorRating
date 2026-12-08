@@ -3,6 +3,7 @@ import type { PrismaClient } from "@prisma/client"
 import { SYSTEM_USER_ID } from "@/lib/movie-ingestion"
 import { isRatePageIndexable } from "@/lib/rate-page-seo"
 import { TEMPLATE_VERSION } from "@/lib/editorial/editorial-version"
+import { COMMUNITY_CRITERION_LABELS } from "@/lib/ratings/community-stats"
 
 const DIM_KEYS = [
   "emotionalRangeDepth",
@@ -13,11 +14,11 @@ const DIM_KEYS = [
 ] as const
 
 const DIM_LABELS: Record<(typeof DIM_KEYS)[number], string> = {
-  emotionalRangeDepth: "Emotional Range & Depth",
-  characterBelievability: "Character Believability",
-  technicalSkill: "Technical Skill",
-  screenPresence: "Screen Presence",
-  chemistryInteraction: "Chemistry & Interaction",
+  emotionalRangeDepth: COMMUNITY_CRITERION_LABELS.emotionalRangeDepth,
+  characterBelievability: COMMUNITY_CRITERION_LABELS.characterBelievability,
+  technicalSkill: COMMUNITY_CRITERION_LABELS.technicalSkill,
+  screenPresence: COMMUNITY_CRITERION_LABELS.screenPresence,
+  chemistryInteraction: COMMUNITY_CRITERION_LABELS.chemistryInteraction,
 }
 
 export type PerformanceFactsPack = {

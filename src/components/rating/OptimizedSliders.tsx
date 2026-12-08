@@ -2,6 +2,7 @@
 
 import { useState, useCallback, memo } from 'react'
 import { SmoothSlider } from '@/components/ui/SmoothSlider'
+import { COMMUNITY_CRITERION_LABELS } from '@/lib/ratings/community-stats'
 
 interface SliderValues {
   emotionalRangeDepth: number
@@ -42,31 +43,31 @@ export function OptimizedSliders() {
       {/* Individual Sliders */}
       <div className="space-y-4">
         <OptimizedSliderRow
-          label="Emotional Range & Depth"
+          label={COMMUNITY_CRITERION_LABELS.emotionalRangeDepth}
           value={sliderValues.emotionalRangeDepth}
           onChange={(value) => handleSliderChange('emotionalRangeDepth', value)}
         />
         
         <OptimizedSliderRow
-          label="Character Believability"
+          label={COMMUNITY_CRITERION_LABELS.characterBelievability}
           value={sliderValues.characterBelievability}
           onChange={(value) => handleSliderChange('characterBelievability', value)}
         />
         
         <OptimizedSliderRow
-          label="Performance Quality"
+          label={COMMUNITY_CRITERION_LABELS.technicalSkill}
           value={sliderValues.technicalSkill}
           onChange={(value) => handleSliderChange('technicalSkill', value)}
         />
         
         <OptimizedSliderRow
-          label="Screen Presence"
+          label={COMMUNITY_CRITERION_LABELS.screenPresence}
           value={sliderValues.screenPresence}
           onChange={(value) => handleSliderChange('screenPresence', value)}
         />
         
         <OptimizedSliderRow
-          label="Chemistry & Interaction"
+          label={COMMUNITY_CRITERION_LABELS.chemistryInteraction}
           value={sliderValues.chemistryInteraction}
           onChange={(value) => handleSliderChange('chemistryInteraction', value)}
         />

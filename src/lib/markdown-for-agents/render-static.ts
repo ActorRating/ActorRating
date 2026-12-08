@@ -187,7 +187,7 @@ export function renderMethodologyMarkdown(): string {
     "",
     "## Indexable rate pages",
     "",
-    `A \`/rate/...\` page is treated as indexable only when the role is not MINOR, the movie is not a malformed/featurette junk title, and the pair has at least **${MIN_COMMUNITY_RATINGS_FOR_INDEX} community ratings**. Performances with very few ratings may not appear in search engines yet, but can still be rated and viewed on the site.`,
+    `A \`/rate/...\` page is treated as indexable only when the role is not MINOR, the movie is not a malformed/featurette junk title, and the pair has at least **${MIN_COMMUNITY_RATINGS_FOR_INDEX} signed-in ratings** (same count as the community-stats API). Performances with fewer ratings may not appear in search engines yet, but can still be rated and viewed on the site.`,
     "",
     "## TMDB",
     "",

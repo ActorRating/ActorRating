@@ -3,15 +3,18 @@
  *
  * Indexable when:
  *   signedInRatingCount >= MIN_COMMUNITY_RATINGS_FOR_INDEX (signed-in only)
- *   && ssrUniqueTextCharCount >= MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX
  *   && tier !== 'MINOR'
  *   && !malformed
  *
  * `communityRatingCount` on RatePageIndexabilityInput is the signed-in Rating
- * count for the pair (userId IS NOT NULL). Guest ratings do not count.
- * Single-rating and seeded-only pages stay live/rateable but are noindex until
- * the signed-in + SSR-text gates pass. MINOR-tier performances stay live/rateable
- * but are noindex.
+ * count for the pair (userId IS NOT NULL) — same basis as getCommunityStatsForPair.
+ * Guest ratings do not count. Single-rating and seeded-only pages stay
+ * live/rateable but are noindex until the signed-in count gate passes.
+ * MINOR-tier performances stay live/rateable but are noindex.
+ *
+ * Editorial body length is measured for copy quality elsewhere; it is not an
+ * indexability requirement (pairs with 3+ signed-in ratings index even before
+ * an editorial is published).
  *
  * Canonical tier for a pair must be resolved via `pickCanonicalPerformanceSeoMeta`
  * (or the matching SQL ORDER BY) — never an arbitrary Performance row.
@@ -21,8 +24,8 @@
 export const MIN_COMMUNITY_RATINGS_FOR_INDEX = 3
 
 /**
- * Minimum non-boilerplate SSR text (performance editorial body) before index.
- * Crawl-shell template copy alone is ~350–450 chars and does not qualify.
+ * Historical editorial-body threshold (kept for callers/tests that still measure
+ * unique SSR text). Not used by {@link isRatePageIndexable}.
  */
 export const MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX = 800
 
@@ -77,9 +80,8 @@ export type RatePageIndexabilityInput = {
   /** Performance billing tier; MINOR is never indexable. */
   tier: string | null | undefined
   /**
-   * Non-boilerplate SSR text length (usually published editorial body).
-   * When omitted, the text gate is skipped (callers that only filter by ratings).
-   * Metadata + sitemaps must pass a real measured value so robots stay in sync.
+   * Optional non-boilerplate SSR text length (usually published editorial body).
+   * Retained for call-site compatibility; ignored by the indexability gate.
    */
   ssrUniqueTextCharCount?: number
 }
@@ -91,12 +93,6 @@ export function isRatePageIndexable(input: RatePageIndexabilityInput): boolean {
   if (isMalformedMovieForSeo(input.movieSlug, input.movieTitle)) return false
   if (!input.tier || input.tier === "MINOR") return false
   if (input.communityRatingCount < MIN_COMMUNITY_RATINGS_FOR_INDEX) return false
-  if (
-    typeof input.ssrUniqueTextCharCount === "number" &&
-    input.ssrUniqueTextCharCount < MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX
-  ) {
-    return false
-  }
   return true
 }
 
