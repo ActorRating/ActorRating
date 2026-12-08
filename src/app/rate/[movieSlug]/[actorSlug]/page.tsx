@@ -22,6 +22,13 @@ import PerformanceEditorialSection from '@/components/seo/PerformanceEditorialSe
 import RatePageCrawlShell from '@/components/seo/RatePageCrawlShell'
 import RatePageClient from './RatePageClient'
 
+export const revalidate = 60
+
+/** Empty params → on-demand ISR so anonymous HTML can carry short s-maxage. */
+export function generateStaticParams() {
+  return []
+}
+
 function toIsoDateSafe(value: string | Date | undefined): string {
   if (!value) return ''
   if (typeof value === 'string') return value

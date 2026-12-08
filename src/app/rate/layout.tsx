@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
 import { geistMono } from "@/lib/fonts-mono"
 
-export const dynamic = "force-dynamic"
-
+/**
+ * Do not force-dynamic the whole /rate tree — pair pages need ISR + short
+ * s-maxage for anonymous HTML. The /rate index opts into dynamic on its page.
+ */
 export const metadata: Metadata = {
   title: "Rate Acting Performances",
   description:

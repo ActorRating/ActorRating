@@ -3,9 +3,6 @@
  * Prisma SSR — visuals aligned with landing hero washes + movie-page cards.
  */
 
-export const revalidate = 3600
-
-import { TWITTER_CREATOR } from "@/lib/seo/social"
 import type { CSSProperties } from "react"
 import type { Metadata } from "next"
 import Image from "next/image"
@@ -21,7 +18,16 @@ import { loadMovieBestPerformancesHub } from "@/lib/movie-best-performances/load
 import { RANKING_PLAIN_SENTENCE } from "@/lib/movie-best-performances/ranking"
 import { prisma } from "@/lib/prisma"
 import { breadcrumbJsonLd } from "@/lib/seo/breadcrumb-jsonld"
+import { siteOgImageMeta } from "@/lib/seo/og-site-url"
+import { TWITTER_CREATOR } from "@/lib/seo/social"
 import { upgradeActorImageRes } from "@/lib/tmdb"
+
+export const revalidate = 60
+
+/** Empty params → on-demand ISR (same pattern as /movies/[slug] and /actors/[id]). */
+export function generateStaticParams() {
+  return []
+}
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "") || "https://actorrating.com"
@@ -69,6 +75,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = `Community rankings for every lead and supporting role in ${movie.title}${yearPart}. See scores and rate each performance on ActorRating.`
   const pathSlug = movie.slug ?? slug
   const canonical = `${BASE_URL}/movies/${pathSlug}/best-performances`
+  const ogImage = siteOgImageMeta(
+    "hub",
+    { slug: pathSlug },
+    `Best performances in ${movie.title}${yearPart}`,
+  )
 
   return {
     title,
@@ -80,13 +91,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: canonical,
       type: "website",
-      ...(movie.posterUrl ? { images: [{ url: movie.posterUrl }] } : {}),
+      images: [ogImage],
     },
     twitter: {
       card: "summary_large_image", creator: TWITTER_CREATOR,
       title,
       description,
-      ...(movie.posterUrl ? { images: [movie.posterUrl] } : {}),
+      images: [ogImage.url],
     },
   }
 }

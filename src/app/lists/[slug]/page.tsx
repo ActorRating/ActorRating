@@ -3,16 +3,19 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { connection } from "next/server"
 import { HomeLayout } from "@/components/layout"
 import { loadListBySlug, loadAllLists, renderMarkdownToHtml } from "@/lib/lists/load-lists"
 import { enrichListEntries } from "@/lib/lists/enrich-entries"
 import { computeRelatedLists } from "@/lib/lists/related-lists"
 import { upgradeActorImageRes } from "@/lib/tmdb"
 import { RatePerformanceCTA } from "@/components/rating/RatePerformanceCTA"
+import { siteOgImageMeta } from "@/lib/seo/og-site-url"
+/** On-demand ISR (empty params) so anonymous HTML can carry short s-maxage. */
+export const revalidate = 60
 
-/** Always enrich from live DB — never bake slug fallbacks into static HTML/JSON-LD at build. */
-export const dynamic = "force-dynamic"
+export function generateStaticParams() {
+  return []
+}
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "") || "https://actorrating.com"
 
@@ -27,16 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "List Not Found", robots: { index: false, follow: true } }
   }
   const url = `${BASE_URL}/lists/${list.slug}`
-
-  let ogImage: string | undefined
-  try {
-    const enriched = await enrichListEntries(list.entries.slice(0, 1), list.slug)
-    const first = enriched[0]
-    const img = upgradeActorImageRes(first?.actorImageUrl) ?? first?.moviePosterUrl
-    if (img) ogImage = img
-  } catch {
-    /* metadata still works without OG image */
-  }
+  const ogImage = siteOgImageMeta("list", { slug: list.slug }, list.title)
 
   return {
     title: list.title,
@@ -48,20 +42,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url,
       type: "article",
       publishedTime: list.publishedAt.toISOString(),
-      ...(ogImage ? { images: [{ url: ogImage }] } : {}),
+      images: [ogImage],
     },
     twitter: {
       card: "summary_large_image", creator: TWITTER_CREATOR,
       title: list.title,
       description: list.description,
-      ...(ogImage ? { images: [ogImage] } : {}),
+      images: [ogImage.url],
     },
   }
 }
 
 export default async function ListPage({ params }: Props) {
-  await connection()
-
   const { slug } = await params
   const list = loadListBySlug(slug)
   if (!list) notFound()

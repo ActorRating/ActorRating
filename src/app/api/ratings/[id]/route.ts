@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getAuthenticatedUserId } from "@/lib/authUser"
+import { revalidatePathsAfterRating } from "@/lib/ratings/revalidate-after-rating"
 import {
   parseIsSpoiler,
   sanitizeRatingComment,
@@ -136,6 +137,7 @@ export async function PUT(
           select: {
             name: true,
             imageUrl: true,
+            slug: true,
           },
         },
         movie: {
@@ -143,12 +145,23 @@ export async function PUT(
             title: true,
             year: true,
             director: true,
+            slug: true,
           },
         },
       },
     })
 
-    // No per-rating revalidatePath — reduces ISR writes; client updates state; /r/[slug] uses revalidate: 3600
+    try {
+      await revalidatePathsAfterRating(prisma, {
+        actorId: rating.actorId,
+        movieId: rating.movieId,
+        actorSlug: rating.actor?.slug,
+        movieSlug: rating.movie?.slug,
+      })
+    } catch (revalidateError) {
+      console.error("Rating path revalidation failed:", revalidateError)
+    }
+
     return NextResponse.json(rating)
   } catch (error) {
     console.error("Error updating rating:", error)

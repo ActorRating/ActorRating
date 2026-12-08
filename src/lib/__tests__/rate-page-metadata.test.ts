@@ -132,6 +132,13 @@ describe("rate page metadata", () => {
     })
     expect(metadata.openGraph).toMatchObject({
       url: "https://actorrating.com/rate/the-godfather-1972/marlon-brando",
+      images: [
+        {
+          url: "https://actorrating.com/api/og/site?type=rate&movie=the-godfather-1972&actor=marlon-brando",
+          width: 1200,
+          height: 630,
+        },
+      ],
     })
   })
 
@@ -191,6 +198,21 @@ describe("rate page metadata", () => {
     )
 
     expect(metadata.robots).toBeUndefined()
+    // #49 dropped the editorial text gate; #48 still serves branded OG (never TMDB-only).
+    expect(metadata.openGraph).toMatchObject({
+      images: [
+        {
+          url: "https://actorrating.com/api/og/site?type=rate&movie=the-godfather-1972&actor=marlon-brando",
+          width: 1200,
+          height: 630,
+        },
+      ],
+    })
+    expect(metadata.twitter).toMatchObject({
+      images: [
+        "https://actorrating.com/api/og/site?type=rate&movie=the-godfather-1972&actor=marlon-brando",
+      ],
+    })
   })
 
   it("noindexes a MINOR credit even when it has enough ratings", () => {

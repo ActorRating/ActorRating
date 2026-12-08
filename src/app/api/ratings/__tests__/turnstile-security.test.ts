@@ -3,9 +3,12 @@
  */
 
 import { NextRequest } from 'next/server'
-import { POST, PUT } from '../route'
 
-// Mock dependencies
+// Mock dependencies (hoisted before route import — keep server-only modules mocked)
+jest.mock('@/lib/ratings/revalidate-after-rating', () => ({
+  revalidatePathsAfterRating: jest.fn().mockResolvedValue(undefined),
+}))
+
 jest.mock('@/lib/authUser', () => ({
   getAuthenticatedUserId: jest.fn(),
 }))
@@ -52,6 +55,7 @@ jest.mock('next/headers', () => ({
   })),
 }))
 
+import { POST, PUT } from '../route'
 import { getAuthenticatedUserId } from '@/lib/authUser'
 import { checkRatingSubmissionLimits } from '@/lib/rateLimit'
 import { verifyTurnstileToken } from '@/lib/turnstile'

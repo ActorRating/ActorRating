@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { isRatePageIndexable } from "@/lib/seo/indexable"
 import { pickCanonicalPerformanceSeoMeta } from "@/lib/rate-page-canonical-perf"
 import { getCommunityStatsForPair } from "@/lib/ratings/community-stats"
+import { siteOgImageMeta } from "@/lib/seo/og-site-url"
 
 const movieSelect = {
   id: true,
@@ -91,7 +92,11 @@ export function buildRatePageMetadata(source: RatePageMetadataSource): Metadata 
   const canonMovieSeg = source.movie.slug ?? source.movie.id
   const canonActorSeg = source.actor.slug ?? source.actor.id
   const canonical = `${baseUrl}/rate/${canonMovieSeg}/${canonActorSeg}`
-  const ogImage = source.movie.posterUrl || source.actor.imageUrl || undefined
+  const ogImage = siteOgImageMeta(
+    "rate",
+    { movie: canonMovieSeg, actor: canonActorSeg },
+    `Rate ${source.actor.name} in ${source.movie.title}`,
+  )
 
   return {
     title,
@@ -103,13 +108,13 @@ export function buildRatePageMetadata(source: RatePageMetadataSource): Metadata 
       description,
       type: "website",
       url: canonical,
-      ...(ogImage ? { images: [{ url: ogImage }] } : {}),
+      images: [ogImage],
     },
     twitter: {
       card: "summary_large_image", creator: TWITTER_CREATOR,
       title,
       description,
-      ...(ogImage ? { images: [ogImage] } : {}),
+      images: [ogImage.url],
     },
   }
 }

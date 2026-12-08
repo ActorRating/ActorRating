@@ -12,6 +12,7 @@ import {
   upsertUserRating,
   validateRatingTarget,
 } from "@/lib/rating-submission"
+import { revalidatePathsAfterRating } from "@/lib/ratings/revalidate-after-rating"
 import {
   ratingUtmFromSignup,
   readSignupUtmFromCookieStore,
@@ -137,6 +138,17 @@ async function handleRating(request: NextRequest, isUpdate: boolean) {
       isUpdate,
       attribution: ratingUtmFromSignup(readSignupUtmFromCookieStore(cookieStore)),
     })
+
+    try {
+      await revalidatePathsAfterRating(prisma, {
+        actorId,
+        movieId,
+        actorSlug: rating.actor?.slug,
+        movieSlug: rating.movie?.slug,
+      })
+    } catch (revalidateError) {
+      console.error("Rating path revalidation failed:", revalidateError)
+    }
 
     return NextResponse.json(
       { ...rating, firstRating: !isUpdate && priorRatings === 0 },

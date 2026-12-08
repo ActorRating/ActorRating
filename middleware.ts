@@ -8,11 +8,33 @@ import {
   normalizePathname,
 } from "./src/lib/markdown-for-agents/paths"
 import { publicSiteUrl } from "./src/lib/site-url"
+import {
+  ANON_PUBLIC_HTML_CACHE_CONTROL,
+  hasSessionCookie,
+  isPublicHtmlCachePath,
+  SIGNED_IN_HTML_CACHE_CONTROL,
+} from "./src/lib/http/public-html-cache"
 
 const { auth } = NextAuth(authConfig)
 
 /** Indexable detail routes whose path segments are lowercase slugs/ids. */
 const CASE_SENSITIVE_SLUG_ROUTES = /^\/(actors|movies|rate)\/./
+
+function applyPublicHtmlCacheHeaders(
+  req: NextRequest & { auth?: { user?: unknown } | null },
+  res: NextResponse,
+  pathname: string,
+): NextResponse {
+  if (!isPublicHtmlCachePath(pathname)) return res
+  const signedIn = Boolean(req.auth?.user) || hasSessionCookie(req.cookies)
+  if (signedIn) {
+    res.headers.set("Cache-Control", SIGNED_IN_HTML_CACHE_CONTROL)
+  } else {
+    res.headers.set("Cache-Control", ANON_PUBLIC_HTML_CACHE_CONTROL)
+  }
+  res.headers.append("Vary", "Cookie")
+  return res
+}
 
 /**
  * Single middleware entrypoint (project root). Next.js uses this file, not `src/middleware.ts`.
@@ -21,6 +43,7 @@ const CASE_SENSITIVE_SLUG_ROUTES = /^\/(actors|movies|rate)\/./
  * - Uppercase slug paths under /actors, /movies, /rate → lowercase 308
  * - Accept: text/markdown negotiation for agent corpus pages (rewrite → /api/agent-markdown)
  * - Vary: Accept on negotiated HTML responses so caches do not mix Markdown/HTML
+ * - Short s-maxage for anonymous lists/stories/hubs/rate HTML; signed-in stays no-store
  * - NextAuth `authorized` for protected routes (see `src/auth.config.ts`)
  */
 export default auth((req: NextRequest & { auth: unknown }) => {
@@ -70,10 +93,19 @@ export default auth((req: NextRequest & { auth: unknown }) => {
   if (isMarkdownNegotiatedPath(normalized)) {
     const res = NextResponse.next()
     res.headers.append("Vary", "Accept")
-    return res
+    return applyPublicHtmlCacheHeaders(
+      req as NextRequest & { auth?: { user?: unknown } | null },
+      res,
+      normalized,
+    )
   }
 
-  return NextResponse.next()
+  const res = NextResponse.next()
+  return applyPublicHtmlCacheHeaders(
+    req as NextRequest & { auth?: { user?: unknown } | null },
+    res,
+    normalized,
+  )
 })
 
 export const config = {
