@@ -1,15 +1,15 @@
-import "server-only"
-
 import { PrismaClient } from '@prisma/client'
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
 }
 
-// Validate DATABASE_URL is set and properly formatted.
-// This module is server-only — never import it from Client Components
-// (or from barrels that Client Components import), or the browser bundle
-// will throw when DATABASE_URL is missing.
+/**
+ * Shared Prisma client for App Router server code and Node scripts (tsx seeds).
+ * Do NOT import this from Client Components or client barrels — module init
+ * throws when DATABASE_URL is missing (browser). Prefer importing server
+ * helpers that themselves use `import "server-only"`.
+ */
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) {
   throw new Error(
