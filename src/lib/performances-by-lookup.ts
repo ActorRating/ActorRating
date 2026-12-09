@@ -3,6 +3,8 @@
  * Used by the API route and by the performances page for SSR.
  */
 
+import "server-only"
+
 import { isStaticProductionBuild } from "@/lib/is-static-build"
 import { prisma } from "@/lib/prisma"
 

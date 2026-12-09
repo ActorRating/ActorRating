@@ -13,14 +13,22 @@ export function getIsMobile(): boolean {
   return window.innerWidth < 768
 }
 
-// For use in components that need these values
-export const prefersReducedMotion = typeof window !== 'undefined' 
-  ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  : false
+function safeMatchReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false
+  }
+  try {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  } catch {
+    return false
+  }
+}
 
-export const isMobile = typeof window !== 'undefined'
-  ? window.innerWidth < 768
-  : false
+// Snapshot at module load (client only). Prefer usePrefersReducedMotion in components.
+export const prefersReducedMotion = safeMatchReducedMotion()
+
+export const isMobile =
+  typeof window !== "undefined" ? window.innerWidth < 768 : false
 
 // Global animation defaults - GPU-safe only (transform + opacity)
 export const defaultTransition = {

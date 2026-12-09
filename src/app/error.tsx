@@ -12,9 +12,8 @@ export default function RootError({
   reset: () => void
 }) {
   useEffect(() => {
-    if (process.env.NODE_ENV === "development") {
-      console.error("Route error:", error)
-    }
+    // Always log in production so in-app browser / Coolify reports are diagnosable.
+    console.error("Route error:", error?.message, error?.digest, error)
   }, [error])
 
   return (

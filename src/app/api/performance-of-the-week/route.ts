@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic"
 
 import { NextResponse } from "next/server"
-import { resolvePerformanceOfTheWeek } from "@/lib/performance-of-the-week"
+import { resolvePerformanceOfTheWeek } from "@/lib/performance-of-the-week/resolve"
 
 export async function GET() {
   try {

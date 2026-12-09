@@ -1,18 +1,11 @@
+import "server-only"
+
 import { prisma } from "@/lib/prisma"
 import { isAdminHiddenUserEmail } from "@/lib/admin/hidden-users"
 import { getRateUrl } from "@/lib/slugHelper"
+import type { RecentRatingFeedItem } from "@/lib/recent-ratings-feed-types"
 
-export type RecentRatingFeedItem = {
-  id: string
-  weightedScore: number
-  createdAt: string
-  actorName: string
-  movieTitle: string
-  movieYear: number
-  posterUrl: string | null
-  actorImageUrl: string | null
-  rateHref: string
-}
+export type { RecentRatingFeedItem } from "@/lib/recent-ratings-feed-types"
 
 const FEED_LIMIT = 24
 const FETCH_TAKE = 60

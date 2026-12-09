@@ -45,13 +45,22 @@ export function MixpanelUserTracker({
     // Track signup at first authenticated session handoff, independent of redirect path.
     // Keep the flag until Ads confirms the conversion hit, so a refresh can retry
     // if gtag.js had not finished loading.
-    const pendingSignupMethod = localStorage.getItem("pending_signup_method");
+    let pendingSignupMethod: string | null = null;
+    try {
+      pendingSignupMethod = localStorage.getItem("pending_signup_method");
+    } catch {
+      pendingSignupMethod = null;
+    }
     if (pendingSignupMethod === "google" || pendingSignupMethod === "email") {
       void trackSignUp(pendingSignupMethod)
         .then((sent) => {
           if (!sent) return;
-          localStorage.removeItem("pending_signup_method");
-          localStorage.removeItem("signup_analytics_tracked");
+          try {
+            localStorage.removeItem("pending_signup_method");
+            localStorage.removeItem("signup_analytics_tracked");
+          } catch {
+            // ignore storage failures in restricted webviews
+          }
         })
         .catch(() => {});
     }

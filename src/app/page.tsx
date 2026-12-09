@@ -10,10 +10,8 @@ import { HomeTopRatedLinksSection } from "@/components/TopRatedPerformancesSecti
 import { HomeEditorialRails } from "@/components/editorial/HomeEditorialRails";
 import { getPerformancesByLookup } from "@/lib/performances-by-lookup";
 import { buildFixedLandingHero, fixedLandingHeroLookupTarget, HOME_PRIMARY_RATE_HREF } from "@/lib/home-featured-performance";
-import {
-  resolvePerformanceOfTheWeek,
-  type PerformanceOfTheWeekPayload,
-} from "@/lib/performance-of-the-week";
+import { resolvePerformanceOfTheWeek } from "@/lib/performance-of-the-week/resolve";
+import type { PerformanceOfTheWeekPayload } from "@/lib/performance-of-the-week/types";
 import { loadLandingRails } from "@/lib/landing-daily-rails";
 import {
   loadAllNewsAsync,

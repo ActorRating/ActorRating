@@ -101,8 +101,22 @@ export function SearchBar({
     check()
     window.addEventListener('resize', check)
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    mq.addEventListener('change', check)
-    return () => { window.removeEventListener('resize', check); mq.removeEventListener('change', check) }
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', check)
+      return () => {
+        window.removeEventListener('resize', check)
+        mq.removeEventListener('change', check)
+      }
+    }
+    const legacy = mq as MediaQueryList & {
+      addListener?: (listener: () => void) => void
+      removeListener?: (listener: () => void) => void
+    }
+    legacy.addListener?.(check)
+    return () => {
+      window.removeEventListener('resize', check)
+      legacy.removeListener?.(check)
+    }
   }, [])
 
   const isEmptyQuery = query.trim().length === 0

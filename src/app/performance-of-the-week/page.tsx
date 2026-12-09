@@ -6,9 +6,9 @@ import { LandingLayout } from "@/components/layout"
 import {
   PERFORMANCE_OF_THE_WEEK_PATH,
   PERFORMANCE_OF_THE_WEEK_TITLE,
-  resolvePerformanceOfTheWeek,
-  type PerformanceOfTheWeekPayload,
-} from "@/lib/performance-of-the-week"
+} from "@/lib/performance-of-the-week/constants"
+import { resolvePerformanceOfTheWeek } from "@/lib/performance-of-the-week/resolve"
+import type { PerformanceOfTheWeekPayload } from "@/lib/performance-of-the-week/types"
 import { resolveCharacterDisplay } from "@/lib/character"
 import { getActorUrl, getMovieUrl } from "@/lib/slugHelper"
 import { upgradeActorImageRes } from "@/lib/tmdb"

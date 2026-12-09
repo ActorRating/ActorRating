@@ -4,6 +4,11 @@
  */
 
 import { resolveEventAttribution } from "@/lib/analytics/attribution"
+import {
+  getLocalStorageItem,
+  removeLocalStorageItem,
+  setLocalStorageItem,
+} from "@/lib/browser-storage"
 
 declare global {
   interface Window {
@@ -224,13 +229,13 @@ const SIGNUP_ANALYTICS_KEY = "signup_analytics_tracked"
  * Resolves true only after the Google Ads conversion hit is confirmed sent.
  */
 export function trackSignUp(method: "google" | "email"): Promise<boolean> {
-  if (typeof window === "undefined" || !localStorage.getItem(SIGNUP_ANALYTICS_KEY)) {
+  if (typeof window === "undefined" || !getLocalStorageItem(SIGNUP_ANALYTICS_KEY)) {
     trackEventWithAttribution("sign_up", "User Signed Up", "user_signed_up", {
       method,
       signup_method: method,
     })
     if (typeof window !== "undefined") {
-      localStorage.setItem(SIGNUP_ANALYTICS_KEY, method)
+      setLocalStorageItem(SIGNUP_ANALYTICS_KEY, method)
     }
   }
   return import("@/lib/analytics/google-ads").then(({ trackGoogleAdsConversion }) =>
@@ -437,24 +442,24 @@ const FIRST_RATING_ANALYTICS_KEY = "first_rating_analytics_tracked"
  */
 export function trackFirstRatingComplete() {
   if (typeof window === "undefined") return
-  if (localStorage.getItem("first_rating_done")) return
+  if (getLocalStorageItem("first_rating_done")) return
 
-  if (!localStorage.getItem(FIRST_RATING_ANALYTICS_KEY)) {
+  if (!getLocalStorageItem(FIRST_RATING_ANALYTICS_KEY)) {
     trackEventWithAttribution(
       "first_rating_complete",
       "First Rating Complete",
       "first_rating_complete",
       {},
     )
-    localStorage.setItem(FIRST_RATING_ANALYTICS_KEY, "1")
+    setLocalStorageItem(FIRST_RATING_ANALYTICS_KEY, "1")
   }
 
   void import("@/lib/analytics/google-ads")
     .then(({ trackGoogleAdsConversion }) => trackGoogleAdsConversion("first_rating"))
     .then((sent) => {
       if (!sent) return
-      localStorage.setItem("first_rating_done", "true")
-      localStorage.removeItem(FIRST_RATING_ANALYTICS_KEY)
+      setLocalStorageItem("first_rating_done", "true")
+      removeLocalStorageItem(FIRST_RATING_ANALYTICS_KEY)
     })
     .catch(() => {})
 }
@@ -498,7 +503,7 @@ export function getRatingTiming(options: {
   if (options.hasExistingRating) return "repeat"
   if (
     typeof window !== "undefined" &&
-    (localStorage.getItem("first_rating_done") || localStorage.getItem(FIRST_RATING_ANALYTICS_KEY))
+    (getLocalStorageItem("first_rating_done") || getLocalStorageItem(FIRST_RATING_ANALYTICS_KEY))
   ) {
     return "repeat"
   }

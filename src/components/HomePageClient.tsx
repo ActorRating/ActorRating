@@ -6,6 +6,7 @@
  * with a dense poster strip bleeding into the first viewport. No marketing essays.
  */
 
+import "@/lib/mql-polyfill";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -13,6 +14,7 @@ import { FaArrowRight } from "react-icons/fa";
 import { BarChart3, Layers, List, SlidersHorizontal, type LucideIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import {
   buildByLookupUrl,
   LEGENDARY_PERFORMANCE_TARGETS,
@@ -36,8 +38,8 @@ import { trackFaceOff, trackHomeRateClick } from "@/lib/analytics";
 import {
   PERFORMANCE_OF_THE_WEEK_PATH,
   PERFORMANCE_OF_THE_WEEK_SECTION_TITLE,
-  type PerformanceOfTheWeekPayload,
-} from "@/lib/performance-of-the-week";
+} from "@/lib/performance-of-the-week/constants";
+import type { PerformanceOfTheWeekPayload } from "@/lib/performance-of-the-week/types";
 import { resolveCharacterDisplay } from "@/lib/character";
 import { LastRatedStrip } from "@/components/LastRatedStrip";
 import { OdysseyForestStill } from "@/components/hero/OdysseyForestStill";
@@ -77,21 +79,6 @@ function upgradePosterBackdropRes(url?: string | null): string | null {
   return url
     .replace(/\/t\/p\/w\d+\//, "/t/p/w1920/")
     .replace(/\/t\/p\/original\//, "/t/p/w1920/");
-}
-
-function usePrefersReducedMotion() {
-  const [reduce, setReduce] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => setReduce(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return reduce;
 }
 
 const FALLBACK_LEGENDARY = LEGENDARY_PERFORMANCE_TARGETS;
