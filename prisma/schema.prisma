@@ -64,6 +64,7 @@ model User {
   receivedInvite  Invite?  @relation("ReceivedInvite")
   faceOffSessions FaceOffSession[]
   plusReservations PlusReservation[]
+  feedbackOrders FeedbackOrder[]
 
   @@index([createdAt])
   @@index([email])
@@ -517,6 +518,29 @@ model PlusReservation {
   @@index([userId])
 }
 
+/// Pre-sell paid actor clip feedback (€12 one-time; checkout via configurable Payment Link).
+model FeedbackOrder {
+  id                String              @id @default(cuid())
+  email             String              @db.VarChar(254)
+  name              String?             @db.VarChar(200)
+  clipUrl           String              @db.VarChar(2000)
+  roleNotes         String?             @db.Text
+  consentAt         DateTime
+  status            FeedbackOrderStatus @default(PENDING)
+  userId            String?
+  user              User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// Processor checkout session id once paid (e.g. Stripe cs_...).
+  checkoutSessionId String?             @unique @db.VarChar(200)
+  paidAt            DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([email])
+  @@index([status])
+  @@index([createdAt])
+  @@index([userId])
+}
+
 /// Invite codes gate new account creation when INVITE_GATE_ENABLED=1.
 model InviteCode {
   id        String    @id @default(cuid())
@@ -672,6 +696,13 @@ enum UserStatus {
   NEW
   ONBOARDING
   ACTIVE
+}
+
+enum FeedbackOrderStatus {
+  PENDING
+  PAID
+  REFUNDED
+  CANCELLED
 }
 
 /// Bot slice for PageView: disclosed crawler UA vs unidentified/spoofed.
