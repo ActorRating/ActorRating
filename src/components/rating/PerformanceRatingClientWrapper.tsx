@@ -1437,7 +1437,16 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
     performance.comment,
   ])
 
-  // Share functionality - use rating slug if available
+  // Share functionality - prefer /r/{slug} after submit; fall back to /rate slug path
+  const shareUrlKind: "r_slug" | "rate_slug" | "rate_query" | "unknown" =
+    typeof window === "undefined"
+      ? "unknown"
+      : externalSubmittedRating?.slug || externalSubmittedRating?.id
+        ? "r_slug"
+        : performance.actor.slug && performance.movie.slug
+          ? "rate_slug"
+          : "rate_query"
+
   const shareUrl = typeof window !== 'undefined'
     ? (externalSubmittedRating?.slug
       ? `${window.location.origin}/r/${externalSubmittedRating.slug}`
@@ -1447,6 +1456,13 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
           ? `${window.location.origin}/rate/${performance.movie.slug}/${performance.actor.slug}`
           : `${window.location.origin}/rate?actor=${performance.actor.id}&movie=${performance.movie.id}`))
     : ''
+
+  const shareTrackingBase = {
+    share_url_kind: shareUrlKind,
+    actor_slug: performance.actor.slug ?? null,
+    movie_slug: performance.movie.slug ?? null,
+    surface: "rate_success" as const,
+  }
 
   // Check if URL is in slug format (/rate/[movie-slug]/[actor-slug])
   const isSlugFormat = shareUrl.includes('/rate/') && !shareUrl.includes('?')
@@ -1484,7 +1500,7 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
 
   const downloadRadarCard = async () => {
     if (!radarSquareUrl) return
-    trackShareRating("native")
+    trackShareRating({ platform: "native", ...shareTrackingBase })
     try {
       // Fetch SVG, render on canvas, export as PNG
       const res = await fetch(radarSquareUrl)
@@ -1528,8 +1544,7 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
           text: shareText,
           url: shareUrl,
         })
-        // Track native share
-        trackShareRating('native')
+        trackShareRating({ platform: "native", ...shareTrackingBase })
       } catch (err) {
         // User cancelled or error
         console.log('Share cancelled')
@@ -1538,8 +1553,7 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
       // Fallback: copy to clipboard
       navigator.clipboard.writeText(shareText)
       alert('Link copied to clipboard!')
-      // Track native share (clipboard fallback)
-      trackShareRating('native')
+      trackShareRating({ platform: "clipboard", ...shareTrackingBase })
     }
   }
 
@@ -1556,11 +1570,11 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
       if (platform === 'twitter') {
         // Twitter doesn't support custom images in share dialog, but we can include the image URL in the text
         window.open(`https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`, '_blank')
-        trackShareRating('twitter')
+        trackShareRating({ platform: 'twitter', ...shareTrackingBase })
       } else if (platform === 'facebook') {
         // Facebook can use og:image meta tags, but for direct sharing we use the URL
         window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`, '_blank')
-        trackShareRating('facebook')
+        trackShareRating({ platform: 'facebook', ...shareTrackingBase })
       } else if (platform === 'instagram') {
         // Instagram doesn't support direct URL sharing, so we copy the image URL to clipboard
         // and show instructions to the user
@@ -1568,7 +1582,7 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
           (performance.actor.imageUrl ? `&actorImageUrl=${encodeURIComponent(performance.actor.imageUrl)}` : "")
         await navigator.clipboard.writeText(imageUrl)
         alert('Share image URL copied to clipboard! Open Instagram and paste it in your story or post.')
-        trackShareRating('instagram')
+        trackShareRating({ platform: 'instagram', ...shareTrackingBase })
       }
     } catch (err) {
       console.error('Failed to generate share image:', err)
@@ -1577,16 +1591,16 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
       const encodedUrl = encodeURIComponent(shareUrl)
       if (platform === 'twitter') {
         window.open(`https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`, '_blank')
-        trackShareRating('twitter')
+        trackShareRating({ platform: 'twitter', ...shareTrackingBase })
       } else if (platform === 'facebook') {
         window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`, '_blank')
-        trackShareRating('facebook')
+        trackShareRating({ platform: 'facebook', ...shareTrackingBase })
       } else if (platform === 'instagram') {
         const imageUrl = `${window.location.origin}/api/og?size=square&variant=radar&actorName=${encodeURIComponent(performance.actor.name)}&movieTitle=${encodeURIComponent(performance.movie.title)}&score=${finalScore}&emotionalRangeDepth=${Math.round(emotionalRangeDepth)}&characterBelievability=${Math.round(characterBelievability)}&technicalSkill=${Math.round(technicalSkill)}&screenPresence=${Math.round(screenPresence)}&chemistryInteraction=${Math.round(chemistryInteraction)}` +
           (performance.actor.imageUrl ? `&actorImageUrl=${encodeURIComponent(performance.actor.imageUrl)}` : "")
         navigator.clipboard.writeText(imageUrl).then(() => {
           alert('Share image URL copied to clipboard! Open Instagram and paste it in your story or post.')
-          trackShareRating('instagram')
+          trackShareRating({ platform: 'instagram', ...shareTrackingBase })
         }).catch(() => {
           alert('Failed to copy image URL. Please try again.')
         })
@@ -1815,7 +1829,7 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
 
       if (!forDownload && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title: `${performance.actor.name} · ${performance.movie.title}`, text: shareText })
-        trackShareRating('native')
+        trackShareRating({ platform: 'native', ...shareTrackingBase })
       } else if (!forDownload) {
         // No file-share support — fall back to native text/url share (or clipboard).
         await handleShare()
@@ -3036,7 +3050,7 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
                         `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`,
                         '_blank'
                       )
-                      trackShareRating('twitter')
+                      trackShareRating({ platform: 'twitter', ...shareTrackingBase })
                     }}
                     className="inline-flex items-center justify-center sm:justify-center gap-0 sm:gap-2 h-12 w-12 sm:w-auto sm:px-4 sm:py-3 rounded-full sm:rounded-2xl text-[11px] sm:text-xs font-semibold text-white transition-all duration-200 hover:opacity-90 active:scale-95"
                     style={{
@@ -3084,7 +3098,7 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
                         `https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`,
                         '_blank'
                       )
-                      trackShareRating('native')
+                      trackShareRating({ platform: 'native', ...shareTrackingBase })
                     }}
                     className="inline-flex items-center justify-center sm:justify-center gap-0 sm:gap-2 h-12 w-12 sm:w-auto sm:px-4 sm:py-3 rounded-full sm:rounded-2xl text-[11px] sm:text-xs font-semibold transition-all duration-200 active:scale-95"
                     style={{

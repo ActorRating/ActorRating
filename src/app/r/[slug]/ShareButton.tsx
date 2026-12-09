@@ -1,29 +1,43 @@
 "use client"
 import React from "react"
 import { Share2 } from "lucide-react"
+import { trackShareRating } from "@/lib/analytics"
 
 export function ShareButton({
   actorName,
   movieTitle,
   roleName,
   pageUrl,
+  actorSlug,
+  movieSlug,
 }: {
   actorName: string
   movieTitle: string
   roleName?: string | null
   pageUrl: string
+  actorSlug?: string | null
+  movieSlug?: string | null
 }) {
   async function onShare() {
     const text = `I rated ${actorName} in ${movieTitle}${roleName ? ` as ${roleName}` : ""} on ActorRating.com`
+    const attrs = {
+      share_url_kind: "r_slug" as const,
+      actor_slug: actorSlug,
+      movie_slug: movieSlug,
+      surface: "share_page" as const,
+    }
     try {
       if (typeof navigator !== "undefined" && (navigator as any).share) {
         await (navigator as any).share({ title: "ActorRating", text, url: pageUrl })
+        trackShareRating({ platform: "native", ...attrs })
       } else {
         await navigator.clipboard.writeText(pageUrl)
+        trackShareRating({ platform: "clipboard", ...attrs })
         alert("Link copied to clipboard")
       }
     } catch {
       await navigator.clipboard.writeText(pageUrl)
+      trackShareRating({ platform: "clipboard", ...attrs })
       alert("Link copied to clipboard")
     }
   }

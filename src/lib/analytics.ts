@@ -423,13 +423,40 @@ export function trackSearchUsed(input: SearchUsedInput) {
   })
 }
 
+export type ShareRatingPlatform =
+  | "native"
+  | "twitter"
+  | "facebook"
+  | "instagram"
+  | "clipboard"
+
+export type ShareRatingContext = {
+  platform: ShareRatingPlatform
+  /** Where the shared URL points. */
+  share_url_kind?: "r_slug" | "rate_slug" | "rate_query" | "unknown"
+  actor_slug?: string | null
+  movie_slug?: string | null
+  surface?: "rate_success" | "share_page" | "other"
+}
+
 /**
  * 4. Share Triggered Event
  * Fires when user clicks any share button after submission
  */
-export function trackShareRating(platform: "native" | "twitter" | "facebook" | "instagram") {
+export function trackShareRating(
+  platformOrContext: ShareRatingPlatform | ShareRatingContext,
+  maybeContext?: Omit<ShareRatingContext, "platform">,
+) {
+  const ctx: ShareRatingContext =
+    typeof platformOrContext === "string"
+      ? { platform: platformOrContext, ...maybeContext }
+      : platformOrContext
   trackEventWithAttribution("share_rating", "Share Rating", "share_rating", {
-    platform,
+    platform: ctx.platform,
+    ...(ctx.share_url_kind ? { share_url_kind: ctx.share_url_kind } : {}),
+    ...(ctx.actor_slug ? { actor_slug: ctx.actor_slug } : {}),
+    ...(ctx.movie_slug ? { movie_slug: ctx.movie_slug } : {}),
+    ...(ctx.surface ? { surface: ctx.surface } : {}),
   })
 }
 
