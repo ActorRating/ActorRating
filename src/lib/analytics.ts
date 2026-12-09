@@ -153,9 +153,6 @@ const FIRST_PARTY_EVENT_NAMES = new Set([
   "faceoff_signup_completed",
   "faceoff_returned",
   "faceoff_homepage_click",
-  "feedback_view",
-  "feedback_checkout_click",
-  "feedback_submit",
 ])
 
 function beaconFirstPartyEvent(
@@ -468,40 +465,6 @@ export function trackFirstRatingComplete() {
 }
 
 const faceOffDedupe = new Set<string>()
-
-/** Clip-feedback pre-sell page view (/feedback). */
-export function trackFeedbackView(input?: { checkout_available?: boolean }) {
-  trackEventWithAttribution("feedback_view", "Feedback View", "feedback_view", {
-    checkout_available: input?.checkout_available ?? null,
-  })
-}
-
-/** User submitted the feedback form (order created server-side). */
-export function trackFeedbackSubmit(input?: {
-  order_id?: string
-  checkout_available?: boolean
-}) {
-  trackEventWithAttribution("feedback_submit", "Feedback Submit", "feedback_submit", {
-    order_id: input?.order_id ?? null,
-    checkout_available: input?.checkout_available ?? null,
-  })
-}
-
-/** Redirect / CTA toward checkout (Stripe Payment Link or placeholder). */
-export function trackFeedbackCheckoutClick(input?: {
-  order_id?: string
-  checkout_available?: boolean
-}) {
-  trackEventWithAttribution(
-    "feedback_checkout_click",
-    "Feedback Checkout Click",
-    "feedback_checkout_click",
-    {
-      order_id: input?.order_id ?? null,
-      checkout_available: input?.checkout_available ?? null,
-    },
-  )
-}
 
 export function trackFaceOff(
   name:
