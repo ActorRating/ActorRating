@@ -2,9 +2,11 @@ import { TWITTER_CREATOR } from "@/lib/seo/social"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
 import { isRatePageIndexable } from "@/lib/seo/indexable"
+import { measureRatePageEditorialTextChars } from "@/lib/rate-page-seo"
 import { pickCanonicalPerformanceSeoMeta } from "@/lib/rate-page-canonical-perf"
 import { getCommunityStatsForPair } from "@/lib/ratings/community-stats"
 import { siteOgImageMeta } from "@/lib/seo/og-site-url"
+import { getNomineeAllowlistEntry } from "@/lib/awards/nominee-allowlist"
 
 const movieSelect = {
   id: true,
@@ -74,19 +76,36 @@ function editorialDescription(source: RatePageMetadataSource): string | null {
 
 /** Title, canonical, and robots for a pair Prisma already resolved. */
 export function buildRatePageMetadata(source: RatePageMetadataSource): Metadata {
+  const movieSlug = source.movie.slug ?? source.movie.id
+  const actorSlug = source.actor.slug ?? source.actor.id
+  const ssrUniqueTextCharCount = measureRatePageEditorialTextChars({
+    editorialPublished: source.editorialPublished,
+    overview: source.editorialOverview,
+    scoreAnalysis: source.editorialScoreAnalysis,
+    communityTake: source.editorialCommunityTake,
+    notableMoments: source.editorialNotableMoments,
+  })
   const indexable = isRatePageIndexable({
-    movieSlug: source.movie.slug ?? source.movie.id,
+    movieSlug,
     movieTitle: source.movie.title,
+    actorSlug,
     indexingCohort: source.movie.indexingCohort,
     seededAggregateScore: source.seededAggregateScore,
     communityRatingCount: source.communityRatingCount,
     tier: source.tier,
+    ssrUniqueTextCharCount,
   })
   const robots = indexable ? undefined : ({ index: false as const, follow: true as const })
 
   const yearPart = source.movie.year ? ` (${source.movie.year})` : ""
-  const title = `Rate ${source.actor.name} in ${source.movie.title}${yearPart}`
+  const nominee = getNomineeAllowlistEntry(movieSlug, actorSlug)
+  const title = nominee
+    ? `${source.actor.name} in ${source.movie.title}${yearPart}: performance rating`
+    : `Rate ${source.actor.name} in ${source.movie.title}${yearPart}`
   const description =
+    (nominee
+      ? `${nominee.nominationLine} See ActorRating community scores for ${source.actor.name} in ${source.movie.title}.`
+      : null) ??
     editorialDescription(source) ??
     `How do audiences really rate ${source.actor.name}'s performance in ${source.movie.title}? See community scores and decide for yourself.`
 

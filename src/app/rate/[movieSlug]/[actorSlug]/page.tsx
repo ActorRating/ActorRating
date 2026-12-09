@@ -20,8 +20,11 @@ import { syncEditorialCommunityNumbers } from '@/lib/editorial/sync-editorial-co
 import RatePageInternalLinksSection from '@/components/seo/RatePageInternalLinksSection'
 import PerformanceEditorialSection from '@/components/seo/PerformanceEditorialSection'
 import RatePageCrawlShell from '@/components/seo/RatePageCrawlShell'
+import { RatePageNomineeContext } from '@/components/seo/RatePageNomineeContext'
 import PlusReserveBanner from '@/components/plus/PlusReserveBanner'
 import RatePageClient from './RatePageClient'
+import { getNomineeAllowlistEntry } from '@/lib/awards/nominee-allowlist'
+import { hubBestPerformancesPath } from '@/lib/movie-best-performances/hub-allowlist'
 
 function toIsoDateSafe(value: string | Date | undefined): string {
   if (!value) return ''
@@ -299,6 +302,14 @@ export default async function RatePage({
     ? syncEditorialCommunityNumbers(editorial, plainCommunityStats)
     : null
 
+  const nomineeEntry = getNomineeAllowlistEntry(
+    canonicalMovieSeg,
+    canonicalActorSeg,
+  )
+  const nomineeHubPath = nomineeEntry
+    ? hubBestPerformancesPath(nomineeEntry.movieSlug)
+    : null
+
   return (
     <>
       <RatePageClient
@@ -319,6 +330,13 @@ export default async function RatePage({
           director={movieRow.director}
           communityStats={plainCommunityStats}
         />
+        {nomineeEntry ? (
+          <RatePageNomineeContext
+            entry={nomineeEntry}
+            character={character}
+            hubPath={nomineeHubPath}
+          />
+        ) : null}
         {editorialForRender ? (
           <PerformanceEditorialSection
             actorName={actorRow.name}
