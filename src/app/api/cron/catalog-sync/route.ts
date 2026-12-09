@@ -23,8 +23,9 @@ function cronEnabled(): boolean {
 }
 
 /**
- * Daily TMDB catalog sync: now-playing + upcoming + recent releases →
- * full cast ingest + filmography expand for new top-billed actors.
+ * Daily TMDB catalog sync: curated awards-film TMDB ids, then now-playing +
+ * upcoming + recent releases → full cast ingest + filmography expand for new
+ * top-billed actors.
  *
  * Coolify Scheduled Task (daily, e.g. 06:00 UTC):
  *   node scripts/run-catalog-sync-cron.js
@@ -32,6 +33,9 @@ function cronEnabled(): boolean {
  * Or:
  *   curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" \
  *     https://actorrating.com/api/cron/catalog-sync
+ *
+ * One-off for the four 2026 awards 404s before the next cron tick:
+ *   npx tsx scripts/ingest-awards-films-by-tmdb.ts
  */
 export async function POST(request: NextRequest) {
   if (!authorize(request)) {
