@@ -952,134 +952,6 @@ async function generatePriority(
   return urls.length > 0 ? 1 : 0
 }
 
-/**
- * Bulk actors shards (still written for reversibility; not listed in sitemap index).
- * Gate matches shared isEntityCatalogIndexable. lastmod = max(updatedAt, last rating).
- */
-async function generateActors(
-  outDir: string,
-  lastmods: Record<string, string>,
-): Promise<number> {
-  const writer = new ChunkWriter(outDir, "actors", lastmods)
-  let lastId = ""
-  let processed = 0
-
-  while (true) {
-    const rows = await prisma.$queryRaw<
-      Array<{ id: string; slug: string | null; updatedAt: Date; lastRatingAt: Date | null }>
-    >`
-      SELECT
-        a.id,
-        a.slug,
-        a."updatedAt",
-        (
-          SELECT MAX(r."updatedAt") FROM "Rating" r
-          INNER JOIN "Movie" m ON m.id = r."movieId" AND NOT m."isFeaturette"
-          WHERE r."actorId" = a.id
-        ) AS "lastRatingAt"
-      FROM "Actor" a
-      WHERE a.id > ${lastId}
-        AND (
-          EXISTS (
-            SELECT 1 FROM "Rating" r
-            INNER JOIN "Movie" m ON m.id = r."movieId" AND NOT m."isFeaturette"
-            WHERE r."actorId" = a.id
-          )
-          OR (
-            SELECT COUNT(*)::bigint FROM "Performance" p
-            INNER JOIN "Movie" m ON m.id = p."movieId" AND NOT m."isFeaturette"
-            WHERE p."actorId" = a.id
-          ) >= 5
-        )
-      ORDER BY a.id
-      LIMIT ${READ_BATCH}
-    `
-    if (rows.length === 0) break
-
-    for (const row of rows) {
-      writer.push({
-        url: `${BASE_URL}/actors/${row.slug ?? row.id}`,
-        lastModified: maxDate([row.lastRatingAt, row.updatedAt]) ?? row.updatedAt,
-        changeFrequency: "weekly",
-        priority: 0.8,
-      })
-    }
-
-    processed += rows.length
-    lastId = rows[rows.length - 1].id
-    console.log(`  actors: processed ${processed.toLocaleString()} rows...`)
-  }
-
-  const result = writer.finalize()
-  console.log(
-    `    → ${result.totalUrls} URLs across ${result.fileCount} file(s) (not advertised in sitemap index)`,
-  )
-  return result.fileCount
-}
-
-/**
- * Bulk movies shards (still written for reversibility; not listed in sitemap index).
- * Gate matches shared isEntityCatalogIndexable. lastmod = max(updatedAt, last rating).
- */
-async function generateMovies(
-  outDir: string,
-  lastmods: Record<string, string>,
-): Promise<number> {
-  const writer = new ChunkWriter(outDir, "movies", lastmods)
-  let lastId = ""
-  let processed = 0
-  let accepted = 0
-
-  while (true) {
-    const rows = await prisma.$queryRaw<
-      Array<{
-        id: string
-        slug: string | null
-        updatedAt: Date
-        title: string
-        genre: string | null
-        overview: string | null
-        lastRatingAt: Date | null
-      }>
-    >`
-      SELECT
-        m.id, m.slug, m."updatedAt", m.title, m.genre, m.overview,
-        (SELECT MAX(r."updatedAt") FROM "Rating" r WHERE r."movieId" = m.id) AS "lastRatingAt"
-      FROM "Movie" m
-      WHERE m.id > ${lastId}
-        AND NOT m."isFeaturette"
-        AND (
-          EXISTS (SELECT 1 FROM "Rating" r WHERE r."movieId" = m.id)
-          OR (SELECT COUNT(*)::bigint FROM "Performance" p WHERE p."movieId" = m.id) >= 5
-        )
-      ORDER BY m.id
-      LIMIT ${READ_BATCH}
-    `
-    if (rows.length === 0) break
-
-    for (const row of rows) {
-      if (!shouldIncludeMovie(row)) continue
-      writer.push({
-        url: `${BASE_URL}/movies/${row.slug ?? row.id}`,
-        lastModified: maxDate([row.lastRatingAt, row.updatedAt]) ?? row.updatedAt,
-        changeFrequency: "weekly",
-        priority: 0.8,
-      })
-      accepted++
-    }
-
-    processed += rows.length
-    lastId = rows[rows.length - 1].id
-    console.log(`  movies: processed ${processed.toLocaleString()} rows, accepted ${accepted.toLocaleString()}...`)
-  }
-
-  const result = writer.finalize()
-  console.log(
-    `    → ${result.totalUrls} URLs across ${result.fileCount} file(s) (not advertised in sitemap index)`,
-  )
-  return result.fileCount
-}
-
 type PairRow = { actorId: string; movieId: string; maxUpd: Date }
 
 /**
@@ -1503,8 +1375,9 @@ function validateGeneratedSet(outDir: string, hubSlugs: readonly string[]): void
   }
 
   const files = fs.readdirSync(outDir)
+  // actors-*.xml / movies-*.xml are retired — reject if present.
   const allowed =
-    /^(_manifest\.json|priority\.xml|static\.xml|(actors|movies|performances)-\d+\.xml)$/
+    /^(_manifest\.json|priority\.xml|static\.xml|performances-\d+\.xml)$/
   for (const f of files) {
     if (!allowed.test(f)) {
       throw new Error(`Unexpected file in sitemap output: ${f}`)
@@ -1583,8 +1456,14 @@ async function generateAllInto(outDir: string): Promise<void> {
     hubSlugs,
   )
   generateStatic(outDir, sitemapLastmods, activityFallback, hubSlugs)
-  const actorSitemapCount = await generateActors(outDir, sitemapLastmods)
-  const movieSitemapCount = await generateMovies(outDir, sitemapLastmods)
+  // Legacy actors-*.xml / movies-*.xml shards (~48k URLs) are retired: do not
+  // write them. Middleware + /sitemaps catch-all return 410 for those paths.
+  // Signed-in actors/movies remain in priority.xml.
+  const actorSitemapCount = 0
+  const movieSitemapCount = 0
+  console.log(
+    "  actors/movies: skipped legacy bulk shards (retired; HTTP 410 at /sitemaps/actors-N.xml and movies-N.xml)",
+  )
   const performanceSitemapCount = await generatePerformances(outDir, sitemapLastmods)
   const listSitemapCount = generateLists(outDir, sitemapLastmods)
   const storySitemapCount = await generateEditorial(
@@ -1643,8 +1522,11 @@ async function main(): Promise<void> {
     const hubSlugs = await listEnabledHubSlugs(prisma)
     const pr = await generatePriority(LIVE_DIR, sitemapLastmods, activityFallback, hubSlugs)
     generateStatic(LIVE_DIR, sitemapLastmods, activityFallback, hubSlugs)
-    const a = await generateActors(LIVE_DIR, sitemapLastmods)
-    const m = await generateMovies(LIVE_DIR, sitemapLastmods)
+    const a = 0
+    const m = 0
+    console.log(
+      "  actors/movies: skipped legacy bulk shards (retired; HTTP 410)",
+    )
     const p = await generatePerformances(LIVE_DIR, sitemapLastmods)
     const l = generateLists(LIVE_DIR, sitemapLastmods)
     const s = await generateEditorial(

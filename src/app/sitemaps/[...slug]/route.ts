@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import * as fs from 'fs'
 import * as path from 'path'
 import { loadAllStoriesAsync, loadAllNewsAsync } from '@/lib/editorial/load-editorial'
+import { isLegacyActorMovieSitemapShard } from '@/lib/seo/legacy-sitemap-shards'
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, '') || 'https://actorrating.com'
 
@@ -122,6 +123,18 @@ export async function GET(
     return new NextResponse('Not found', {
       status: 404,
       headers: { 'Cache-Control': 'no-store' },
+    })
+  }
+
+  // Legacy bulk shards (~48k URLs): permanently gone. Middleware also 410s these
+  // so public/ copies cannot shadow this handler.
+  if (isLegacyActorMovieSitemapShard(filename)) {
+    return new NextResponse('Gone', {
+      status: 410,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'public, max-age=0, s-maxage=86400',
+      },
     })
   }
 

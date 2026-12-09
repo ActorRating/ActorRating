@@ -53,7 +53,7 @@ describe("priority sitemap helpers", () => {
     expect(names.some((n) => n.startsWith("movies-"))).toBe(false)
   })
 
-  it("can re-advertise actor/movie shards when explicitly enabled (reversible)", () => {
+  it("never advertises retired actor/movie shards even if flag is set", () => {
     const names = listSitemapIndexFilenames({
       prioritySitemapCount: 1,
       performanceSitemapCount: 0,
@@ -61,12 +61,25 @@ describe("priority sitemap helpers", () => {
       movieSitemapCount: 1,
       advertiseActorMovieShards: true,
     })
-    expect(names).toEqual([
-      "priority.xml",
-      "actors-1.xml",
-      "movies-1.xml",
-      "static.xml",
-    ])
+    expect(names).toEqual(["priority.xml", "static.xml"])
+    expect(names.some((n) => n.startsWith("actors-"))).toBe(false)
+    expect(names.some((n) => n.startsWith("movies-"))).toBe(false)
+  })
+
+  it("catch-all and middleware retire legacy shards with 410", () => {
+    const catchall = fs.readFileSync(SITEMAPS_CATCHALL, "utf-8")
+    const middleware = fs.readFileSync(
+      path.join(REPO, "middleware.ts"),
+      "utf-8",
+    )
+    const script = fs.readFileSync(GENERATE_SCRIPT, "utf-8")
+    expect(catchall).toMatch(/isLegacyActorMovieSitemapShard/)
+    expect(catchall).toMatch(/status: 410/)
+    expect(middleware).toMatch(/isLegacyActorMovieSitemapPath/)
+    expect(middleware).toMatch(/status: 410/)
+    expect(script).toMatch(/skipped legacy bulk shards/)
+    expect(script).not.toMatch(/ChunkWriter\(outDir, ["']actors["']/)
+    expect(script).not.toMatch(/ChunkWriter\(outDir, ["']movies["']/)
   })
 
   it("reads max lastmod from urlset XML (not generation time)", () => {

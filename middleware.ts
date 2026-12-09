@@ -14,6 +14,7 @@ import {
   isPublicHtmlCachePath,
   SIGNED_IN_HTML_CACHE_CONTROL,
 } from "./src/lib/http/public-html-cache"
+import { isLegacyActorMovieSitemapPath } from "./src/lib/seo/legacy-sitemap-shards"
 
 const { auth } = NextAuth(authConfig)
 
@@ -45,9 +46,27 @@ function applyPublicHtmlCacheHeaders(
  * - Vary: Accept on negotiated HTML responses so caches do not mix Markdown/HTML
  * - Short s-maxage for anonymous lists/stories/hubs/rate HTML; signed-in stays no-store
  * - NextAuth `authorized` for protected routes (see `src/auth.config.ts`)
+ * - HTTP 410 for legacy /sitemaps/actors-N.xml and movies-N.xml (even if public/ still has files)
  */
 export default auth((req: NextRequest & { auth: unknown }) => {
   const path = req.nextUrl.pathname
+
+  // Legacy bulk shards: must run before static public/ files are served (middleware
+  // precedes public/). App Router catch-all also 410s as defense in depth.
+  if (isLegacyActorMovieSitemapPath(path)) {
+    return new NextResponse("Gone", {
+      status: 410,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "public, max-age=0, s-maxage=86400",
+      },
+    })
+  }
+  // Other sitemap XML: skip auth/markdown/html-cache work.
+  if (path.startsWith("/sitemaps/")) {
+    return NextResponse.next()
+  }
+
   if (path === "/auth/login" || path.startsWith("/auth/login/")) {
     // Public origin — req.url can be the internal bind address behind Traefik.
     return NextResponse.redirect(publicSiteUrl("/auth/signin"))
@@ -109,5 +128,7 @@ export default auth((req: NextRequest & { auth: unknown }) => {
 })
 
 export const config = {
-  matcher: ["/((?!_next|api|favicon\\.ico|sitemap\\.xml|sitemaps|robots\\.txt).*)"],
+  // Include /sitemaps/* so legacy actors-N / movies-N shards can 410 even when
+  // stale files remain under public/sitemaps/ (static files otherwise win).
+  matcher: ["/((?!_next|api|favicon\\.ico|sitemap\\.xml|robots\\.txt).*)"],
 }
