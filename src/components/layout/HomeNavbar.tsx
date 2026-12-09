@@ -16,6 +16,7 @@ const NAV_LINKS = [
   { label: 'Discover', href: '/discover' },
   { label: 'Leaderboard', href: '/leaderboard' },
   { label: 'Lists', href: '/lists' },
+  { label: 'Awards', href: '/awards' },
   { label: 'Forum', href: '/forum' },
   { label: 'Stories', href: '/stories' },
   { label: 'News', href: '/news' },

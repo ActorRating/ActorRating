@@ -99,6 +99,9 @@ export function Footer() {
               <Link href="/lists" className="text-sm text-[#666] hover:text-[#FFD700] transition-colors duration-200">
                 Lists
               </Link>
+              <Link href="/awards" className="text-sm text-[#666] hover:text-[#FFD700] transition-colors duration-200">
+                Awards
+              </Link>
               <Link href="/stories" className="text-sm text-[#666] hover:text-[#FFD700] transition-colors duration-200">
                 Stories
               </Link>
@@ -140,6 +143,9 @@ export function Footer() {
             <nav className="flex flex-col gap-3.5">
               <Link href="/about" className="text-sm text-[#666] hover:text-[#FFD700] transition-colors duration-200">
                 About
+              </Link>
+              <Link href="/awards" className="text-sm text-[#666] hover:text-[#FFD700] transition-colors duration-200">
+                Awards 2027
               </Link>
               <Link href="/methodology" className="text-sm text-[#666] hover:text-[#FFD700] transition-colors duration-200">
                 Methodology

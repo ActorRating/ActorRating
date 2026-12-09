@@ -163,12 +163,24 @@ export async function HomeTopRatedLinksSection() {
               Top-rated performances
             </h2>
             <TextLinkList items={hubs} />
-            <p className="mt-4 text-sm text-zinc-500">
+            <p className="mt-4 text-sm text-zinc-500 space-x-4">
               <Link
                 href="/methodology"
                 className="hover:text-[#FFD700] transition-colors underline-offset-4 hover:underline"
               >
                 How ActorRating scores work
+              </Link>
+              <Link
+                href="/awards"
+                className="hover:text-[#FFD700] transition-colors underline-offset-4 hover:underline"
+              >
+                2027 awards nominees
+              </Link>
+              <Link
+                href="/stats"
+                className="hover:text-[#FFD700] transition-colors underline-offset-4 hover:underline"
+              >
+                Stats
               </Link>
             </p>
           </div>
