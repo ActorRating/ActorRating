@@ -113,11 +113,11 @@ export async function enrichListEntries(
     const [systemPerf, anyPerf, ratings] = await Promise.all([
       prisma.performance.findFirst({
         where: { actorId: actor.id, movieId: movie.id, userId: SYSTEM_USER_ID },
-        select: { seededAggregateScore: true, tier: true },
+        select: { seededAggregateScore: true, tier: true, character: true },
       }),
       prisma.performance.findFirst({
         where: { actorId: actor.id, movieId: movie.id },
-        select: { seededAggregateScore: true, tier: true },
+        select: { seededAggregateScore: true, tier: true, character: true },
         orderBy: [{ order: "asc" }, { createdAt: "asc" }],
       }),
       prisma.rating.findMany({
@@ -146,6 +146,7 @@ export async function enrichListEntries(
       seededAggregateScore,
       communityRatingCount,
       tier,
+      character: perf?.character ?? null,
     })
 
     let warning: string | null = null

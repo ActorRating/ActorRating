@@ -18,8 +18,7 @@ import { PrismaClient } from "@prisma/client"
 import { isSelfOnlyCreditPair } from "../src/lib/non-rateable"
 import {
   isRatePageIndexable,
-  MIN_COMMUNITY_RATINGS_FOR_INDEX,
-  MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX,
+  pickIndexableCharacter,
 } from "../src/lib/rate-page-seo"
 import { isSitemapEligibleRateMovie } from "../src/lib/rate-page-sitemap-eligibility"
 
@@ -28,7 +27,7 @@ const SYSTEM_USER_ID = "uuid-from-auth-users"
 
 const prisma = new PrismaClient()
 
-const BUILD_ID = "canonical-tier-v2-2026-09-02"
+const BUILD_ID = "major-role-unique-content-v1-2026-12-09"
 
 type Row = {
   actorId: string
@@ -55,14 +54,7 @@ async function main() {
   console.log(`[list-indexable] buildId=${BUILD_ID}`)
 
   const rows = await prisma.$queryRaw<Row[]>`
-    WITH rated AS (
-      SELECT r."actorId", r."movieId", COUNT(*)::bigint AS "ratingCount"
-      FROM "Rating" r
-      WHERE r."userId" IS NOT NULL
-      GROUP BY r."actorId", r."movieId"
-      HAVING COUNT(*) >= ${MIN_COMMUNITY_RATINGS_FOR_INDEX}
-    ),
-    perf AS (
+    WITH perf AS (
       SELECT DISTINCT ON (p."actorId", p."movieId")
         p."actorId",
         p."movieId",
@@ -82,6 +74,8 @@ async function main() {
       INNER JOIN "Actor" a ON a.id = p."actorId"
       WHERE NOT m."isFeaturette"
         AND p.tier IN ('LEAD', 'SUPPORTING')
+        AND (m."releaseDate" IS NULL OR m."releaseDate" <= CURRENT_DATE)
+        AND m.year <= EXTRACT(YEAR FROM CURRENT_DATE)::int
       ORDER BY
         p."actorId",
         p."movieId",
@@ -96,10 +90,16 @@ async function main() {
         ARRAY_AGG(p.character) AS characters
       FROM "Performance" p
       GROUP BY p."actorId", p."movieId"
+    ),
+    rated AS (
+      SELECT r."actorId", r."movieId", COUNT(*)::bigint AS "ratingCount"
+      FROM "Rating" r
+      WHERE r."userId" IS NOT NULL
+      GROUP BY r."actorId", r."movieId"
     )
     SELECT
-      r."actorId",
-      r."movieId",
+      p."actorId",
+      p."movieId",
       p."actorSlug",
       p."movieSlug",
       p."actorName",
@@ -110,14 +110,14 @@ async function main() {
       p."isFeaturette",
       p."releaseDate",
       p.tier,
-      r."ratingCount",
+      COALESCE(r."ratingCount", 0::bigint) AS "ratingCount",
       p."indexingCohort",
       c.characters
-    FROM rated r
-    INNER JOIN perf p
-      ON p."actorId" = r."actorId" AND p."movieId" = r."movieId"
+    FROM perf p
     LEFT JOIN chars c
-      ON c."actorId" = r."actorId" AND c."movieId" = r."movieId"
+      ON c."actorId" = p."actorId" AND c."movieId" = p."movieId"
+    LEFT JOIN rated r
+      ON r."actorId" = p."actorId" AND r."movieId" = p."movieId"
   `
 
   const eligible: string[] = []
@@ -160,6 +160,7 @@ async function main() {
         seededAggregateScore: null,
         communityRatingCount: Number(row.ratingCount),
         tier: row.tier,
+        character: pickIndexableCharacter(row.characters ?? []),
       })
     ) {
       skippedGate += 1
@@ -170,38 +171,33 @@ async function main() {
 
   eligible.sort()
   console.log(`Eligible sitemap performance URLs: ${eligible.length}`)
-  console.log(`  (raw ≥${MIN_COMMUNITY_RATINGS_FOR_INDEX} LEAD/SUPPORTING pairs: ${rows.length})`)
+  console.log(`  (raw LEAD/SUPPORTING pairs scanned: ${rows.length})`)
   console.log(`  skipped movie filter: ${skippedMovie}`)
-  console.log(`  skipped self/archive credit: ${skippedSelf}`)
-  console.log(`  skipped indexability: ${skippedGate}`)
-  if (selfSamples.length > 0) {
-    console.log(`  self/archive samples:`)
+  console.log(`  skipped self/archive: ${skippedSelf}`)
+  console.log(`  skipped indexability gate: ${skippedGate}`)
+  if (selfSamples.length) {
+    console.log("  self/archive samples:")
     for (const s of selfSamples) console.log(`    - ${s}`)
   }
 
   if (missingFromUrl) {
-    const xml = await fetch(missingFromUrl).then((r) => r.text())
-    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => {
-      try {
-        return new URL(m[1]).pathname
-      } catch {
-        return m[1]
-      }
-    })
-    const inSitemap = new Set(locs)
-    const missing = eligible.filter((h) => !inSitemap.has(h))
-    const extra = locs.filter((h) => h.startsWith("/rate/") && !eligible.includes(h))
-    console.log(`\nCompared to ${missingFromUrl} (${locs.length} locs)`)
-    console.log(`Missing from live sitemap: ${missing.length}`)
+    const res = await fetch(missingFromUrl)
+    const xml = await res.text()
+    const listed = new Set(
+      [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => {
+        try {
+          return new URL(m[1]).pathname
+        } catch {
+          return m[1]
+        }
+      }),
+    )
+    const missing = eligible.filter((h) => !listed.has(h))
+    console.log(`Missing from ${missingFromUrl}: ${missing.length}`)
     for (const h of missing.slice(0, 50)) console.log(`  ${h}`)
-    if (missing.length > 50) console.log(`  … +${missing.length - 50} more`)
-    if (extra.length > 0) {
-      console.log(`In sitemap but not eligible by this query: ${extra.length}`)
-      for (const h of extra.slice(0, 20)) console.log(`  ${h}`)
-    }
   } else {
-    for (const h of eligible.slice(0, 20)) console.log(`  ${h}`)
-    if (eligible.length > 20) console.log(`  … +${eligible.length - 20} more`)
+    for (const h of eligible.slice(0, 30)) console.log(`  ${h}`)
+    if (eligible.length > 30) console.log(`  … +${eligible.length - 30} more`)
   }
 }
 
@@ -210,4 +206,6 @@ main()
     console.error(e)
     process.exit(1)
   })
-  .finally(() => prisma.$disconnect())
+  .finally(async () => {
+    await prisma.$disconnect()
+  })

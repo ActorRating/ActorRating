@@ -24,6 +24,7 @@ type CandidateRow = {
   seeded: number | null
   editorialStatus: string | null
   ratingCount: number
+  character: string | null
 }
 
 /**
@@ -80,7 +81,8 @@ export async function listEditorialGenerationQueue(
       p.tier::text AS tier,
       p."seededAggregateScore"::float AS seeded,
       e.status::text AS "editorialStatus",
-      0::int AS "ratingCount"
+      0::int AS "ratingCount",
+      p.character AS character
     FROM "Performance" p
     INNER JOIN "Actor" a ON a.id = p."actorId"
     INNER JOIN "Movie" m ON m.id = p."movieId"
@@ -112,7 +114,8 @@ export async function listEditorialGenerationQueue(
           p.tier::text AS tier,
           p."seededAggregateScore"::float AS seeded,
           e.status::text AS "editorialStatus",
-          rc.cnt::int AS "ratingCount"
+          rc.cnt::int AS "ratingCount",
+          p.character AS character
         FROM (
           SELECT r."actorId", r."movieId", COUNT(*)::int AS cnt
           FROM "Rating" r
@@ -150,7 +153,8 @@ export async function listEditorialGenerationQueue(
           p.tier::text AS tier,
           p."seededAggregateScore"::float AS seeded,
           e.status::text AS "editorialStatus",
-          rc.cnt::int AS "ratingCount"
+          rc.cnt::int AS "ratingCount",
+          p.character AS character
         FROM (
           SELECT r."actorId", r."movieId", COUNT(*)::int AS cnt
           FROM "Rating" r
@@ -218,6 +222,7 @@ export async function listEditorialGenerationQueue(
         seededAggregateScore: row.seeded,
         communityRatingCount: row.ratingCount,
         tier: row.tier,
+        character: row.character,
       })
     ) {
       continue

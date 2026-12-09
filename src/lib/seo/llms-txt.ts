@@ -132,7 +132,7 @@ export function buildLlmsTxt(input: LlmsTxtInput): string {
     "",
     "## Indexability (honest summary)",
     "",
-    "- Not every `/rate/...` URL is indexable. Indexable rate pages generally require an eligible role tier, a non-featurette title, and enough signed-in community ratings (see site `robots` meta / rate-page gate).",
+    "- Not every `/rate/...` URL is indexable. Indexable rate pages generally require a non-MINOR role tier, a non-featurette title, and a named role/character (unique content). Signed-in rating count gates the public community score display, not indexing (see site `robots` meta / rate-page gate).",
     "- `/admin`, `/api`, `/auth`, `/dashboard`, `/profile`, `/search`, and similar product surfaces are disallowed or noindex.",
     "",
     "## Key pages",

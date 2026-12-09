@@ -30,6 +30,7 @@ type Row = {
   seeded: number | null
   cohort: number
   ratingCount: number
+  character: string | null
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -75,7 +76,8 @@ export default async function CraftLeaderboardPage({ params }: Props) {
       (
         SELECT COUNT(*)::int FROM "Rating" r2
         WHERE r2."actorId" = p."actorId" AND r2."movieId" = p."movieId" AND r2."userId" IS NOT NULL
-      ) AS "ratingCount"
+      ) AS "ratingCount",
+      p.character AS character
     FROM "Performance" p
     INNER JOIN "Actor" a ON a.id = p."actorId"
     INNER JOIN "Movie" m ON m.id = p."movieId"
@@ -105,6 +107,7 @@ export default async function CraftLeaderboardPage({ params }: Props) {
         seededAggregateScore: row.seeded,
         communityRatingCount: row.ratingCount,
         tier: row.tier,
+        character: row.character,
       }),
     )
     .slice(0, 40)

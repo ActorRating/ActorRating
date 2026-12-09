@@ -23,16 +23,17 @@ describe("shared indexable helpers", () => {
     expect(isHubPageIndexable(false)).toBe(false)
   })
 
-  it("rate pages defer to isRatePageIndexable (≥3 signed-in, non-MINOR)", () => {
+  it("rate pages defer to isRatePageIndexable (non-MINOR + named role)", () => {
     const base = {
       movieSlug: "heat-1995",
       movieTitle: "Heat",
       indexingCohort: 1,
       seededAggregateScore: null as number | null,
       tier: "LEAD",
+      character: "Neil McCauley",
       ssrUniqueTextCharCount: MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX,
     }
-    expect(isIndexableRatePage({ ...base, communityRatingCount: 2 })).toBe(false)
+    expect(isIndexableRatePage({ ...base, communityRatingCount: 0 })).toBe(true)
     expect(isIndexableRatePage({ ...base, communityRatingCount: 3 })).toBe(true)
     expect(
       isIndexableRatePage({ ...base, communityRatingCount: 5, tier: "MINOR" }),
@@ -41,9 +42,9 @@ describe("shared indexable helpers", () => {
       isIndexableRatePage({
         ...base,
         communityRatingCount: 5,
-        ssrUniqueTextCharCount: 350,
+        character: null,
       }),
-    ).toBe(true)
+    ).toBe(false)
   })
 
   it("priority rate URLs: resolvable, indexable, and not already in performances sitemap", () => {

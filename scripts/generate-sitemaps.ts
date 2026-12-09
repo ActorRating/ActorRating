@@ -24,8 +24,8 @@ import {
   isRatePageIndexable,
   isRatePageHttpResolvable,
   measureRatePageEditorialTextChars,
-  MIN_COMMUNITY_RATINGS_FOR_INDEX,
-  MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX,
+  pickIndexableCharacter,
+  type RatePageIndexabilityInput,
 } from "../src/lib/rate-page-seo"
 import { pickCanonicalPerformanceSeoMeta } from "../src/lib/rate-page-canonical-perf"
 import { isSitemapEligibleRateMovie } from "../src/lib/rate-page-sitemap-eligibility"
@@ -44,7 +44,7 @@ import {
  * Bump when sitemap indexability logic changes — printed at gen start so
  * production logs prove which build is running (independent of Coolify env).
  */
-const SITEMAP_BUILD_ID = "data-driven-hubs-v2-2026-12-07"
+const SITEMAP_BUILD_ID = "major-role-unique-content-v1-2026-12-09"
 
 /**
  * Served by `src/app/sitemaps/[...slug]/route.ts` (force-dynamic).
@@ -86,27 +86,13 @@ function deployFingerprint(): string {
   return `buildId=${SITEMAP_BUILD_ID} commit=${commit.slice(0, 12)}`
 }
 
-function indexabilitySkipReason(input: {
-  movieSlug: string | null | undefined
-  movieTitle: string | null | undefined
-  communityRatingCount: number
-  tier: string | null | undefined
-  ssrUniqueTextCharCount?: number
-}): string {
+function indexabilitySkipReason(input: RatePageIndexabilityInput): string {
   if (!input.movieTitle?.trim()) return "malformed_empty_title"
   const slug = (input.movieSlug ?? "").trim()
   if (slug && /^-\d{4}(-[a-z0-9]+)?$/i.test(slug)) return "malformed_slug"
   if (!input.tier) return "tier_null"
   if (input.tier === "MINOR") return "tier_MINOR"
-  if (input.communityRatingCount < MIN_COMMUNITY_RATINGS_FOR_INDEX) {
-    return `signed_in_count=${input.communityRatingCount}<${MIN_COMMUNITY_RATINGS_FOR_INDEX}`
-  }
-  if (
-    typeof input.ssrUniqueTextCharCount === "number" &&
-    input.ssrUniqueTextCharCount < MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX
-  ) {
-    return `ssr_chars=${input.ssrUniqueTextCharCount}<${MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX}`
-  }
+  if (!pickIndexableCharacter([input.character])) return "thin_no_character"
   return "unknown"
 }
 
@@ -909,6 +895,7 @@ async function generatePriority(
         seededAggregateScore: meta.seededAggregateScore,
         communityRatingCount,
         tier: meta.tier,
+        character: pickIndexableCharacter(meta.characters),
         ssrUniqueTextCharCount,
       })
       const listedInPerformancesSitemap =
@@ -1084,7 +1071,7 @@ type PairRow = { actorId: string; movieId: string; maxUpd: Date }
 
 /**
  * Indexable rate URLs only (aligned with isRatePageIndexable + admin canonical tier):
- * - pairs with ≥3 signed-in Ratings, ~800+ chars published editorial, LEAD/SUPPORTING
+ * - LEAD/SUPPORTING pairs with a named role/character (unique-content gate)
  * - plus curated homepage/performances targets (still subject to movie filters)
  * - never Self/archive-only credits (those 404 on /rate)
  *
@@ -1139,13 +1126,14 @@ async function generatePerformances(
       curatedSkippedSelf += 1
       continue
     }
-    const idxInput = {
+    const idxInput: RatePageIndexabilityInput = {
       movieSlug: c.movie.slug,
       movieTitle: c.movie.title,
       indexingCohort: c.movie.indexingCohort,
       seededAggregateScore: c.seededAggregateScore,
       communityRatingCount: c.communityRatingCount,
       tier: c.tier,
+      character: pickIndexableCharacter(c.characters),
       ssrUniqueTextCharCount: c.ssrUniqueTextCharCount,
     }
     if (!isRatePageIndexable(idxInput)) {
@@ -1174,23 +1162,18 @@ async function generatePerformances(
   let bulkAlreadySeen = 0
 
   while (true) {
+    // Bulk set: LEAD/SUPPORTING Performance pairs (unique-content indexability),
+    // not the former ≥3 signed-in rating gate.
     const pairs = await prisma.$queryRaw<PairRow[]>`
       SELECT "actorId", "movieId", "maxUpd"
       FROM (
-        SELECT r."actorId", r."movieId", MAX(r."updatedAt") AS "maxUpd"
-        FROM "Rating" r
-        INNER JOIN "Movie" m ON m.id = r."movieId" AND NOT m."isFeaturette"
-        WHERE r."userId" IS NOT NULL
+        SELECT p."actorId", p."movieId", MAX(p."updatedAt") AS "maxUpd"
+        FROM "Performance" p
+        INNER JOIN "Movie" m ON m.id = p."movieId" AND NOT m."isFeaturette"
+        WHERE p.tier IN ('LEAD', 'SUPPORTING')
           AND (m."releaseDate" IS NULL OR m."releaseDate" <= CURRENT_DATE)
           AND m.year <= EXTRACT(YEAR FROM CURRENT_DATE)::int
-          AND EXISTS (
-          SELECT 1 FROM "Performance" p
-          WHERE p."actorId" = r."actorId"
-            AND p."movieId" = r."movieId"
-            AND p.tier IN ('LEAD', 'SUPPORTING')
-        )
-        GROUP BY r."actorId", r."movieId"
-        HAVING COUNT(*) >= ${MIN_COMMUNITY_RATINGS_FOR_INDEX}
+        GROUP BY p."actorId", p."movieId"
       ) t
       WHERE (
         ${lastActorId} = '' AND ${lastMovieId} = ''
@@ -1310,13 +1293,14 @@ async function generatePerformances(
       }
       const ratingCount = ratingCountMap.get(key) ?? 0
       const ssrUniqueTextCharCount = ssrCharsFromEditorial(editorialMap.get(key))
-      const idxInput = {
+      const idxInput: RatePageIndexabilityInput = {
         movieSlug: movie.slug,
         movieTitle: movie.title,
         indexingCohort: movie.indexingCohort,
         seededAggregateScore: perfMeta?.seededAggregateScore ?? null,
         communityRatingCount: ratingCount,
         tier: perfMeta?.tier ?? null,
+        character: pickIndexableCharacter(perfMeta?.characters ?? []),
         ssrUniqueTextCharCount,
       }
       if (!isRatePageIndexable(idxInput)) {
@@ -1343,7 +1327,7 @@ async function generatePerformances(
     lastActorId = tail.actorId
     lastMovieId = tail.movieId
     console.log(
-      `  performances: processed ${processed.toLocaleString()} ≥${MIN_COMMUNITY_RATINGS_FOR_INDEX} signed-in LEAD/SUPPORTING pairs, unique URLs ${seen.size.toLocaleString()}...`,
+      `  performances: processed ${processed.toLocaleString()} LEAD/SUPPORTING pairs, unique URLs ${seen.size.toLocaleString()}...`,
     )
   }
 

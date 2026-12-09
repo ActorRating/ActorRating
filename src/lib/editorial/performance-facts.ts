@@ -120,6 +120,7 @@ export async function buildPerformanceFactsPack(
       seededAggregateScore: perf.seededAggregateScore,
       communityRatingCount: ratingCount,
       tier: perf.tier,
+      character: perf.character,
     })
   ) {
     return null

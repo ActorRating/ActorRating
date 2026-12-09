@@ -15,9 +15,11 @@ import {
 } from '@/lib/non-rateable'
 import { isMovieComingSoon } from '@/lib/movie-release'
 import { getRatePageInternalLinks } from '@/lib/rate-page-internal-links'
+import { loadRatePageUniqueContent } from '@/lib/rate-page-unique-content'
 import { getCommunityStatsForPair } from '@/lib/ratings/community-stats'
 import { syncEditorialCommunityNumbers } from '@/lib/editorial/sync-editorial-community-numbers'
 import RatePageInternalLinksSection from '@/components/seo/RatePageInternalLinksSection'
+import RatePageUniqueContentSection from '@/components/seo/RatePageUniqueContentSection'
 import PerformanceEditorialSection from '@/components/seo/PerformanceEditorialSection'
 import RatePageCrawlShell from '@/components/seo/RatePageCrawlShell'
 import PlusReserveBanner from '@/components/plus/PlusReserveBanner'
@@ -229,6 +231,7 @@ export default async function RatePage({
   const plainActor = JSON.parse(JSON.stringify(initialActor))
 
   let internalLinks = null
+  let uniqueContent = null as Awaited<ReturnType<typeof loadRatePageUniqueContent>> | null
   let editorial = null as null | {
     overview: string
     scoreAnalysis: string
@@ -241,6 +244,21 @@ export default async function RatePage({
     communityStats = await getCommunityStatsForPair(prisma, actorRow.id, movieRow.id)
   } catch (err) {
     console.error('Rate page community stats failed:', err)
+  }
+  try {
+    uniqueContent = await loadRatePageUniqueContent(prisma, {
+      actorId: actorRow.id,
+      movieId: movieRow.id,
+      actorName: actorRow.name,
+      actorSlug: actorRow.slug,
+      movieTitle: movieRow.title,
+      movieSlug: movieRow.slug,
+      movieYear: movieRow.year,
+      director: movieRow.director,
+      character,
+    })
+  } catch (err) {
+    console.error('Rate page unique content failed:', err)
   }
   try {
     internalLinks = await getRatePageInternalLinks(prisma, {
@@ -319,6 +337,12 @@ export default async function RatePage({
           director={movieRow.director}
           communityStats={plainCommunityStats}
         />
+        {uniqueContent ? (
+          <RatePageUniqueContentSection
+            actorName={actorRow.name}
+            content={uniqueContent}
+          />
+        ) : null}
         {editorialForRender ? (
           <PerformanceEditorialSection
             actorName={actorRow.name}

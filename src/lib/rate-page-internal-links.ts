@@ -92,6 +92,7 @@ type ScoreRow = {
   seeded: number | null
   cohort: number
   ratingCount: number
+  character: string | null
 }
 
 function toLink(row: ScoreRow, subtitle: string): SeoLinkItem {
@@ -111,6 +112,7 @@ function keepIndexable(rows: ScoreRow[]) {
       seededAggregateScore: row.seeded,
       communityRatingCount: row.ratingCount,
       tier: row.tier,
+      character: row.character,
     }),
   )
 }
@@ -145,7 +147,8 @@ async function topByDimension(
       (
         SELECT COUNT(*)::int FROM "Rating" r2
         WHERE r2."actorId" = p."actorId" AND r2."movieId" = p."movieId" AND r2."userId" IS NOT NULL
-      ) AS "ratingCount"
+      ) AS "ratingCount",
+      p.character AS character
     FROM "Performance" p
     INNER JOIN "Actor" a ON a.id = p."actorId"
     INNER JOIN "Movie" m ON m.id = p."movieId"
@@ -247,6 +250,7 @@ export async function getRatePageInternalLinks(
     take: 12,
     select: {
       tier: true,
+      character: true,
       seededAggregateScore: true,
       actor: { select: { id: true, name: true, slug: true } },
       movie: {
@@ -285,6 +289,7 @@ export async function getRatePageInternalLinks(
         seededAggregateScore: row.seededAggregateScore,
         communityRatingCount: count,
         tier: row.tier,
+        character: row.character,
       })
     ) {
       continue
@@ -325,7 +330,8 @@ export async function getRatePageInternalLinks(
       (
         SELECT COUNT(*)::int FROM "Rating" r2
         WHERE r2."actorId" = p."actorId" AND r2."movieId" = p."movieId" AND r2."userId" IS NOT NULL
-      ) AS "ratingCount"
+      ) AS "ratingCount",
+      p.character AS character
     FROM "Performance" p
     INNER JOIN "Actor" a ON a.id = p."actorId"
     INNER JOIN "Movie" m ON m.id = p."movieId"

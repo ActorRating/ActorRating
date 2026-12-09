@@ -103,7 +103,7 @@ export function filterIndexablePerformanceLinks(
 function mapPerfRow(row: PerfRow): TopRatedPerformanceLink {
   const communityRatingCount = toInt(row.communityRatingCount)
   const signedInCount = toInt(row.signedInCount)
-  // Index gate uses signed-in count; SSR text length is enforced in metadata/sitemaps.
+  // Index gate: non-MINOR + named role (unique content). Rating count is display-only.
   const indexable = isRatePageIndexable({
     movieSlug: row.movieSlug,
     movieTitle: row.movieTitle,
@@ -111,6 +111,7 @@ function mapPerfRow(row: PerfRow): TopRatedPerformanceLink {
     seededAggregateScore: null,
     communityRatingCount: signedInCount,
     tier: row.tier,
+    character: row.character,
   })
   const actor = {
     id: row.actorId,

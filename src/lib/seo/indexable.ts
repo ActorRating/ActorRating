@@ -22,6 +22,8 @@ export {
   MIN_COMMUNITY_RATINGS_FOR_INDEX,
   MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX,
   isMalformedMovieForSeo,
+  hasIndexableRoleCharacter,
+  pickIndexableCharacter,
   type RatePageIndexabilityInput,
   type RatePageResolvableInput,
 } from "@/lib/rate-page-seo"

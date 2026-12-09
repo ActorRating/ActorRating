@@ -3,10 +3,10 @@ import Link from "next/link"
 import { HomeLayout } from "@/components/layout"
 import { breadcrumbJsonLd } from "@/lib/seo/breadcrumb-jsonld"
 import { BAYESIAN_M, BAYESIAN_PRIOR_FALLBACK } from "@/lib/movie-best-performances/ranking"
-import { MIN_COMMUNITY_RATINGS_FOR_INDEX } from "@/lib/rate-page-seo"
 import {
   COMMUNITY_CRITERION_LABELS,
   COMMUNITY_STAT_FIELDS,
+  MIN_SIGNED_IN_RATINGS_FOR_PUBLIC_SCORE,
 } from "@/lib/ratings/community-stats"
 import { pageSocial } from "@/lib/seo/social"
 
@@ -149,14 +149,16 @@ export default function MethodologyPage() {
             <section className="space-y-4 mb-12">
               <h2 className="text-xl font-semibold text-[#FFD700]">Indexable rate pages</h2>
               <p className="text-white/80 leading-relaxed">
-                A <code className="text-sm">/rate/...</code> page is treated as indexable only when
-                the role is not MINOR, the movie is not a malformed/featurette junk title, and the
-                pair has at least{" "}
+                A <code className="text-sm">/rate/...</code> page is treated as indexable when the
+                role is not MINOR (LEAD or SUPPORTING), the movie is not a malformed/featurette junk
+                title, and the page has real unique content: a named role/character credit plus film
+                context. When data exists we also show awards/nominations, the actor&apos;s other
+                rated roles, and a link to the film&apos;s best-performances hub. Thin or MINOR
+                credits stay rateable but noindex. Public community score display still requires{" "}
                 <strong className="text-white">
-                  {MIN_COMMUNITY_RATINGS_FOR_INDEX} signed-in ratings
+                  {MIN_SIGNED_IN_RATINGS_FOR_PUBLIC_SCORE} signed-in ratings
                 </strong>{" "}
-                (same signed-in count as the community-stats API). Thin rating forms stay rateable
-                but noindex until that gate passes.
+                — that gate is separate from search indexing.
               </p>
             </section>
 

@@ -271,6 +271,7 @@ async function validateOne(c: Candidate) {
     seededAggregateScore: seeded,
     communityRatingCount,
     tier: perf.tier,
+    character: perf.character,
   })
 
   let status: RowStatus = "OK"

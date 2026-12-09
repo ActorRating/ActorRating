@@ -2,7 +2,10 @@ import { TWITTER_CREATOR } from "@/lib/seo/social"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
 import { isRatePageIndexable } from "@/lib/seo/indexable"
-import { pickCanonicalPerformanceSeoMeta } from "@/lib/rate-page-canonical-perf"
+import {
+  pickCanonicalPerformanceSeoMeta,
+} from "@/lib/rate-page-canonical-perf"
+import { pickIndexableCharacter } from "@/lib/rate-page-seo"
 import { getCommunityStatsForPair } from "@/lib/ratings/community-stats"
 import { siteOgImageMeta } from "@/lib/seo/og-site-url"
 
@@ -44,6 +47,8 @@ export type RatePageMetadataSource = {
   /** Signed-in Rating count (userId not null). */
   communityRatingCount: number
   tier: string | null
+  /** Canonical character credit for unique-content indexability. */
+  character: string | null
   seededAggregateScore: number | null
   editorialOverview: string | null
   editorialScoreAnalysis: string | null
@@ -81,6 +86,7 @@ export function buildRatePageMetadata(source: RatePageMetadataSource): Metadata 
     seededAggregateScore: source.seededAggregateScore,
     communityRatingCount: source.communityRatingCount,
     tier: source.tier,
+    character: source.character,
   })
   const robots = indexable ? undefined : ({ index: false as const, follow: true as const })
 
@@ -195,6 +201,7 @@ export async function loadRatePageForMetadata(
     movie,
     communityRatingCount: communityStats.count,
     tier: seo.tier,
+    character: pickIndexableCharacter(seo.characters),
     seededAggregateScore: seo.seededAggregateScore,
     editorialOverview: editorial?.overview ?? null,
     editorialScoreAnalysis: editorial?.scoreAnalysis ?? null,

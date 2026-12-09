@@ -10,7 +10,7 @@ import fs from "fs"
 import path from "path"
 import matter from "gray-matter"
 import { BAYESIAN_M, BAYESIAN_PRIOR_FALLBACK } from "@/lib/movie-best-performances/ranking"
-import { MIN_COMMUNITY_RATINGS_FOR_INDEX } from "@/lib/rate-page-seo"
+import { MIN_SIGNED_IN_RATINGS_FOR_PUBLIC_SCORE } from "@/lib/ratings/community-stats"
 import {
   COMMUNITY_CRITERION_LABELS,
   COMMUNITY_STAT_FIELDS,
@@ -187,7 +187,7 @@ export function renderMethodologyMarkdown(): string {
     "",
     "## Indexable rate pages",
     "",
-    `A \`/rate/...\` page is treated as indexable only when the role is not MINOR, the movie is not a malformed/featurette junk title, and the pair has at least **${MIN_COMMUNITY_RATINGS_FOR_INDEX} signed-in ratings** (same count as the community-stats API). Performances with fewer ratings may not appear in search engines yet, but can still be rated and viewed on the site.`,
+    `A \`/rate/...\` page is treated as indexable when the role is not MINOR (LEAD/SUPPORTING), the movie is not a malformed/featurette junk title, and the page has real unique content: a named role/character plus film context (awards, other rated roles, and best-performances hub links appear when data exists). Thin/MINOR pages stay rateable but noindex. Public community score display still requires **${MIN_SIGNED_IN_RATINGS_FOR_PUBLIC_SCORE} signed-in ratings** — separate from indexing.`,
     "",
     "## TMDB",
     "",

@@ -1,9 +1,11 @@
 import {
+  hasIndexableRoleCharacter,
   isRatePageIndexable,
   isRatePageHttpResolvable,
   measureRatePageEditorialTextChars,
   MIN_COMMUNITY_RATINGS_FOR_INDEX,
   MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX,
+  pickIndexableCharacter,
 } from "../rate-page-seo"
 
 const base = {
@@ -12,43 +14,56 @@ const base = {
   indexingCohort: 1,
   seededAggregateScore: 8.5,
   tier: "LEAD",
+  character: "Bruce Wayne / Batman",
   ssrUniqueTextCharCount: MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX,
 }
 
 describe("isRatePageIndexable", () => {
-  it("requires at least three signed-in ratings", () => {
+  it("indexes non-MINOR roles with a named character regardless of rating count", () => {
     expect(MIN_COMMUNITY_RATINGS_FOR_INDEX).toBe(3)
-    expect(isRatePageIndexable({ ...base, communityRatingCount: 0 })).toBe(false)
-    expect(isRatePageIndexable({ ...base, communityRatingCount: 1 })).toBe(false)
-    expect(isRatePageIndexable({ ...base, communityRatingCount: 2 })).toBe(false)
+    expect(isRatePageIndexable({ ...base, communityRatingCount: 0 })).toBe(true)
+    expect(isRatePageIndexable({ ...base, communityRatingCount: 1 })).toBe(true)
     expect(isRatePageIndexable({ ...base, communityRatingCount: 3 })).toBe(true)
   })
 
-  it("does not require editorial SSR text once the signed-in count gate passes", () => {
+  it("does not require editorial SSR text once unique content is present", () => {
     expect(MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX).toBe(800)
     expect(
       isRatePageIndexable({
         ...base,
-        communityRatingCount: 5,
+        communityRatingCount: 0,
         ssrUniqueTextCharCount: 350,
       }),
     ).toBe(true)
     expect(
       isRatePageIndexable({
         ...base,
-        communityRatingCount: 5,
+        communityRatingCount: 0,
         ssrUniqueTextCharCount: undefined,
       }),
     ).toBe(true)
   })
 
-  it("does not index seeded-only pages without enough signed-in ratings", () => {
+  it("keeps thin credits noindex (no usable character)", () => {
     expect(
       isRatePageIndexable({
         ...base,
-        communityRatingCount: 0,
-        seededAggregateScore: 9.1,
-        indexingCohort: 1,
+        communityRatingCount: 5,
+        character: null,
+      }),
+    ).toBe(false)
+    expect(
+      isRatePageIndexable({
+        ...base,
+        communityRatingCount: 5,
+        character: "Unknown",
+      }),
+    ).toBe(false)
+    expect(
+      isRatePageIndexable({
+        ...base,
+        communityRatingCount: 5,
+        character: "Self",
       }),
     ).toBe(false)
   })
@@ -63,6 +78,14 @@ describe("isRatePageIndexable", () => {
         movieTitle: "Untitled",
       }),
     ).toBe(false)
+  })
+})
+
+describe("pickIndexableCharacter / hasIndexableRoleCharacter", () => {
+  it("skips empty, Unknown, and Self credits", () => {
+    expect(pickIndexableCharacter([null, "", "Unknown", "Self", "Arthur"])).toBe("Arthur")
+    expect(hasIndexableRoleCharacter("Arthur")).toBe(true)
+    expect(hasIndexableRoleCharacter("Self - Archive Footage")).toBe(false)
   })
 })
 

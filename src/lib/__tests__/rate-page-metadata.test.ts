@@ -61,6 +61,7 @@ function source(overrides: Partial<RatePageMetadataSource> = {}): RatePageMetada
     movie,
     communityRatingCount: 4,
     tier: "LEAD",
+    character: "Vito Corleone",
     seededAggregateScore: 9.2,
     editorialOverview: longEditorialOverview,
     editorialScoreAnalysis: longEditorialRest,
@@ -177,20 +178,28 @@ describe("rate page metadata", () => {
     expect(metadata.alternates).toBeUndefined()
   })
 
-  it("noindexes a real performance that has fewer than three signed-in ratings", () => {
-    const metadata = buildRatePageMetadata(source({ communityRatingCount: 2 }))
+  it("indexes a major-role performance with a named character even with few ratings", () => {
+    const metadata = buildRatePageMetadata(source({ communityRatingCount: 0 }))
 
     expect(metadata.title).toBe("Rate Marlon Brando in The Godfather (1972)")
-    expect(metadata.robots).toEqual({ index: false, follow: true })
+    expect(metadata.robots).toBeUndefined()
     expect(metadata.alternates).toEqual({
       canonical: "https://actorrating.com/rate/the-godfather-1972/marlon-brando",
     })
   })
 
-  it("indexes pages with enough signed-in ratings even without editorial text", () => {
+  it("noindexes a thin major-role credit without a usable character", () => {
+    const metadata = buildRatePageMetadata(
+      source({ communityRatingCount: 5, character: null }),
+    )
+
+    expect(metadata.robots).toEqual({ index: false, follow: true })
+  })
+
+  it("indexes pages with unique content even without editorial text", () => {
     const metadata = buildRatePageMetadata(
       source({
-        communityRatingCount: 5,
+        communityRatingCount: 0,
         editorialPublished: false,
         editorialOverview: null,
         editorialWordCount: 0,

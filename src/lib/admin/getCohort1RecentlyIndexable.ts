@@ -7,6 +7,7 @@ import {
   isMalformedMovieForSeo,
   isRatePageIndexable,
   MIN_COMMUNITY_RATINGS_FOR_INDEX,
+  pickIndexableCharacter,
 } from "@/lib/rate-page-seo"
 import { isSitemapEligibleRateMovie } from "@/lib/rate-page-sitemap-eligibility"
 
@@ -196,6 +197,7 @@ export async function getCohort1RecentlyCrossedIndexable(options?: {
           seededAggregateScore: null,
           communityRatingCount: ratingCount,
           tier: row.tier,
+          character: pickIndexableCharacter(row.characters ?? []),
         })
 
       const movieSeg = movieSlug || row.movieId
