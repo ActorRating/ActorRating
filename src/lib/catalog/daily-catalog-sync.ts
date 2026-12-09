@@ -7,6 +7,7 @@ import {
 import { isAdultContentMovie } from "@/lib/adult-content-filter"
 import { matchesFeaturetteTitle } from "@/lib/non-rateable"
 import { isJokePerformance } from "@/lib/joke-performance-filter"
+import { AWARDS_FILM_TMDB_ENTRIES } from "@/lib/catalog/awards-film-tmdb-ids"
 import {
   fetchTmdbNowPlaying,
   fetchTmdbUpcoming,
@@ -20,7 +21,7 @@ export type CatalogSyncMovieResult = {
   title: string
   status: "added" | "synced" | "skipped" | "failed"
   reason?: string
-  track?: "theatrical" | "upcoming"
+  track?: "theatrical" | "upcoming" | "awards-curated"
   actorsCreated?: number
   performancesUpserted?: number
   filmographyActorsExpanded?: number
@@ -215,7 +216,131 @@ async function ingestHit(
 }
 
 /**
- * Daily Coolify catalog sync — two tracks:
+ * Priority ingest for curated awards-season TMDB ids that fall outside the
+ * discover windows (now-playing / recent / upcoming). Bypasses popularity and
+ * theatrical vote floors; still uses addMovieFromTmdbId (no one-off SQL).
+ */
+async function ingestCuratedAwardsFilms(
+  prisma: PrismaClient,
+  opts: {
+    maxFilmographyActors: number
+    maxBillingOrder: number
+    seenTmdbIds: Set<number>
+  },
+): Promise<{
+  movies: CatalogSyncMovieResult[]
+  added: number
+  synced: number
+  skipped: number
+  failed: number
+  filmographyActorsExpanded: number
+  filmographyMovieShellsCreated: number
+  processed: number
+}> {
+  const movies: CatalogSyncMovieResult[] = []
+  let added = 0
+  let synced = 0
+  let skipped = 0
+  let failed = 0
+  let filmographyActorsExpanded = 0
+  let filmographyMovieShellsCreated = 0
+  let processed = 0
+
+  for (const entry of AWARDS_FILM_TMDB_ENTRIES) {
+    if (opts.seenTmdbIds.has(entry.tmdbId)) continue
+
+    const existing = await prisma.movie.findUnique({
+      where: { tmdbId: entry.tmdbId },
+      select: { castIngestedAt: true, title: true },
+    })
+    if (existing?.castIngestedAt) {
+      opts.seenTmdbIds.add(entry.tmdbId)
+      skipped += 1
+      movies.push({
+        tmdbId: entry.tmdbId,
+        title: existing.title || entry.title,
+        status: "skipped",
+        reason: "already_ingested",
+        track: "awards-curated",
+      })
+      continue
+    }
+
+    opts.seenTmdbIds.add(entry.tmdbId)
+    processed += 1
+
+    try {
+      const result = await addMovieFromTmdbId(prisma, entry.tmdbId, {
+        allowUpcomingYear: true,
+        catalogQuality: false,
+        maxFilmographyActors: opts.maxFilmographyActors,
+        maxBillingOrderForFilmography: opts.maxBillingOrder,
+      })
+
+      if (!result.ok) {
+        failed += 1
+        movies.push({
+          tmdbId: entry.tmdbId,
+          title: entry.title,
+          status: "failed",
+          reason: result.error,
+          track: "awards-curated",
+        })
+        continue
+      }
+
+      filmographyActorsExpanded += result.filmographyActorsExpanded
+      filmographyMovieShellsCreated += result.filmographyMovieShellsCreated
+      if (result.exists) {
+        synced += 1
+        movies.push({
+          tmdbId: entry.tmdbId,
+          title: result.movie.title,
+          status: "synced",
+          track: "awards-curated",
+          actorsCreated: result.actorsCreated,
+          performancesUpserted: result.performancesUpserted,
+          filmographyActorsExpanded: result.filmographyActorsExpanded,
+        })
+      } else {
+        added += 1
+        movies.push({
+          tmdbId: entry.tmdbId,
+          title: result.movie.title,
+          status: "added",
+          track: "awards-curated",
+          actorsCreated: result.actorsCreated,
+          performancesUpserted: result.performancesUpserted,
+          filmographyActorsExpanded: result.filmographyActorsExpanded,
+        })
+      }
+    } catch (error) {
+      failed += 1
+      movies.push({
+        tmdbId: entry.tmdbId,
+        title: entry.title,
+        status: "failed",
+        reason: error instanceof Error ? error.message : String(error),
+        track: "awards-curated",
+      })
+    }
+  }
+
+  return {
+    movies,
+    added,
+    synced,
+    skipped,
+    failed,
+    filmographyActorsExpanded,
+    filmographyMovieShellsCreated,
+    processed,
+  }
+}
+
+/**
+ * Daily Coolify catalog sync — three tracks:
+ * 0) Awards-curated: fixed TMDB ids for awards hubs (bypass discover windows)
  * 1) Theatrical: now-playing + recent releases (strict popularity + votes)
  * 2) Upcoming/festival: future releases (lower popularity floor, no vote floor)
  */
@@ -298,6 +423,20 @@ export async function runDailyCatalogSync(
   let filmographyMovieShellsCreated = 0
   let processed = 0
   const seenTmdbIds = new Set<number>()
+
+  const curated = await ingestCuratedAwardsFilms(prisma, {
+    maxFilmographyActors,
+    maxBillingOrder,
+    seenTmdbIds,
+  })
+  movies.push(...curated.movies)
+  added += curated.added
+  synced += curated.synced
+  skipped += curated.skipped
+  failed += curated.failed
+  filmographyActorsExpanded += curated.filmographyActorsExpanded
+  filmographyMovieShellsCreated += curated.filmographyMovieShellsCreated
+  processed += curated.processed
 
   const ingestOpts = {
     maxFilmographyActors,
