@@ -65,7 +65,14 @@ export default async function RatingPage({ params }: { params: Promise<{ slug: s
         <div className="text-gray-700">{rating.actor.name} in {rating.movie.title} {rating.roleName ? `(as ${rating.roleName})` : ''}</div>
         <div className="text-xl font-semibold">Score: {Math.round(rating.shareScore ?? rating.weightedScore)}/100</div>
       </div>
-      <ShareButton actorName={rating.actor.name} movieTitle={rating.movie.title} roleName={rating.roleName || undefined} pageUrl={pageUrl} />
+      <ShareButton
+        actorName={rating.actor.name}
+        movieTitle={rating.movie.title}
+        roleName={rating.roleName || undefined}
+        pageUrl={pageUrl}
+        actorSlug={rating.actor.slug}
+        movieSlug={rating.movie.slug}
+      />
     </div>
   )
 }
