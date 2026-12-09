@@ -5,11 +5,11 @@ import { prisma } from "@/lib/prisma"
 import { requireAdminSession } from "@/lib/admin/requireAdmin"
 import { LEADERBOARD_TIMEZONE } from "@/lib/leaderboard/constants"
 import { getIstanbulWeekBounds, zonedCivilToUtc } from "@/lib/leaderboard/week"
+import { isValidWeekStartKey } from "@/lib/performance-of-the-week/pick"
 import {
   invalidatePerformanceOfTheWeekCache,
-  isValidWeekStartKey,
   resolvePerformanceOfTheWeek,
-} from "@/lib/performance-of-the-week"
+} from "@/lib/performance-of-the-week/resolve"
 
 function weekBoundsFromKey(weekStartKey: string) {
   const [y, m, d] = weekStartKey.split("-").map(Number)

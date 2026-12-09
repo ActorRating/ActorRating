@@ -14,9 +14,7 @@ export default function GlobalError({
   reset: () => void
 }) {
   useEffect(() => {
-    if (process.env.NODE_ENV === "development") {
-      console.error("Global error:", error)
-    }
+    console.error("Global error:", error?.message, error?.digest, error)
   }, [error])
 
   return (

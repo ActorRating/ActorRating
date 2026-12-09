@@ -10,9 +10,10 @@
 
 import { useEffect, useState } from "react"
 import Image from "next/image"
-import type { RecentRatingFeedItem } from "@/lib/recent-ratings-feed"
+import type { RecentRatingFeedItem } from "@/lib/recent-ratings-feed-types"
 import { upgradePosterThumbRes } from "@/components/poster/PosterRails"
 import { InstantNavLink } from "@/components/ui/InstantNavLink"
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion"
 
 const POLL_MS = 15_000
 /** Matches loaded strip: py-5/6 + label row + chip row (~8 / 32 / 44). */
@@ -20,21 +21,6 @@ const STRIP_RESERVE =
   "min-h-[7.5rem] sm:min-h-[8.25rem] border-y border-white/[0.06] bg-black"
 const SANS: React.CSSProperties = {
   fontFamily: "var(--font-geist-sans), var(--font-sans), system-ui, sans-serif",
-}
-
-function usePrefersReducedMotion() {
-  const [reduce, setReduce] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  )
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const onChange = () => setReduce(mq.matches)
-    mq.addEventListener("change", onChange)
-    return () => mq.removeEventListener("change", onChange)
-  }, [])
-  return reduce
 }
 
 function mergeFeed(

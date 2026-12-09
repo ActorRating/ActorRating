@@ -46,8 +46,12 @@ export function readGuestRatingsCount(): number {
 
 export function clearGuestRatingsStorage(): void {
   if (typeof window === "undefined") return
-  localStorage.removeItem(GUEST_RATINGS_KEY)
-  localStorage.removeItem(GUEST_RATINGS_COUNT_KEY)
+  try {
+    localStorage.removeItem(GUEST_RATINGS_KEY)
+    localStorage.removeItem(GUEST_RATINGS_COUNT_KEY)
+  } catch {
+    // Restricted webviews may throw SecurityError
+  }
 }
 
 // ─── React hook ─────────────────────────────────────────────────────────────
@@ -85,8 +89,12 @@ export function useGuestRatings() {
       newCount = readGuestRatingsCount() + 1
     }
 
-    localStorage.setItem(GUEST_RATINGS_KEY, JSON.stringify(updated))
-    localStorage.setItem(GUEST_RATINGS_COUNT_KEY, String(newCount))
+    try {
+      localStorage.setItem(GUEST_RATINGS_KEY, JSON.stringify(updated))
+      localStorage.setItem(GUEST_RATINGS_COUNT_KEY, String(newCount))
+    } catch {
+      // Restricted webviews may throw SecurityError — keep in-memory state
+    }
     setRatings(updated)
     setCount(newCount)
     return newCount

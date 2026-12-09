@@ -65,7 +65,9 @@ function editorialDescription(source: RatePageMetadataSource): string | null {
   if (!source.editorialPublished || source.editorialWordCount <= 0) return null
   const overview = source.editorialOverview?.trim()
   if (!overview) return null
-  const firstSentence = overview.split(/(?<=[.!?])\s+/)[0]?.trim() || overview
+  // Avoid lookbehind (`(?<=…)`) — unsupported in older Safari / WKWebView (<16.4).
+  const firstSentence =
+    overview.split(/[.!?]+(?:\s+|$)/)[0]?.trim() || overview
   if (firstSentence.length < 40) return null
   return firstSentence.length > 160 ? `${firstSentence.slice(0, 157).trimEnd()}…` : firstSentence
 }

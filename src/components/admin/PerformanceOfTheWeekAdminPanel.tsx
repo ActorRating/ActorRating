@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import type { RatedPerformanceSearchItem } from "@/lib/admin/radar-card-data"
-import type { PerformanceOfTheWeekPayload } from "@/lib/performance-of-the-week"
+import type { PerformanceOfTheWeekPayload } from "@/lib/performance-of-the-week/types"
 import { PERFORMANCE_OF_THE_WEEK_PATH } from "@/lib/performance-of-the-week/constants"
 
 type PinRow = {

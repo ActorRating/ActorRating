@@ -3,7 +3,11 @@
  * 1) Admin pin for Istanbul weekStartKey
  * 2) Deterministic auto pick from most-rated recent pairs (cached for the week)
  * 3) Hardcoded weekly hero rotation fallback (no DB)
+ *
+ * Server-only — import from this file, not from the client-safe barrel index.
  */
+
+import "server-only"
 
 import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"

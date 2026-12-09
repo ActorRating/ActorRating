@@ -1,5 +1,6 @@
 "use client"
 
+import "@/lib/mql-polyfill"
 import { InstantNavLink } from '@/components/ui/InstantNavLink'
 import { useSession } from '@/components/providers/SessionProvider'
 import { Logo } from '../ui/Logo'

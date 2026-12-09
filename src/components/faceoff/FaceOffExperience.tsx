@@ -1,8 +1,10 @@
 "use client"
 
+import "@/lib/mql-polyfill"
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { motion } from "framer-motion"
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion"
 import { HomeNavbar } from "@/components/layout/HomeNavbar"
 import { FaceOffHeader } from "@/components/faceoff/FaceOffHeader"
 import { MatchupCard } from "@/components/faceoff/MatchupCard"
@@ -29,17 +31,6 @@ type ResultsPayload = {
 
 const HINT_KEY = "ar-faceoff-swipe-hint"
 
-function usePrefersReducedMotion() {
-  const [reduce, setReduce] = useState(false)
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const apply = () => setReduce(media.matches)
-    apply()
-    media.addEventListener("change", apply)
-    return () => media.removeEventListener("change", apply)
-  }, [])
-  return reduce
-}
 
 function portraitUrls(matchup: FaceOffPublicMatchup): string[] {
   return [matchup.left.imageUrl, matchup.right.imageUrl].filter((url): url is string => Boolean(url))
