@@ -50,6 +50,7 @@ export function Header({
     { name: 'Home', href: '/', icon: TrendingUp },
     { name: 'Rate', href: '/rate', icon: Award },
     { name: 'Lists', href: '/lists', icon: List },
+    { name: 'Awards', href: '/awards', icon: Award },
   ]
 
 

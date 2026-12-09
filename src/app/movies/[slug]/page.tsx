@@ -16,8 +16,22 @@ import { isPublicSeoBlockedMovie } from "@/lib/public-movie-seo-block"
 import { isMovieCatalogIndexable } from "@/lib/entity-seo"
 import MoviePageClient from "./MoviePageClient"
 import MovieHubCrawlLink from "@/components/seo/MovieHubCrawlLink"
+import MovieAwardsCrawlLink from "@/components/seo/MovieAwardsCrawlLink"
 import { breadcrumbJsonLd } from "@/lib/seo/breadcrumb-jsonld"
 import { buildMovieJsonLd } from "@/lib/seo/movie-jsonld"
+
+/** Film slugs that appear on 2027 Globes/CCA acting nominee lists. */
+const AWARDS_SEASON_MOVIE_SLUGS = new Set([
+  "the-odyssey-2026",
+  "project-hail-mary-2026",
+  "obsession-2026",
+  "the-debut-2026",
+  "wild-horse-nine-2026",
+  "the-invite-2026",
+  "digger-2026",
+  "disclosure-day-2026",
+  "the-drama-2026",
+])
 
 /** See actors/[id]/page.tsx: enables on-demand ISR so `revalidate` actually applies. */
 export function generateStaticParams() {
@@ -128,7 +142,7 @@ export default async function MoviePage({ params }: Props) {
 
   const movieMeta = await prisma.movie.findFirst({
     where: { OR: [{ slug }, { id: slug }] },
-    select: { id: true, title: true, isFeaturette: true },
+    select: { id: true, title: true, slug: true, isFeaturette: true },
   })
   if (movieMeta && isFeaturetteMovie(movieMeta)) {
     if (!movieMeta.isFeaturette && matchesFeaturetteTitle(movieMeta.title)) {
@@ -148,6 +162,11 @@ export default async function MoviePage({ params }: Props) {
     !isUUID && (await isHubEnabled(prisma, slug)) ? (
       <MovieHubCrawlLink slug={slug} />
     ) : null
+  const awardsFilmSlug = movieMeta?.slug ?? slug
+  const awardsCrawlLink =
+    !isUUID && AWARDS_SEASON_MOVIE_SLUGS.has(awardsFilmSlug) ? (
+      <MovieAwardsCrawlLink filmTitle={movieMeta?.title ?? awardsFilmSlug} />
+    ) : null
   if (isUUID) return <MoviePageClient />
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"
   try {
@@ -160,6 +179,7 @@ export default async function MoviePage({ params }: Props) {
       return (
         <>
           {hubCrawlLink}
+          {awardsCrawlLink}
           <MoviePageClient />
         </>
       )
@@ -185,6 +205,7 @@ export default async function MoviePage({ params }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }}
         />
         {hubCrawlLink}
+        {awardsCrawlLink}
         <MoviePageClient
           initialMovie={initialMovie}
           initialPerformances={initialPerformances}
@@ -198,6 +219,7 @@ export default async function MoviePage({ params }: Props) {
     return (
       <>
         {hubCrawlLink}
+        {awardsCrawlLink}
         <MoviePageClient />
       </>
     )

@@ -10,6 +10,7 @@ import { computeRelatedLists } from "@/lib/lists/related-lists"
 import { upgradeActorImageRes } from "@/lib/tmdb"
 import { RatePerformanceCTA } from "@/components/rating/RatePerformanceCTA"
 import { siteOgImageMeta } from "@/lib/seo/og-site-url"
+import { breadcrumbJsonLd } from "@/lib/seo/breadcrumb-jsonld"
 /** On-demand ISR (empty params) so anonymous HTML can carry short s-maxage. */
 export const revalidate = 60
 
@@ -105,6 +106,12 @@ export default async function ListPage({ params }: Props) {
     itemListElement: jsonLdItems,
   }
 
+  const crumbs = breadcrumbJsonLd(BASE_URL, [
+    { name: "Home", path: "/" },
+    { name: "Lists", path: "/lists" },
+    { name: list.title, path: `/lists/${list.slug}` },
+  ])
+
   const heroPoster = enriched.find((e) => e.moviePosterUrl)?.moviePosterUrl
   const heroActor = upgradeActorImageRes(
     enriched.find((e) => e.actorImageUrl)?.actorImageUrl,
@@ -112,6 +119,10 @@ export default async function ListPage({ params }: Props) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
