@@ -30,8 +30,6 @@ const RATE_LIMITS: Record<string, RateLimitConfig> = {
   faceoffPrefs: { windowMs: 60 * 1000, maxRequests: 20 },
   /** ActorRating Plus waitlist reservations */
   plusReservation: { windowMs: 60 * 1000, maxRequests: 10 },
-  /** Paid clip feedback pre-sell order creation */
-  feedbackOrder: { windowMs: 60 * 1000, maxRequests: 8 },
 }
 
 function getWindowBucket(windowMs: number): Date {

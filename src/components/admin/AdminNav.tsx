@@ -47,11 +47,6 @@ export default function AdminNav() {
       label: 'Plus',
       match: (path: string) => path.startsWith('/admin/plus-reservations'),
     },
-    {
-      href: '/admin/feedback-orders',
-      label: 'Feedback',
-      match: (path: string) => path.startsWith('/admin/feedback-orders'),
-    },
   ];
 
   return (
