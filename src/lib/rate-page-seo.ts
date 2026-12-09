@@ -6,19 +6,21 @@
  *   && tier !== 'MINOR'
  *   && !malformed
  *
+ * Exception — awards nominee allowlist ({@link isAwardsNomineeAllowlisted}):
+ *   signedIn >= 1 AND published editorial chars >= MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX
+ *   (still rejects MINOR / malformed). Does **not** lower the global threshold.
+ *
  * `communityRatingCount` on RatePageIndexabilityInput is the signed-in Rating
  * count for the pair (userId IS NOT NULL) — same basis as getCommunityStatsForPair.
  * Guest ratings do not count. Single-rating and seeded-only pages stay
  * live/rateable but are noindex until the signed-in count gate passes.
  * MINOR-tier performances stay live/rateable but are noindex.
  *
- * Editorial body length is measured for copy quality elsewhere; it is not an
- * indexability requirement (pairs with 3+ signed-in ratings index even before
- * an editorial is published).
- *
  * Canonical tier for a pair must be resolved via `pickCanonicalPerformanceSeoMeta`
  * (or the matching SQL ORDER BY) — never an arbitrary Performance row.
  */
+
+import { isAwardsNomineeAllowlisted } from "@/lib/awards/nominee-allowlist"
 
 /** Minimum signed-in ratings before a /rate page is indexable. */
 export const MIN_COMMUNITY_RATINGS_FOR_INDEX = 3
@@ -70,6 +72,8 @@ export function measureRatePageEditorialTextChars(input: {
 export type RatePageIndexabilityInput = {
   movieSlug: string | null | undefined
   movieTitle: string | null | undefined
+  /** Required for the awards-nominee allowlist path. */
+  actorSlug?: string | null | undefined
   indexingCohort: number | null | undefined
   seededAggregateScore: number | null | undefined
   /**
@@ -80,8 +84,8 @@ export type RatePageIndexabilityInput = {
   /** Performance billing tier; MINOR is never indexable. */
   tier: string | null | undefined
   /**
-   * Optional non-boilerplate SSR text length (usually published editorial body).
-   * Retained for call-site compatibility; ignored by the indexability gate.
+   * Published editorial body length (non-boilerplate). Required (≥800) for the
+   * nominee-allowlist exception; ignored when the global ≥3 gate already passes.
    */
   ssrUniqueTextCharCount?: number
 }
@@ -92,8 +96,21 @@ export type RatePageIndexabilityInput = {
 export function isRatePageIndexable(input: RatePageIndexabilityInput): boolean {
   if (isMalformedMovieForSeo(input.movieSlug, input.movieTitle)) return false
   if (!input.tier || input.tier === "MINOR") return false
-  if (input.communityRatingCount < MIN_COMMUNITY_RATINGS_FOR_INDEX) return false
-  return true
+
+  if (input.communityRatingCount >= MIN_COMMUNITY_RATINGS_FOR_INDEX) {
+    return true
+  }
+
+  // Nominee allowlist: ≥1 signed-in + enough published editorial.
+  if (
+    isAwardsNomineeAllowlisted(input.movieSlug, input.actorSlug) &&
+    input.communityRatingCount >= 1 &&
+    (input.ssrUniqueTextCharCount ?? 0) >= MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX
+  ) {
+    return true
+  }
+
+  return false
 }
 
 /**

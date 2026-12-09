@@ -142,6 +142,7 @@ export async function enrichListEntries(
     const indexable = isRatePageIndexable({
       movieSlug: movie.slug ?? movie.id,
       movieTitle: movie.title,
+      actorSlug: actor.slug ?? entry.actorSlug,
       indexingCohort: movie.indexingCohort,
       seededAggregateScore,
       communityRatingCount,

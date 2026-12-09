@@ -42,6 +42,38 @@ describe("isRatePageIndexable", () => {
     ).toBe(true)
   })
 
+  it("indexes awards nominees at ≥1 signed-in when editorial ≥800 chars", () => {
+    const nominee = {
+      ...base,
+      movieSlug: "the-odyssey-2026",
+      movieTitle: "The Odyssey",
+      actorSlug: "samantha-morton",
+      communityRatingCount: 1,
+      ssrUniqueTextCharCount: MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX,
+      tier: "SUPPORTING",
+    }
+    expect(isRatePageIndexable(nominee)).toBe(true)
+    expect(
+      isRatePageIndexable({
+        ...nominee,
+        ssrUniqueTextCharCount: MIN_SSR_UNIQUE_TEXT_CHARS_FOR_INDEX - 1,
+      }),
+    ).toBe(false)
+    expect(
+      isRatePageIndexable({
+        ...nominee,
+        communityRatingCount: 0,
+      }),
+    ).toBe(false)
+    expect(
+      isRatePageIndexable({
+        ...nominee,
+        movieSlug: "some-other-2026",
+        actorSlug: "samantha-morton",
+      }),
+    ).toBe(false)
+  })
+
   it("does not index seeded-only pages without enough signed-in ratings", () => {
     expect(
       isRatePageIndexable({

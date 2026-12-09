@@ -905,6 +905,7 @@ async function generatePriority(
       const rateIndexable = isRatePageIndexable({
         movieSlug: movie.slug,
         movieTitle: movie.title,
+        actorSlug: actor.slug,
         indexingCohort: movie.indexingCohort,
         seededAggregateScore: meta.seededAggregateScore,
         communityRatingCount,
@@ -1014,6 +1015,7 @@ async function generatePerformances(
     const idxInput = {
       movieSlug: c.movie.slug,
       movieTitle: c.movie.title,
+      actorSlug: c.actor.slug,
       indexingCohort: c.movie.indexingCohort,
       seededAggregateScore: c.seededAggregateScore,
       communityRatingCount: c.communityRatingCount,
@@ -1185,6 +1187,7 @@ async function generatePerformances(
       const idxInput = {
         movieSlug: movie.slug,
         movieTitle: movie.title,
+        actorSlug: actor.slug,
         indexingCohort: movie.indexingCohort,
         seededAggregateScore: perfMeta?.seededAggregateScore ?? null,
         communityRatingCount: ratingCount,
