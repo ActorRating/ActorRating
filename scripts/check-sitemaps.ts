@@ -218,7 +218,7 @@ async function checkUrlList(
 
 /**
  * Project post-hygiene sitemap URLs from today's live XML:
- * - ignore actors-N / movies-N shards
+ * - ignore actors-N / movies-N shards (retired; expect 410 live, not in index)
  * - keep performances/lists/stories/news/static as-is
  * - keep priority URLs that already pass page checks and are not in performances
  */

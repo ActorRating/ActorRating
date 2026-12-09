@@ -40,8 +40,8 @@ export function listPriorityStaticSitemapPaths(
 export type SitemapIndexManifestCounts = {
   prioritySitemapCount?: number
   /**
-   * Bulk actor/movie shards are still generated on disk (reversible) but are
-   * omitted from the sitemap index unless explicitly re-enabled. Indexable
+   * Legacy counts kept on the manifest for older deploys. Bulk actors-*.xml /
+   * movies-*.xml shards are retired (not written; HTTP 410). Indexable
    * actors/movies with signed-in ratings (and hubs) live in priority.xml.
    */
   actorSitemapCount?: number
@@ -51,9 +51,8 @@ export type SitemapIndexManifestCounts = {
   storySitemapCount?: number
   newsSitemapCount?: number
   /**
-   * When true, advertise actors-*.xml / movies-*.xml again. Default false —
-   * those shards are noisy (many thin pages) and conflict with the
-   * indexable-only sitemap goal.
+   * @deprecated Ignored. Legacy actor/movie shards are gone (410); do not
+   * re-advertise them.
    */
   advertiseActorMovieShards?: boolean
 }
@@ -61,7 +60,7 @@ export type SitemapIndexManifestCounts = {
 /**
  * Child sitemap filenames in crawl-priority order for the sitemap index.
  * Default: priority → performances → lists → stories → news → static.
- * actors-*.xml / movies-*.xml stay off the index unless advertiseActorMovieShards.
+ * Legacy actors-*.xml / movies-*.xml are never listed (retired Dec 2026).
  */
 export function listSitemapIndexFilenames(
   counts: SitemapIndexManifestCounts,
@@ -79,15 +78,6 @@ export function listSitemapIndexFilenames(
   if ((counts.listSitemapCount ?? 0) > 0) out.push("lists.xml")
   if ((counts.storySitemapCount ?? 0) > 0) out.push("stories.xml")
   if ((counts.newsSitemapCount ?? 0) > 0) out.push("news.xml")
-
-  if (counts.advertiseActorMovieShards) {
-    for (let i = 1; i <= (counts.actorSitemapCount || 0); i++) {
-      out.push(`actors-${i}.xml`)
-    }
-    for (let i = 1; i <= (counts.movieSitemapCount || 0); i++) {
-      out.push(`movies-${i}.xml`)
-    }
-  }
 
   // Keep static advertised; appended so the approved priority order stays first.
   out.push("static.xml")

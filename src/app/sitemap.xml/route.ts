@@ -133,8 +133,8 @@ export async function GET() {
   const today = new Date().toISOString().split("T")[0]
   const genDate = (manifest.generatedAt || new Date().toISOString()).split("T")[0]
 
-  // Actor/movie shards may still exist on disk (reversible) but are not advertised
-  // in the index — signed-in entities and hubs live in priority.xml instead.
+  // Legacy actor/movie shards are retired (HTTP 410; not written). Signed-in
+  // entities and hubs live in priority.xml instead.
   const performanceCount = existingChunkCount(
     "performances",
     manifest.performanceSitemapCount || 0,
