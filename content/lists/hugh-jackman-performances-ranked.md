@@ -47,13 +47,17 @@ entries:
     movieSlug: australia-2008
 ---
 
+**Last updated: 14 December 2026**
+
+Which Hugh Jackman performance is rated highest? As of 14 December 2026, signed-in ActorRating members put Robert Angier in [*The Prestige*](/rate/the-prestige-2006/hugh-jackman) first: 9.1/10 from 3 ratings. Keller Dover in [*Prisoners*](/rate/prisoners-2013/hugh-jackman) also has 9.1, from 2, and Jean Valjean in [*Les Misérables*](/rate/les-miserables-2012/hugh-jackman) has his highest single score, 9.2, from one rating. [*Logan*](/rate/logan/hugh-jackman) is his highest-rated Wolverine role at 8.7 from 3. With 19 signed-in ratings across 14 roles, this is a first look, not a verdict.
+
 Hugh Jackman played Wolverine for more than two decades, so most rankings of his work turn into a ranking of X-Men films. But his strongest performances on ActorRating so far aren't Wolverine at all: a magician in *The Prestige*, a desperate father in *Prisoners*, and Jean Valjean in *Les Misérables*. *Logan* is right behind them. ActorRating doesn't score the films. It scores the acting, on five criteria, separately from how good the movie is. The [methodology page](/methodology) explains the scoring, and [how to rate an acting performance](/lists/how-to-rate-an-acting-performance) walks through it with examples.
 
 ### Where the board actually stands
 
-The numbers are early and small. As of 7 December 2026 (Europe/Istanbul), [Hugh Jackman's actor page](/actors/hugh-jackman) showed **19 ActorRating ratings across 14 of his 56 listed performances**, with an average of 8.5/10. No role has more than three ratings, and ten of the thirteen on this page have **a single rating**. Seven of the thirteen are Logan. The live community score next to each entry updates on its own; the table is a dated snapshot.
+The numbers are early and small. As of 14 December 2026 (Europe/Istanbul), signed-in members had left 19 ratings across 14 of [Hugh Jackman's](/actors/hugh-jackman) 56 listed performances, and the mean of his role averages is 8.45/10. No role has more than three ratings, and ten of the thirteen on this page have **a single rating**. Seven of the thirteen are Logan. The live community score next to each entry updates on its own; the table is a dated snapshot.
 
-| Order on this page | Performance | Score on 7 Dec 2026 | Ratings |
+| Order on this page | Performance | Signed-in score, 14 Dec 2026 | Signed-in ratings |
 |---:|---|---:|---:|
 | 1 | *The Prestige* (2006), Robert Angier | 9.1/10 | 3 |
 | 2 | *Prisoners* (2013), Keller Dover | 9.1/10 | 2 |
@@ -70,31 +74,31 @@ The numbers are early and small. As of 7 December 2026 (Europe/Istanbul), [Hugh 
 | 13 | *Deadpool & Wolverine* (2024), Logan / Wolverine | 7.0/10 | 1 |
 | – | *X-Men*, *The Greatest Showman*, *Bad Education*, *The Son*, *The Front Runner*, *Real Steel*, *Kate & Leopold*, *Australia* | not yet rated | 0 |
 
-**Why isn't the order exactly by score?** Because one rating tells you less than three. ActorRating's film hubs rank roles with a confidence adjustment that pulls small samples towards an average (see the [methodology](/methodology)). None of his films has a hub yet, so we've applied the same idea by hand: each role's score is weighted against five "average" ratings at 8.4, the mean of his rated roles. That's why *The Prestige* (9.1 from 3) ranks above *Les Misérables* (9.2 from 1), and why *Logan* (8.7 from 3) sits above three single-rating 8.8s.
+**Why isn't the order exactly by score?** Because one rating tells you less than three. ActorRating's film hubs rank roles with a confidence adjustment that pulls small samples towards an average (see the [methodology](/methodology)). None of his films has a hub yet, so we've applied the same idea by hand: each role's score is weighted against five ratings at 8.4. His role-average mean is 8.45; either figure keeps this order. That's why *The Prestige* (9.1 from 3) ranks above *Les Misérables* (9.2 from 1), and why *Logan* (8.7 from 3) sits above three single-rating 8.8s.
 
 ### Logan vs Prisoners vs The Prestige
 
-These three are the performances people usually argue about, and all three have more than one rating. On 7 December, *The Prestige* and *Prisoners* were level at 9.1, with *Logan* at 8.7. That's a small gap on eight ratings between them, and it could flip with a handful more. If you've seen all three, rating them back to back is the quickest way to move this page.
+These three are the performances people usually argue about, and all three have more than one rating. On 14 December, *The Prestige* and *Prisoners* were level at 9.1, with *Logan* at 8.7. That's a small gap on eight ratings between them, and it could flip with a handful more. If you've seen all three, rating them back to back is the quickest way to move this page.
 
-His criterion averages on the actor page were close together on 7 December: 8.6 for Emotional Range & Depth, Technical Skill & Authenticity and Screen Presence & Impact, and 8.5 for Character Believability and Chemistry & Interaction. (The rate pages and the [methodology](/methodology) use slightly different labels for the same five criteria.)
+His signed-in criterion averages are close together: all five sit between 8.5 and 8.6, from 8.53 for Originality to 8.63 for Screen Presence (Emotional Impact 8.59, Character Depth 8.56, Technical Skill 8.61). (The rate pages and the [methodology](/methodology) use slightly different labels for the same five criteria.)
 
-Some of his best-known non-Wolverine roles, including *The Greatest Showman*, *Bad Education* and *The Son*, have no ratings yet, and neither does his first Wolverine in *X-Men* (2000). They're at the bottom of this page as invitations. We've left off uncredited cameos, narration and TV specials.
+Some of his well-known non-Wolverine roles, including *The Greatest Showman*, *Bad Education* and *The Son*, have no ratings yet, and neither does his first Wolverine in *X-Men* (2000). They're at the bottom of this page as invitations. We've left off uncredited cameos, narration and TV specials.
 
 ## The Prestige
 
-Robert Angier, the showman magician who will do anything to beat his rival, in Christopher Nolan's *The Prestige*. It leads this page at **9.1/10 from 3 ratings** on 7 December, tied for his most-rated role. Christian Bale's Alfred Borden in the same film had 9.2 from 7 ratings when we checked his page on 4 December (see [Christian Bale's transformations, rated](/lists/christian-bale-transformations-rated)), so the two rivals are almost level. Jackman also plays a second role in the film, which is worth weighing under Technical Skill & Authenticity. [Rate Robert Angier](/rate/the-prestige-2006/hugh-jackman).
+Robert Angier, the showman magician who will do anything to beat his rival, in Christopher Nolan's *The Prestige*. It leads this page at **9.1/10 from 3 ratings** on 14 December, tied for his most-rated role. Christian Bale's Alfred Borden in the same film has 9.2 from 7 signed-in ratings on 14 December (see [Christian Bale's transformations, rated](/lists/christian-bale-transformations-rated)), so the two rivals are almost level. Jackman also plays a second role in the film, which is worth weighing under Technical Skill. [Rate Robert Angier](/rate/the-prestige-2006/hugh-jackman).
 
 ## Prisoners
 
-Keller Dover, a father who takes the law into his own hands after his daughter disappears, in Denis Villeneuve's *Prisoners*. **9.1/10 from 2 ratings**. Jake Gyllenhaal's Detective Loki had 8.7 from 2 on his actor page on 6 December, so Jackman narrowly leads the film's two central performances for now. It's the rawest role on this page, and Emotional Range & Depth is the criterion to argue about. [Rate Keller Dover](/rate/prisoners-2013/hugh-jackman).
+Keller Dover, a father who takes the law into his own hands after his daughter disappears, in Denis Villeneuve's *Prisoners*. **9.1/10 from 2 ratings**. Jake Gyllenhaal's Detective Loki has 8.7 from 2 signed-in ratings on 14 December, so Jackman narrowly leads the film's two central performances for now. It's the rawest role on this page, and Emotional Impact is the criterion to argue about. [Rate Keller Dover](/rate/prisoners-2013/hugh-jackman).
 
 ## Les Misérables
 
-Jean Valjean in Tom Hooper's film of the musical, with the songs recorded live on set. It won Jackman a Golden Globe and earned him an Academy Award nomination for Best Actor. **9.2/10 from a single rating**, the highest raw score on his actor page, which lists it as his top role. With one rating, the confidence adjustment puts it third. [Rate Jean Valjean](/rate/les-miserables-2012/hugh-jackman).
+Jean Valjean in Tom Hooper's film of the musical, with the songs recorded live on set. It won Jackman a Golden Globe and earned him an Academy Award nomination for lead actor. **9.2/10 from a single rating**, his highest raw score so far. With one rating, the confidence adjustment puts it third. [Rate Jean Valjean](/rate/les-miserables-2012/hugh-jackman).
 
 ## Logan
 
-James Mangold's *Logan*, an aging, worn-out Wolverine looking after a frail Charles Xavier, plus a second role as the clone X-24. **8.7/10 from 3 ratings**, tied with *The Prestige* as his most-rated performance. It's the only Wolverine film with more than one rating, and it's the highest-placed of his seven rated Wolverine appearances. Is it the best acting in a superhero film? Add your score. [Rate Logan](/rate/logan/hugh-jackman).
+James Mangold's *Logan*, an aging, worn-out Wolverine looking after a frail Charles Xavier, plus a second role as the clone X-24. **8.7/10 from 3 ratings**, tied with *The Prestige* as his most-rated performance. It's the only Wolverine film with more than one rating, and it's the highest-placed of his seven rated Wolverine appearances on this page. Score the acting on its own, apart from the film. [Rate Logan](/rate/logan/hugh-jackman).
 
 ## X-Men: Days of Future Past
 
@@ -130,7 +134,7 @@ Vincent Moore, a hostile engineer with a mullet and a grudge, in Neill Blomkamp'
 
 ## Deadpool & Wolverine
 
-Wolverine's return opposite Ryan Reynolds in *Deadpool & Wolverine*. **7.0/10 from a single rating**, last of his rated roles today and the lowest of his Wolverine appearances. It's a comic double act, so Chemistry & Interaction matters as much as anything. [Rate Wolverine in Deadpool & Wolverine](/rate/deadpool-wolverine-2024/hugh-jackman).
+Wolverine's return opposite Ryan Reynolds in *Deadpool & Wolverine*. **7.0/10 from a single rating**, last of his rated roles today and the lowest of his Wolverine appearances. It's a comic double act, so how he plays off Reynolds matters as much as anything. [Rate Wolverine in Deadpool & Wolverine](/rate/deadpool-wolverine-2024/hugh-jackman).
 
 ## X-Men
 
@@ -164,4 +168,4 @@ Leopold, a 19th-century duke who lands in modern New York, in the romantic comed
 
 The Drover, opposite Nicole Kidman, in Baz Luhrmann's *Australia*. **Not yet rated.** [Rate The Drover](/rate/australia-2008/hugh-jackman).
 
-For more rankings on the same basis, see [Christian Bale's transformations](/lists/christian-bale-transformations-rated), [Matt Damon's best performances](/lists/matt-damon-performances-ranked) and [the best villain performances](/lists/best-villain-performances-rated).
+For more rankings on the same basis, see [Christian Bale's transformations](/lists/christian-bale-transformations-rated), [Matt Damon's performances, ranked](/lists/matt-damon-performances-ranked) and [villain performances, rated](/lists/best-villain-performances-rated).

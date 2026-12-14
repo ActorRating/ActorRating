@@ -34,6 +34,23 @@ describe("awards-2027 data", () => {
     expect(getAwardsEvent("oscars-2027")!.categories).toHaveLength(0)
   })
 
+  it("names the 33rd Actor Awards and cites the 6 January 2027 nominations date", () => {
+    const event = getAwardsEvent("actor-awards-2027")!
+    expect(event.name).toBe("33rd Actor Awards")
+    expect(event.shortName).toBe("33rd Actor Awards")
+    expect(event.nominationsDate).toBe("2027-01-06")
+    expect(event.ceremonyDate).toBe("2027-02-28")
+    expect(event.intro).toContain("33rd Actor Awards")
+    expect(event.intro).toContain("6 January 2027")
+    expect(event.intro).not.toMatch(/verify before publish/i)
+    expect(event.intro).not.toMatch(/30th/)
+    expect(event.name).not.toMatch(/Screen Actors Guild/)
+    expect(event.sources.map((source) => source.url)).toEqual([
+      "https://actorawards.org/awards/calendar",
+      "https://www.actorawards.org/sites/default/files/33rd%20Annual%20Actor%20Awards%20Presented%20by%20SAG-AFTRA%20Rules%20%26%20Regulations.pdf",
+    ])
+  })
+
   it("maps Odyssey / Hail Mary / Obsession / Debut / Wild Horse Nine slugs", () => {
     expect(awardsFilmSlug("The Odyssey")).toBe("the-odyssey-2026")
     expect(awardsFilmSlug("Project Hail Mary")).toBe("project-hail-mary-2026")

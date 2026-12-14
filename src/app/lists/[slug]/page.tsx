@@ -6,6 +6,7 @@ import { notFound } from "next/navigation"
 import { HomeLayout } from "@/components/layout"
 import { loadListBySlug, loadAllLists, renderMarkdownToHtml } from "@/lib/lists/load-lists"
 import { enrichListEntries } from "@/lib/lists/enrich-entries"
+import { assignListRanks } from "@/lib/lists/rank-entries"
 import { computeRelatedLists } from "@/lib/lists/related-lists"
 import { upgradeActorImageRes } from "@/lib/tmdb"
 import { RatePerformanceCTA } from "@/components/rating/RatePerformanceCTA"
@@ -84,12 +85,19 @@ export default async function ListPage({ params }: Props) {
       warning: "DB enrichment unavailable",
     }))
   }
+  const display = assignListRanks(
+    enriched.map((entry, index) => ({
+      ...entry,
+      commentary: list.entryMarkdown[index] ?? "",
+    })),
+    list.rankMinRatings,
+  )
   const introHtml = renderMarkdownToHtml(list.introMarkdown)
   const pageUrl = `${BASE_URL}/lists/${list.slug}`
 
-  const jsonLdItems = enriched
-    .filter((entry) => entry.exists)
-    .map((entry, index) => ({
+  const jsonLdItems = display
+    .filter(({ entry }) => entry.exists)
+    .map(({ entry }, index) => ({
       "@type": "ListItem" as const,
       position: index + 1,
       name: `${entry.actorName} in ${entry.movieTitle}`,
@@ -112,9 +120,10 @@ export default async function ListPage({ params }: Props) {
     { name: list.title, path: `/lists/${list.slug}` },
   ])
 
-  const heroPoster = enriched.find((e) => e.moviePosterUrl)?.moviePosterUrl
+  const heroEntries = display.map((item) => item.entry)
+  const heroPoster = heroEntries.find((e) => e.moviePosterUrl)?.moviePosterUrl
   const heroActor = upgradeActorImageRes(
-    enriched.find((e) => e.actorImageUrl)?.actorImageUrl,
+    heroEntries.find((e) => e.actorImageUrl)?.actorImageUrl,
   )
 
   return (
@@ -205,8 +214,8 @@ export default async function ListPage({ params }: Props) {
             )}
 
             <ol className="space-y-0 list-none p-0 m-0">
-              {enriched.map((entry, index) => {
-                const commentaryHtml = renderMarkdownToHtml(list.entryMarkdown[index] ?? "")
+              {display.map(({ entry, rank }) => {
+                const commentaryHtml = renderMarkdownToHtml(entry.commentary)
                 const yearPart = entry.movieYear ? ` (${entry.movieYear})` : ""
                 const actorImg = upgradeActorImageRes(entry.actorImageUrl) ?? entry.actorImageUrl
                 const poster = entry.moviePosterUrl
@@ -247,7 +256,11 @@ export default async function ListPage({ params }: Props) {
 
                     <div className="min-w-0">
                       <p className="text-[10px] font-bold tracking-[0.22em] uppercase mb-2 text-zinc-600">
-                        #{String(index + 1).padStart(2, "0")}
+                        {rank != null
+                          ? `#${String(rank).padStart(2, "0")}`
+                          : entry.communityRatingCount > 0
+                            ? "Early score"
+                            : "Not yet rated"}
                       </p>
                       <h2 className="text-xl sm:text-2xl font-bold text-white mb-3 leading-snug">
                         <Link

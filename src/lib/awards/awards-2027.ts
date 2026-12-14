@@ -2,8 +2,8 @@
  * Curated 2027 awards-season hub data (film acting categories only).
  *
  * Sources must be official nominee lists. Do not invent nominees, odds, or
- * forecasts. Actor Awards (noms 6 Jan) and Oscars (noms 21 Jan) stay empty
- * until Content adds cited rows after those announcements.
+ * forecasts. Actor Awards (33rd; nominations 6 Jan 2027) and Oscars (noms 21 Jan)
+ * stay empty until Content adds cited rows after those announcements.
  */
 
 import { awardsActorSlug, awardsFilmSlug } from "@/lib/awards/film-slug-map"
@@ -195,18 +195,23 @@ export const AWARDS_EVENTS_2027: readonly AwardsEvent[] = [
   },
   {
     slug: "actor-awards-2027",
-    name: "30th Screen Actors Guild Awards",
-    shortName: "Actor Awards 2027",
+    name: "33rd Actor Awards",
+    shortName: "33rd Actor Awards",
     ceremonyDate: "2027-02-28",
     nominationsDate: "2027-01-06",
     sources: [
       {
-        label: "SAG-AFTRA Awards (official site — nominations pending)",
-        url: "https://www.sagawards.org/",
+        label: "Actor Awards official calendar — nominations announced 6 January 2027",
+        url: "https://actorawards.org/awards/calendar",
+      },
+      {
+        label:
+          "33rd Annual Actor Awards Presented by SAG-AFTRA — rules and regulations",
+        url: "https://www.actorawards.org/sites/default/files/33rd%20Annual%20Actor%20Awards%20Presented%20by%20SAG-AFTRA%20Rules%20%26%20Regulations.pdf",
       },
     ],
     intro:
-      "Nominations for the 30th Actor Awards are expected 6 January 2027 (verify before publish). This hub will list film acting nominees with citations once the official list is out — no placeholders.",
+      "Nominations for the 33rd Actor Awards will be announced on 6 January 2027. This hub will list film acting nominees with citations once the official list is out — no placeholders.",
     categories: [],
   },
   {
