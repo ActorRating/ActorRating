@@ -18,6 +18,11 @@ export type ListFrontmatter = {
   entries: ListEntryFrontmatter[]
   mentions?: ListEntryFrontmatter[]
   relatedListSlugs?: string[]
+  /**
+   * When set, numbered ranks include only entries with at least this many
+   * signed-in ratings. Other entries stay on the page unranked.
+   */
+  rankMinRatings?: number
 }
 
 export type ParsedListDocument = {
@@ -28,6 +33,8 @@ export type ParsedListDocument = {
   entries: ListEntryFrontmatter[]
   mentions?: ListEntryFrontmatter[]
   relatedListSlugs?: string[]
+  /** Signed-in rating count required before an entry receives a rank number. */
+  rankMinRatings?: number
   /** Markdown before the first ## heading */
   introMarkdown: string
   /** Markdown bodies for each ## section, in order (aligned with entries) */
@@ -144,6 +151,12 @@ export function loadAllLists(): ParsedListDocument[] {
       ? fm.relatedListSlugs.map((s) => String(s).trim()).filter(Boolean)
       : undefined
 
+    const rawMin = fm.rankMinRatings
+    const rankMinRatings =
+      typeof rawMin === "number" && Number.isFinite(rawMin) && rawMin >= 1
+        ? Math.floor(rawMin)
+        : undefined
+
     const { intro, sections } = splitBody(content)
     if (sections.length > 0 && sections.length !== entries.length) {
       console.warn(
@@ -160,6 +173,7 @@ export function loadAllLists(): ParsedListDocument[] {
       entries,
       mentions,
       relatedListSlugs,
+      rankMinRatings,
       introMarkdown: intro,
       entryMarkdown: entries.map((_, i) => sections[i] ?? ""),
       fileMtime: stat.mtime,
