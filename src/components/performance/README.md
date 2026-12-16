@@ -224,11 +224,11 @@ interface PerformanceGridProps {
 
 The component system uses a 5-criteria Oscar-based rating system:
 
-1. **Performance Quality** (25%): Voice control, physical presence, technique
-2. **Emotional Depth** (25%): Range of emotions, authenticity, vulnerability
-3. **Character Transformation** (25%): Physical/mental transformation, believability
-4. **Story Impact** (15%): Narrative importance, emotional impact
-5. **Difficulty Factor** (10%): Role complexity, challenges, accents
+1. **Emotional Range & Depth**: How convincingly the actor portrays different emotions
+2. **Character Believability**: How completely the actor becomes the character
+3. **Technical Skill**: Voice, physicality, timing, and dialogue
+4. **Screen Presence**: Charisma and the ability to command attention
+5. **Chemistry & Interaction**: How well they connect with other actors
 
 ### Score Levels
 

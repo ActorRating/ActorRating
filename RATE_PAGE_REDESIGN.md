@@ -28,12 +28,12 @@ Updated the Rate page (`/rate`) to match the cinematic, premium ActorRating.com 
 - Uses backdrop-blur, translucent white border, ambient purple glow
 
 #### Slider Redesign:
-- **Labels Updated**:
-  - "Emotional Range & Depth" → "Emotional Impact"
-  - "Character Believability" → "Character Depth"
-  - "Performance Quality" → "Technical Skill"
-  - "Screen Presence" → (unchanged)
-  - "Chemistry & Interaction" → "Originality"
+- **Labels** (match the stored criteria):
+  - Emotional Range & Depth
+  - Character Believability
+  - Technical Skill
+  - Screen Presence
+  - Chemistry & Interaction
 
 - **Visual Design**:
   - Removed all number displays (no visible scores on sliders)

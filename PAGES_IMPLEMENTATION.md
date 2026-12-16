@@ -38,12 +38,12 @@ This document describes the three new pages that have been implemented for the A
 
 - Full-page view of a specific performance
 - Displays movie title, actor name, and character name
-- 5 Oscar-style rating sliders:
-  - **Best Acting** (25% weight) - Emotional range and authenticity
-  - **Supporting Strength** (25% weight) - Character development
-  - **Emotional Impact** (20% weight) - Technical mastery
-  - **Scene Presence** (15% weight) - Screen presence and charisma
-  - **Overall** (15% weight) - Chemistry and overall impact
+- 5 craft rating sliders:
+  - **Emotional Range & Depth**
+  - **Character Believability**
+  - **Technical Skill**
+  - **Screen Presence**
+  - **Chemistry & Interaction**
 - Comment section for additional thoughts
 - "Submit Rating" button
 - Success confirmation page after submission

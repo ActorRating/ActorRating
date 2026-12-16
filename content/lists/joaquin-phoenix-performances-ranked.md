@@ -55,7 +55,7 @@ This is an early, small board, and we'd rather say so than dress it up. As of 3 
 
 The order follows the score, and ties go to the role with more ratings. On the [Daniel Day-Lewis](/actors/daniel-day-lewis) page we let a well-rated role outrank single perfect scores. We didn't do that here, because almost every Phoenix role has exactly one rating, so weighting by sample size would only push down the one role people have rated more than once.
 
-Across his rated roles, the five criteria on his actor page were noticeably uneven on 3 December. Screen Presence & Impact (9.1) and Emotional Range & Depth (9.0) score highest, while Character Believability (7.7) scores lowest. That fits his reputation for big, volatile choices: raters seem convinced by the intensity, but less sure every character is a believable person. Seven well-known performances, including *Her* and *You Were Never Really Here*, have **no ratings yet**. They sit at the bottom as open invitations, not as a judgement.
+Across his rated roles, the five criteria on his actor page were noticeably uneven on 3 December. Screen Presence (9.1) and Emotional Range & Depth (9.0) score highest, while Character Believability (7.7) scores lowest. That fits his reputation for big, volatile choices: raters seem convinced by the intensity, but less sure every character is a believable person. Seven well-known performances, including *Her* and *You Were Never Really Here*, have **no ratings yet**. They sit at the bottom as open invitations, not as a judgement.
 
 ## The Master
 

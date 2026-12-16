@@ -21,6 +21,11 @@ import { breadcrumbJsonLd } from "@/lib/seo/breadcrumb-jsonld"
 import { siteOgImageMeta } from "@/lib/seo/og-site-url"
 import { TWITTER_CREATOR } from "@/lib/seo/social"
 import { upgradeActorImageRes } from "@/lib/tmdb"
+import {
+  COMMUNITY_CRITERION_LABELS,
+  COMMUNITY_STAT_FIELDS,
+  formatCommunityCriterionList,
+} from "@/lib/ratings/community-stats"
 
 export const revalidate = 60
 
@@ -40,14 +45,10 @@ const DISPLAY: CSSProperties = {
     'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif',
 }
 
-/** Live rate-UI criteria labels (hub-only; do not change labels elsewhere). */
-const HUB_CRITERIA_LABELS = [
-  "Emotional Impact",
-  "Character Depth",
-  "Technical Skill",
-  "Screen Presence",
-  "Originality",
-] as const
+/** Same five labels as the rate UI, in storage order. */
+const HUB_CRITERIA_LABELS = COMMUNITY_STAT_FIELDS.map(
+  (field) => COMMUNITY_CRITERION_LABELS[field],
+)
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -394,8 +395,7 @@ export default async function BestPerformancesHubPage({ params }: Props) {
                   This page ranks the acting in Christopher Nolan&apos;s{" "}
                   <em>The Odyssey</em> (2026). It is not a review of the film. Each
                   role is scored by signed-in ActorRating members on five craft
-                  criteria: Emotional Impact, Character Depth, Technical Skill,
-                  Screen Presence and Originality. A member&apos;s rating is the mean
+                  criteria: {formatCommunityCriterionList()}. A member&apos;s rating is the mean
                   of their five scores, and a role&apos;s community score is the mean
                   of its signed-in ratings, on a 0–10 scale. Guest ratings are stored
                   but not counted.
@@ -659,7 +659,7 @@ export default async function BestPerformancesHubPage({ params }: Props) {
                       Where raters split on Hathaway:
                     </strong>{" "}
                     her highest criterion is Screen Presence (8.1) and her lowest is
-                    Originality (7.3), from 5 ratings.
+                    Chemistry &amp; Interaction (7.3), from 5 ratings.
                   </li>
                   <li>
                     <strong className="font-semibold text-zinc-100">Not ranked yet:</strong>{" "}

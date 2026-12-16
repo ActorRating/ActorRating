@@ -221,8 +221,8 @@ When a crawler or logged-out user visits `/rate/the-wolf-of-wall-street-2013/leo
   </p>
   <p>
     Rate this acting performance across five professional criteria: Emotional 
-    Range & Depth, Character Believability, Technical Skill & Authenticity, 
-    Screen Presence & Impact, and Chemistry & Interaction. Your performance 
+    Range & Depth, Character Believability, Technical Skill, 
+    Screen Presence, and Chemistry & Interaction. Your performance 
     rating will contribute to the community's aggregated score, helping identify 
     career-defining roles and overlooked performances.
   </p>

@@ -119,11 +119,11 @@ function formatBirthYear(birthDate: string | undefined | null): string | null {
 }
 
 const CAREER_CRITERIA = [
-  { key: 'emotionalRangeDepth' as const, label: COMMUNITY_CRITERION_LABELS.emotionalRangeDepth, shortLabel: 'Emotional', Icon: Heart },
-  { key: 'characterBelievability' as const, label: COMMUNITY_CRITERION_LABELS.characterBelievability, shortLabel: 'Depth', Icon: Target },
+  { key: 'emotionalRangeDepth' as const, label: COMMUNITY_CRITERION_LABELS.emotionalRangeDepth, shortLabel: 'Range', Icon: Heart },
+  { key: 'characterBelievability' as const, label: COMMUNITY_CRITERION_LABELS.characterBelievability, shortLabel: 'Believability', Icon: Target },
   { key: 'technicalSkill' as const, label: COMMUNITY_CRITERION_LABELS.technicalSkill, shortLabel: 'Technical', Icon: Zap },
   { key: 'screenPresence' as const, label: COMMUNITY_CRITERION_LABELS.screenPresence, shortLabel: 'Presence', Icon: Eye },
-  { key: 'chemistryInteraction' as const, label: COMMUNITY_CRITERION_LABELS.chemistryInteraction, shortLabel: 'Originality', Icon: Users },
+  { key: 'chemistryInteraction' as const, label: COMMUNITY_CRITERION_LABELS.chemistryInteraction, shortLabel: 'Chemistry', Icon: Users },
 ]
 
 function FilmographyPosterBadge({ name, imageUrl }: { name: string; imageUrl?: string | null }) {

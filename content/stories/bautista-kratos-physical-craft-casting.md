@@ -22,13 +22,13 @@ Recasting Kratos after injury is logistics; choosing Bautista is a thesis — my
 
 ## Prior turns as evidence
 
-Look at Bautista's quieter menace in *Dune* and *Blade Runner 2049* before deciding the casting is "just a wrestler." Physicality lives under **Performance Quality** and **Screen Presence**.
+Look at Bautista's quieter menace in *Dune* and *Blade Runner 2049* before deciding the casting is "just a wrestler." Physicality lives under **Technical Skill** and **Screen Presence**.
 
 ## Score it on the five criteria
 
 - **Emotional Range & Depth** — what feeling survives past the trailer?
 - **Character Believability** — did you forget the actor, or only the brand?
-- **Performance Quality** — voice, body, timing: name one precise choice.
+- **Technical Skill** — voice, body, timing: name one precise choice.
 - **Screen Presence** — who held the room when the plot stopped helping?
 - **Chemistry & Interaction** — who changed someone else's temperature?
 

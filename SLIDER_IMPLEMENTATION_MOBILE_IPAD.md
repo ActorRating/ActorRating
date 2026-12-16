@@ -363,7 +363,7 @@ The slider is used in the rating form wrapper:
 
 ```tsx
 <RatingSliderCard 
-  label="Emotional Impact" 
+  label="Emotional Range & Depth" 
   value={emotionalRangeDepth} 
   onValueChange={(v) => handleSliderChange('emotionalRangeDepth', v)}
   onSliderStart={handleSliderStart}

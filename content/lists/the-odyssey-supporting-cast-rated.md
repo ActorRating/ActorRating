@@ -70,19 +70,19 @@ Hathaway and Pattinson have the same average, 7.7. Because that is above the pul
 
 ### How to rate a supporting turn fairly
 
-Supporting performances are easy to under- or over-score. Screen time is short, and a single big scene can dominate the memory of the role. When you rate one of these on the five criteria (Emotional Impact, Character Depth, Technical Skill, Screen Presence, Originality; some rate pages still show older names for the same sliders), score what the actor does with the time they have. Don't mark Screen Presence down because the edit gave them three scenes, and don't let one showpiece moment inflate all five sliders.
+Supporting performances are easy to under- or over-score. Screen time is short, and a single big scene can dominate the memory of the role. When you rate one of these on the five criteria (Emotional Range & Depth, Character Believability, Technical Skill, Screen Presence, Chemistry & Interaction), score what the actor does with the time they have. Don't mark Screen Presence down because the edit gave them three scenes, and don't let one showpiece moment inflate all five sliders.
 
 ## Anne Hathaway as Penelope
 
-On 8 December 2026 Hathaway's Penelope was **7.7/10 from 5 signed-in ratings**, second on the hub behind Damon's Odysseus and first among the supporting roles. It is the most-rated supporting performance in the film so far. Her highest criterion is Screen Presence (8.1) and her lowest Originality (7.3).
+On 8 December 2026 Hathaway's Penelope was **7.7/10 from 5 signed-in ratings**, second on the hub behind Damon's Odysseus and first among the supporting roles. It is the most-rated supporting performance in the film so far. Her highest criterion is Screen Presence (8.1) and her lowest Chemistry & Interaction (7.3).
 
-Penelope is a role about waiting under pressure: holding the palace together while the suitors close in and her husband is presumed lost. If you have seen the film, more ratings here would do the most to firm up the top of the board. Score Character Depth and Emotional Impact separately; restraint and range are not the same thing.
+Penelope is a role about waiting under pressure: holding the palace together while the suitors close in and her husband is presumed lost. If you have seen the film, more ratings here would do the most to firm up the top of the board. Score Character Believability and Emotional Range & Depth separately; restraint and range are not the same thing.
 
 ## Robert Pattinson as Antinous
 
 Pattinson plays Antinous, the scheming leader of the suitors trying to take Penelope's hand and Odysseus's kingdom. On 8 December he was **7.7/10 from 4 signed-in ratings**, ranked third, level with Hathaway's average but behind her on sample size (she has 5).
 
-A villain role invites big Screen Presence scores. The more interesting test is Character Depth: does Antinous feel like a person with his own logic, or just an obstacle? So far his four raters put Screen Presence and Originality at 8.0 and Character Depth at 7.3. Rate the criteria independently and let the average fall where it falls.
+A villain role invites big Screen Presence scores. The more interesting test is Character Believability: does Antinous feel like a person with his own logic, or just an obstacle? So far his four raters put Screen Presence and Chemistry & Interaction at 8.0 and Character Believability at 7.3. Rate the criteria independently and let the average fall where it falls.
 
 ## Charlize Theron as Calypso
 
@@ -110,7 +110,7 @@ Eumaeus is a small, warm part that's easy to overlook in a film this large, whic
 
 As of 8 December 2026 Nyong'o's dual role was **4.5/10 from 2 signed-in ratings**, the lowest average of any Odyssey role with a rating. It isn't on the hub board yet (it needs 3). On 30 November it had none.
 
-Playing two characters in one film is a very particular Technical Skill and Originality question: how clearly does the actor separate them, and does each one feel complete? Two ratings are a starting line, not an answer.
+Playing two characters in one film is a very particular Technical Skill and Character Believability question: how clearly does the actor separate them, and does each one feel complete? Two ratings are a starting line, not an answer.
 
 ## Samantha Morton as Circe
 

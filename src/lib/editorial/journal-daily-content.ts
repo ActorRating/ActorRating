@@ -37,7 +37,7 @@ const CRITERIA_BLOCK = `## Score it on the five criteria
 
 - **Emotional Range & Depth** — what feeling survives past the trailer?
 - **Character Believability** — did you forget the actor, or only the brand?
-- **Performance Quality** — voice, body, timing: name one precise choice.
+- **Technical Skill** — voice, body, timing: name one precise choice.
 - **Screen Presence** — who held the room when the plot stopped helping?
 - **Chemistry & Interaction** — who changed someone else's temperature?
 
@@ -172,7 +172,7 @@ ${rateLink(facts)} — five criteria, one role, one film.`,
 
 ## Three craft questions
 
-1. **Performance Quality** — voice, body, timing: where is the precise choice instead of the default register?
+1. **Technical Skill** — voice, body, timing: where is the precise choice instead of the default register?
 2. **Character Believability** — did you forget the actor, or only the star persona?
 3. **Chemistry & Interaction** — who changed when ${facts.actorName} entered the scene?
 

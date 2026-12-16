@@ -1,5 +1,6 @@
 import Link from "next/link"
 import type { ActorCrawlShellEntry } from "@/lib/actor-page-data"
+import { formatCommunityCriterionList } from "@/lib/ratings/community-stats"
 
 type Props = {
   actorName: string
@@ -37,7 +38,7 @@ export default function ActorPageCrawlShell({
       ? `${actorName} has ${totalRatingCount} community ${
           totalRatingCount === 1 ? "rating" : "ratings"
         } on ActorRating. Rankings below use those scores — acting craft, not overall film quality.`
-      : `${actorName} is on ActorRating. Rate their performances across five craft criteria: Emotional Impact, Character Depth, Technical Skill, Screen Presence, and Originality.`)
+      : `${actorName} is on ActorRating. Rate their performances across five craft criteria: ${formatCommunityCriterionList()}.`)
 
   return (
     <section

@@ -43,11 +43,11 @@
 ## ✅ SLIDERS (5 CRITERIA)
 
 ### Labels Updated:
-- [x] **"Emotional Impact"** - Changed from "Emotional Range & Depth"
-- [x] **"Character Depth"** - Changed from "Character Believability"
-- [x] **"Technical Skill"** - Kept (was "Performance Quality")
-- [x] **"Screen Presence"** - Kept
-- [x] **"Originality"** - Changed from "Chemistry & Interaction"
+- [x] **Emotional Range & Depth**
+- [x] **Character Believability**
+- [x] **Technical Skill**
+- [x] **Screen Presence**
+- [x] **Chemistry & Interaction**
 
 ### Design Requirements:
 - [x] **DO NOT show numbers** - All number displays removed

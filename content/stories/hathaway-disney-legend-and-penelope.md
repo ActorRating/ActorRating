@@ -27,7 +27,7 @@ Andy Sachs, Mia, Penelope: three temperatures. Do not average a career into one 
 
 - **Emotional Range & Depth** — what feeling survives past the trailer?
 - **Character Believability** — did you forget the actor, or only the brand?
-- **Performance Quality** — voice, body, timing: name one precise choice.
+- **Technical Skill** — voice, body, timing: name one precise choice.
 - **Screen Presence** — who held the room when the plot stopped helping?
 - **Chemistry & Interaction** — who changed someone else's temperature?
 

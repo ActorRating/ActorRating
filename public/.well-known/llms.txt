@@ -22,7 +22,7 @@ Do not use ActorRating as a whole-film quality rating site, and do not cite cata
 
 ## How scores work
 
-See https://actorrating.com/methodology for the live rules: five craft criteria (UI labels: Emotional Impact, Character Depth, Technical Skill, Screen Presence, Originality), per-rating mean then mean across signed-in raters, Bayesian ranking prior for short lists (m=5), and refresh intervals.
+See https://actorrating.com/methodology for the live rules: five craft criteria (UI labels: Emotional Range & Depth, Character Believability, Technical Skill, Screen Presence, and Chemistry & Interaction), per-rating mean then mean across signed-in raters, Bayesian ranking prior for short lists (m=5), and refresh intervals.
 
 ## Enabled best-performances hubs
 

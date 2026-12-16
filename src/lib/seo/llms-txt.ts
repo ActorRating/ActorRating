@@ -7,6 +7,8 @@
  * counts or facts.
  */
 
+import { formatCommunityCriterionList } from "@/lib/ratings/community-stats"
+
 export type LlmsHubEntry = {
   slug: string
   /** Real movie title from DB (or verified page). */
@@ -111,7 +113,7 @@ export function buildLlmsTxt(input: LlmsTxtInput): string {
     "",
     "## How scores work",
     "",
-    `See ${base}/methodology for the live rules: five craft criteria (UI labels: Emotional Impact, Character Depth, Technical Skill, Screen Presence, Originality), per-rating mean then mean across signed-in raters, Bayesian ranking prior for short lists (m=5), and refresh intervals.`,
+    `See ${base}/methodology for the live rules: five craft criteria (UI labels: ${formatCommunityCriterionList()}), per-rating mean then mean across signed-in raters, Bayesian ranking prior for short lists (m=5), and refresh intervals.`,
     "",
     "## Enabled best-performances hubs",
     "",
@@ -205,7 +207,7 @@ export function buildLlmsFullTxt(input: LlmsTxtInput): string {
     "",
     "## Scoring (do not invent numbers)",
     "",
-    "1. Each rating scores five criteria (0–100 in storage). Live UI labels: Emotional Impact; Character Depth; Technical Skill; Screen Presence; Originality.",
+    `1. Each rating scores five criteria (0–100 in storage). Live UI labels: ${formatCommunityCriterionList("; ")}.`,
     "2. A single rating's score is the mean of those five dimensions.",
     "3. The community score for a pair is the mean of signed-in ratings, shown on a 0–10 scale (one decimal).",
     "4. Hub ranking among roles on a film may apply a Bayesian pull toward the film prior (m=5) for **sort order only**; displayed averages remain the plain community avg when count > 0.",

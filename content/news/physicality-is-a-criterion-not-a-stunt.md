@@ -18,7 +18,7 @@ When a casting story sells “he bulked up,” translate it into criteria before
 
 ## Bulk is not acting
 
-Physical performance lives under **Performance Quality** and **Screen Presence** — sometimes **Emotional Range** when the body carries grief. Stunt spectacle that reads as montage usually is not craft.
+Physical performance lives under **Technical Skill** and **Screen Presence** — sometimes **Emotional Range** when the body carries grief. Stunt spectacle that reads as montage usually is not craft.
 
 ## Translate hype
 

@@ -33,12 +33,12 @@ A minimalist, premium platform for rating actors' performances in specific movie
 
 ### ⭐ **Performance Rating System**
 
-- **5 Oscar-Inspired Criteria**:
-  - **Performance Quality** (20% weight): Voice control, physical presence, technique mastery
-  - **Emotional Depth** (25% weight): Range of emotions, authenticity, vulnerability
-  - **Character Transformation** (25% weight): Physical/mental transformation, believability
-  - **Story Impact** (15% weight): Essential to film's narrative and emotional impact
-  - **Difficulty Factor** (15% weight): Challenge of role, accents, physicality, historical accuracy
+- **5 craft criteria** (equal weight; a rating is their mean):
+  - **Emotional Range & Depth**: How convincingly the actor portrays different emotions and the complexity of those moments
+  - **Character Believability**: How completely the actor transforms into and embodies the character
+  - **Technical Skill**: Voice work, physicality, timing, dialogue delivery, and overall craft
+  - **Screen Presence**: Charisma, magnetism, and the ability to command attention
+  - **Chemistry & Interaction**: How well they connect with other actors and work within a scene
 
 - **Interactive Sliders**: Beautiful, responsive rating sliders with visual feedback
 - **Real-time Score Calculation**: Weighted average score updates as you adjust ratings

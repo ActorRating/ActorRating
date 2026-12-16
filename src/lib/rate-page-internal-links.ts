@@ -400,10 +400,13 @@ export async function getRatePageInternalLinks(
 
   const similarByCraft = [
     {
-      dimensionLabel: "Emotional Impact",
+      dimensionLabel: COMMUNITY_CRITERION_LABELS.emotionalRangeDepth,
       dimensionSlug: "emotional-range",
       items: emo.map((r) =>
-        toLink(r, `Emotional impact · ${(r.dimScore ?? r.avgScore).toFixed(1)}/10`),
+        toLink(
+          r,
+          `${COMMUNITY_CRITERION_LABELS.emotionalRangeDepth} · ${(r.dimScore ?? r.avgScore).toFixed(1)}/10`,
+        ),
       ),
     },
     {

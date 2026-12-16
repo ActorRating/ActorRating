@@ -32,7 +32,7 @@ const sampleTopic = {
   sections: [
     {
       heading: "Open the tools",
-      body: "Emotional Range, Character Believability, Performance Quality, Screen Presence, and Chemistry are separate questions.",
+      body: "Emotional Range, Character Believability, Technical Skill, Screen Presence, and Chemistry are separate questions.",
     },
     {
       heading: "Draft vs final",
