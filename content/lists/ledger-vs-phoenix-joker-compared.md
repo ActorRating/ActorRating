@@ -16,13 +16,13 @@ Who is rated higher as the Joker, Heath Ledger or Joaquin Phoenix? As of 14 Dece
 | Criterion (signed-in average) | Ledger, *The Dark Knight* | Phoenix, *Joker* |
 |---|---:|---:|
 | Overall | **9.4/10** (17 ratings) | **8.3/10** (3 ratings) |
-| Emotional Impact | 9.5 | 9.4 |
-| Character Depth | 9.2 | 6.6 |
+| Emotional Range & Depth | 9.5 | 9.4 |
+| Character Believability | 9.2 | 6.6 |
 | Technical Skill | 9.3 | 7.1 |
 | Screen Presence | 9.3 | 9.8 |
-| Originality | 9.5 | 8.7 |
+| Chemistry & Interaction | 9.5 | 8.7 |
 
-Other Jokers on the site: Jack Nicholson in [*Batman*](/rate/batman-1989/jack-nicholson) (1989), 9.0 from 1 rating; Phoenix in [*Joker: Folie à Deux*](/rate/joker-folie-a-deux-2024/joaquin-phoenix) (2024), not yet rated. Both Batman Jokers are in [the villain list](/lists/best-villain-performances-rated). Some rate pages still show older names for the same five sliders.
+Other Jokers on the site: Jack Nicholson in [*Batman*](/rate/batman-1989/jack-nicholson) (1989), 9.0 from 1 rating; Phoenix in [*Joker: Folie à Deux*](/rate/joker-folie-a-deux-2024/joaquin-phoenix) (2024), not yet rated. Both Batman Jokers are in [the villain list](/lists/best-villain-performances-rated).
 
 Heath Ledger and Joaquin Phoenix delivered two of the most argued-over Joker performances of the century — usually as a tribal fight about which movie is "real cinema." ActorRating asks a narrower question: how do audiences rate the *performance*, separate from the film's reputation?
 
@@ -36,6 +36,6 @@ If you've only experienced this Joker through memes, go rate the five dimensions
 
 ## Joaquin Phoenix in Joker
 
-Phoenix's Arthur Fleck is intimate where Ledger was centrifugal — a man dissolving in public, not a terrorist philosophizing in a hospital. Only three signed-in members have rated it so far, for 8.3/10 on 14 December, and they don't agree on what it is: Screen Presence averages 9.8 and Emotional Impact 9.4, but Character Depth only 6.6 and Technical Skill 7.1. Whether that reflects the work or the cultural moment is exactly the kind of debate ActorRating is built to host with numbers instead of quote-tweets.
+Phoenix's Arthur Fleck is intimate where Ledger was centrifugal — a man dissolving in public, not a terrorist philosophizing in a hospital. Only three signed-in members have rated it so far, for 8.3/10 on 14 December, and they don't agree on what it is: Screen Presence averages 9.8 and Emotional Range & Depth 9.4, but Character Believability only 6.6 and Technical Skill 7.1. Whether that reflects the work or the cultural moment is exactly the kind of debate ActorRating is built to host with numbers instead of quote-tweets.
 
 Rate Fleck as acting: physical control, emotional volatility, the uncomfortable ask for empathy. Then look at Ledger's page. Two Jokers. Two scorecards. Same site.

@@ -35,11 +35,19 @@ export type CommunityStatsResult = CommunityStatsEmpty | CommunityStatsWithDims
 
 /** Live rate-UI criterion labels (score bubble / methodology). */
 export const COMMUNITY_CRITERION_LABELS: Record<CommunityStatField, string> = {
-  emotionalRangeDepth: "Emotional Impact",
-  characterBelievability: "Character Depth",
+  emotionalRangeDepth: "Emotional Range & Depth",
+  characterBelievability: "Character Believability",
   technicalSkill: "Technical Skill",
   screenPresence: "Screen Presence",
-  chemistryInteraction: "Originality",
+  chemistryInteraction: "Chemistry & Interaction",
+}
+
+/** Prose list of the five labels, in COMMUNITY_STAT_FIELDS order. */
+export function formatCommunityCriterionList(separator: ", " | "; " = ", "): string {
+  const labels = COMMUNITY_STAT_FIELDS.map((field) => COMMUNITY_CRITERION_LABELS[field])
+  if (separator === "; ") return labels.join("; ")
+  if (labels.length < 2) return labels.join("")
+  return `${labels.slice(0, -1).join(", ")}, and ${labels[labels.length - 1]}`
 }
 
 /**

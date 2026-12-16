@@ -6,11 +6,11 @@ A sophisticated, accessible, and feature-rich rating system designed specificall
 
 ### 🏆 Oscar Criteria Implementation
 
-- **Performance Quality (25%)**: Voice control, physical presence, technique mastery
-- **Emotional Depth (25%)**: Range of emotions, authenticity, vulnerability
-- **Character Transformation (25%)**: Physical/mental transformation, believability
-- **Story Impact (15%)**: How essential the performance is to the film
-- **Difficulty Factor (10%)**: Challenge of role (accents, physicality, historical accuracy)
+- **Emotional Range & Depth**: How convincingly the actor portrays different emotions and the complexity of those moments
+- **Character Believability**: How completely the actor transforms into and embodies the character
+- **Technical Skill**: Voice work, physicality, timing, dialogue delivery, and overall craft
+- **Screen Presence**: Charisma, magnetism, and the ability to command attention
+- **Chemistry & Interaction**: How well they connect with other actors and work within a scene
 
 ### 🎯 Core Components
 
@@ -42,7 +42,7 @@ import { RatingSlider } from "@/components/rating";
   value={75}
   onChange={handleChange}
   weight={25}
-  label="Performance Quality"
+  label="Technical Skill"
   description="Voice control, physical presence, technique mastery"
   icon={<GiClapperboard />}
   tooltip="Detailed explanation of technical skill criteria"

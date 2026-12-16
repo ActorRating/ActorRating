@@ -57,7 +57,7 @@ const CRITERIA_BLOCK = `## Score it on the five criteria
 
 - **Emotional Range & Depth** — what feeling survives past the trailer?
 - **Character Believability** — did you forget the actor, or only the brand?
-- **Performance Quality** — voice, body, timing: name one precise choice.
+- **Technical Skill** — voice, body, timing: name one precise choice.
 - **Screen Presence** — who held the room when the plot stopped helping?
 - **Chemistry & Interaction** — who changed someone else's temperature?
 
@@ -165,7 +165,7 @@ Pattinson's best Nolan mode tilts rooms without asking permission. Rate whether 
 
 ## Screen Presence first
 
-Use **Screen Presence** aggressively here, then **Chemistry** for hierarchy — not romance. If the turn only works as a trailer clip, **Performance Quality** should notice.
+Use **Screen Presence** aggressively here, then **Chemistry** for hierarchy — not romance. If the turn only works as a trailer clip, **Technical Skill** should notice.
 
 ${CRITERIA_BLOCK}
 
@@ -245,7 +245,7 @@ ${STORY_CTA}`,
     coverImage: P.pitt,
     expansion: `## Television stamina
 
-Awards nights compress seasons into clips. *The Pitt* is hour-by-hour precision — triage honesty, not soap. Medical drama craft is **Performance Quality** with blood pressure.
+Awards nights compress seasons into clips. *The Pitt* is hour-by-hour precision — triage honesty, not soap. Medical drama craft is **Technical Skill** with blood pressure.
 
 ## Carryover to film raters
 
@@ -295,7 +295,7 @@ Recasting Kratos after injury is logistics; choosing Bautista is a thesis — my
 
 ## Prior turns as evidence
 
-Look at Bautista's quieter menace in *Dune* and *Blade Runner 2049* before deciding the casting is "just a wrestler." Physicality lives under **Performance Quality** and **Screen Presence**.
+Look at Bautista's quieter menace in *Dune* and *Blade Runner 2049* before deciding the casting is "just a wrestler." Physicality lives under **Technical Skill** and **Screen Presence**.
 
 ${CRITERIA_BLOCK}
 
@@ -337,7 +337,7 @@ Mockumentary is a trap: too broad and you are a sketch; too straight and the for
 
 ## Criteria to keep warm
 
-**Performance Quality** as documentary cadence without winking collapse. **Character Believability** as reporter, not mascot. Casting news is not a rating — it is a promise to take comedy craft seriously when episodes land.
+**Technical Skill** as documentary cadence without winking collapse. **Character Believability** as reporter, not mascot. Casting news is not a rating — it is a promise to take comedy craft seriously when episodes land.
 
 ${CRITERIA_BLOCK}
 
@@ -483,7 +483,7 @@ ${NEWS_CTA}`,
     coverImage: P.poorThings,
     expansion: `## Bulk is not acting
 
-Physical performance lives under **Performance Quality** and **Screen Presence** — sometimes **Emotional Range** when the body carries grief. Stunt spectacle that reads as montage usually is not craft.
+Physical performance lives under **Technical Skill** and **Screen Presence** — sometimes **Emotional Range** when the body carries grief. Stunt spectacle that reads as montage usually is not craft.
 
 ## Translate hype
 

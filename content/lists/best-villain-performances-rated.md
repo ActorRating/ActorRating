@@ -147,7 +147,7 @@ Sean Penn's Colonel Lockjaw is the only 2025 role on the list: 8.7/10 from two r
 
 ## The Untouchables
 
-Robert De Niro plays Al Capone in only a handful of scenes, including the baseball-bat dinner that most people remember. Two ratings, 8.7/10. It's a showy, outsized performance from an actor better known for internal ones, and that makes it a good test of the criteria: is Screen Presence carrying the score, or is there Character Depth here too? [Rate Al Capone](/rate/the-untouchables-1987/robert-de-niro).
+Robert De Niro plays Al Capone in only a handful of scenes, including the baseball-bat dinner that most people remember. Two ratings, 8.7/10. It's a showy, outsized performance from an actor better known for internal ones, and that makes it a good test of the criteria: is Screen Presence carrying the score, or is there Character Believability here too? [Rate Al Capone](/rate/the-untouchables-1987/robert-de-niro).
 
 ## Spider-Man
 

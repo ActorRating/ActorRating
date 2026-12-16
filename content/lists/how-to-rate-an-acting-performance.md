@@ -13,7 +13,7 @@ entries:
 
 **Last updated: 8 December 2026**
 
-To rate an acting performance on ActorRating, score one actor's work in one film, not the film itself, on five criteria: Emotional Impact, Character Depth, Technical Skill, Screen Presence and Originality. Your rating is the mean of the five, shown on a 0–10 scale. A role's community score averages signed-in ratings only, so always read it with its count. As of 8 December 2026, the most-rated role on the [Odyssey hub](/movies/the-odyssey-2026/best-performances) has 6.
+To rate an acting performance on ActorRating, score one actor's work in one film, not the film itself, on five criteria: Emotional Range & Depth, Character Believability, Technical Skill, Screen Presence and Chemistry & Interaction. Your rating is the mean of the five, shown on a 0–10 scale. A role's community score averages signed-in ratings only, so always read it with its count. As of 8 December 2026, the most-rated role on the [Odyssey hub](/movies/the-odyssey-2026/best-performances) has 6.
 
 [ActorRating](/) is built around a narrower question than a movie review: how do you rate an acting performance — this actor, in this film — without grading the plot, the effects, or the marketing? The site's public actor ratings are community averages of those performance ratings, not film grades.
 
@@ -27,13 +27,13 @@ Cast, posters, and filmography metadata may come from TMDB. ActorRating communit
 
 ### The five criteria
 
-Each rating is five sliders, not one vibes score. Methodology (updated 8 December 2026) lists these labels and says they match the live rating UI. On some rate pages and craft leaderboards, the same sliders still appear under older names. Use this map so you are not scoring two different things:
+Each rating is five sliders, not one vibes score. These labels match the live rating UI and the [methodology](/methodology) page:
 
-1. **Emotional Impact** (sometimes labelled Emotional Range & Depth) — the feeling lands, and it can change. Look at control as much as volume: when the performance goes quiet, does it still register?
-2. **Character Depth** (sometimes labelled Character Believability) — the person feels inhabited, not quoted. Consistency matters more than whether you find the character sympathetic.
-3. **Technical Skill** — voice, physical precision, timing, accent work, the unshowy mechanics. This is the actor's craft, not the film's cinematography or editing.
-4. **Screen Presence** — whether attention stays with them in the frame, in a lead close-up or a supporting entrance.
-5. **Originality** (sometimes labelled Chemistry & Interaction) — what is distinct about this turn, including how they play off other people. If the slider on the page still says Chemistry, score that interaction; the underlying field is the same one methodology calls Originality.
+1. **Emotional Range & Depth** — how convincingly the actor portrays different emotions, and the complexity they bring to emotional moments.
+2. **Character Believability** — how completely the actor transforms into and embodies the character. Do you forget you are watching an actor?
+3. **Technical Skill** — voice, physicality, timing, dialogue delivery, and overall craft. This is the actor's technique, not the film's cinematography or editing.
+4. **Screen Presence** — charisma, magnetism, and the ability to command attention when they are on screen.
+5. **Chemistry & Interaction** — how well they connect with other actors, react authentically, and work within scenes.
 
 You can also leave a quicker single-slider rating, but the public breakdown — and the more useful argument — lives in these five.
 
@@ -61,7 +61,7 @@ The rest of this page looks at those three Odyssey performances as practice: not
 
 As of 8 December 2026, the Odyssey hub had Hathaway's Penelope at **7.7/10 from 5 signed-in ratings**, second of the six roles on that board and first among the supporting roles. The number is a community mean, not a critic award and not a film score.
 
-If you rate this one, keep the movie's reputation out of the sliders. Score the turn against the five criteria — Emotional Impact, Character Depth, Technical Skill, Screen Presence, Originality — and let the average fall where it falls. Five signed-in ratings is an early read. It is also the largest signed-in sample among the supporting roles on that hub that day.
+If you rate this one, keep the movie's reputation out of the sliders. Score the turn against the five criteria — Emotional Range & Depth, Character Believability, Technical Skill, Screen Presence, Chemistry & Interaction — and let the average fall where it falls. Five signed-in ratings is an early read. It is also the largest signed-in sample among the supporting roles on that hub that day.
 
 ## Benny Safdie in The Odyssey
 

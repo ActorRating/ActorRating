@@ -21,7 +21,7 @@ ActorRating rates **performances** (an actor in a movie), not films as a whole. 
 
 ## Scoring (do not invent numbers)
 
-1. Each rating scores five criteria (0–100 in storage). Live UI labels: Emotional Impact; Character Depth; Technical Skill; Screen Presence; Originality.
+1. Each rating scores five criteria (0–100 in storage). Live UI labels: Emotional Range & Depth; Character Believability; Technical Skill; Screen Presence; Chemistry & Interaction.
 2. A single rating's score is the mean of those five dimensions.
 3. The community score for a pair is the mean of signed-in ratings, shown on a 0–10 scale (one decimal).
 4. Hub ranking among roles on a film may apply a Bayesian pull toward the film prior (m=5) for **sort order only**; displayed averages remain the plain community avg when count > 0.

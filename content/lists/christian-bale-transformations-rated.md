@@ -58,7 +58,7 @@ This is an early board, and we'd rather say so up front. As of 14 December 2026 
 
 This is a list of *transformations*: roles where Bale visibly changed his body, face or voice for the part. Some of his highest-scoring work is not on it because it isn't that kind of role. *Out of the Furnace* (2013) shares his highest score, 10.0 from one rating, with *Rescue Dawn* and *American Psycho*, and [*The Dark Knight*](/rate/the-dark-knight-2008/christian-bale) (8.8 from 8 signed-in ratings) and *The Prestige* (9.2 from 7; Hugh Jackman's Angier is in [his list](/lists/hugh-jackman-performances-ranked)) are the two roles with the most signed-in ratings. *Batman Begins* is here because of the rebuild after *The Machinist*; the two sequels aren't.
 
-Across his 51 signed-in ratings, the five criterion averages sit in a tight band, from 8.65 for Emotional Impact and Originality to 8.77 for Technical Skill, with Character Depth at 8.73 and Screen Presence at 8.67. In other words, raters so far don't treat him as a technician who is all surface. (The rate pages and the [methodology](/methodology) use slightly different labels for the same five criteria.)
+Across his 51 signed-in ratings, the five criterion averages sit in a tight band, from 8.65 for Emotional Range & Depth and Chemistry & Interaction to 8.77 for Technical Skill, with Character Believability at 8.73 and Screen Presence at 8.67. In other words, raters so far don't treat him as a technician who is all surface.
 
 ## The Fighter
 
@@ -74,7 +74,7 @@ Werner Herzog's prisoner-of-war film asked Bale to play a real pilot, Dieter Den
 
 ## American Psycho
 
-Patrick Bateman is the role many people mean when they say "Christian Bale." It also appears on a different list on this site, [the most unsettling performances](/lists/most-unsettling-performances). The transformation here is less about weight than surface: the gym body, the skincare routine, the business-card panic, all played as a mask that doesn't quite fit. It has one rating on 14 December (10.0/10). Think about Screen Presence and Character Depth separately here: the first is obvious, the second is the real argument. [Rate Patrick Bateman](/rate/american-psycho-2000/christian-bale).
+Patrick Bateman is the role many people mean when they say "Christian Bale." It also appears on a different list on this site, [the most unsettling performances](/lists/most-unsettling-performances). The transformation here is less about weight than surface: the gym body, the skincare routine, the business-card panic, all played as a mask that doesn't quite fit. It has one rating on 14 December (10.0/10). Think about Screen Presence and Character Believability separately here: the first is obvious, the second is the real argument. [Rate Patrick Bateman](/rate/american-psycho-2000/christian-bale).
 
 ## American Hustle
 

@@ -31,6 +31,7 @@ import {
   formatCatalogSizePhrase,
   getCatalogSizeStats,
 } from "@/lib/seo/catalog-size";
+import { formatCommunityCriterionList } from "@/lib/ratings/community-stats";
 
 // --- SEO Metadata ---
 export const metadata: Metadata = {
@@ -124,6 +125,8 @@ export default async function Home() {
     description: websiteDescription,
   };
 
+  const criteriaList = formatCommunityCriterionList();
+
   // FAQ Schema for AI Q&A optimization — keep FAQPage nodes; qualify catalog size.
   const faqSchema = {
     "@context": "https://schema.org",
@@ -134,7 +137,7 @@ export default async function Home() {
         name: "What is ActorRating?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: `ActorRating is a community-driven platform to rate and analyze acting performances (${catalogPhrase}). Rate with a quick single slider or across five Oscar-inspired criteria: Emotional Impact, Character Depth, Technical Skill, Screen Presence, and Originality.`
+          text: `ActorRating is a community-driven platform to rate and analyze acting performances (${catalogPhrase}). Rate with a quick single slider or across five Oscar-inspired criteria: ${criteriaList}.`
         }
       },
       {
@@ -142,7 +145,7 @@ export default async function Home() {
         name: "How does ActorRating work?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Users select an actor's performance in a film, then rate it with a quick single-slider score or across five criteria: Emotional Impact, Character Depth, Technical Skill, Screen Presence, and Originality. Scores are aggregated for comprehensive performance ratings."
+          text: `Users select an actor's performance in a film, then rate it with a quick single-slider score or across five criteria: ${criteriaList}. Scores are aggregated for comprehensive performance ratings.`
         }
       },
       {
@@ -180,7 +183,7 @@ export default async function Home() {
       {
         "@type": "HowToStep",
         name: "Rate: Quick or 5 Criteria",
-        text: "Use the quick single-slider score or evaluate across: Emotional Impact, Character Depth, Technical Skill, Screen Presence, and Originality",
+        text: `Use the quick single-slider score or evaluate across: ${criteriaList}`,
         position: 2
       },
       {

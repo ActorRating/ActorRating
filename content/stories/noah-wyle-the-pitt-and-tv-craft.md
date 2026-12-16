@@ -18,7 +18,7 @@ If you only reserve “serious scores” for Nolan and awards films, your scoreb
 
 ## Television stamina
 
-Awards nights compress seasons into clips. *The Pitt* is hour-by-hour precision — triage honesty, not soap. Medical drama craft is **Performance Quality** with blood pressure.
+Awards nights compress seasons into clips. *The Pitt* is hour-by-hour precision — triage honesty, not soap. Medical drama craft is **Technical Skill** with blood pressure.
 
 ## Carryover to film raters
 
@@ -28,7 +28,7 @@ If you only reserve serious scores for Nolan weekends, your scoreboard is presti
 
 - **Emotional Range & Depth** — what feeling survives past the trailer?
 - **Character Believability** — did you forget the actor, or only the brand?
-- **Performance Quality** — voice, body, timing: name one precise choice.
+- **Technical Skill** — voice, body, timing: name one precise choice.
 - **Screen Presence** — who held the room when the plot stopped helping?
 - **Chemistry & Interaction** — who changed someone else's temperature?
 

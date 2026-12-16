@@ -1,8 +1,8 @@
 /**
  * Build a branded 5-axis radar card as SVG markup.
  * Axes order (clockwise from top, −90° offset):
- * Emotional Impact, Character Depth, Screen Presence, Technical Skill, Originality
- * (Originality is chemistryInteraction — SVG label only.)
+ * Emotional Range & Depth, Character Believability, Screen Presence,
+ * Technical Skill, Chemistry & Interaction.
  */
 
 export type RadarAxisScores = {
@@ -34,15 +34,15 @@ const AXIS_LABELS = [
   "Character",
   "Screen",
   "Technical",
-  "Originality",
+  "Chemistry",
 ] as const
 
 const AXIS_SUBLABELS = [
-  "Impact",
-  "Depth",
+  "Range & Depth",
+  "Believability",
   "Presence",
   "Skill",
-  "",
+  "& Interaction",
 ] as const
 
 function clampScore(n: number): number {
@@ -224,7 +224,7 @@ export function buildRadarCardSvg(input: RadarCardInput): string {
 
     // Place score bubble and name outside the tip along the spoke (never into the web).
     const isBottom = i === 2 || i === 3
-    const isSide = i === 1 || i === 4 // Character Depth, Originality
+    const isSide = i === 1 || i === 4 // Character Believability, Chemistry & Interaction
     const bubbleDist = isSquare
       ? isBottom
         ? 42
@@ -264,7 +264,7 @@ export function buildRadarCardSvg(input: RadarCardInput): string {
 
     const bx = tip.x + ux * bubbleDist
     const by = tip.y + uy * bubbleDist
-    // Modest left nudge so Originality clears the pill with a small, even gap.
+    // Modest left nudge so Chemistry & Interaction clears the pill with a small, even gap.
     const labelNudgeX = i === 4 ? (isSquare ? -6 : -5) : 0
     const lx = tip.x + ux * labelDist + labelNudgeX
     const ly = tip.y + uy * labelDist

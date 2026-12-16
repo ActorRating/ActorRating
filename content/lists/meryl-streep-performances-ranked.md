@@ -56,7 +56,7 @@ This page is honest about being early, because the numbers are. As of 4 December
 
 The order follows the score. *Sophie's Choice* is the only entry with enough ratings to call it a community result; everything below it is one person's view so far. The unrated roles are listed in release order after the rated ones. One rating on any of them would put it on the board.
 
-Across her rated roles, the actor page's criterion averages are unusually high and even: 9.2 for Emotional Range & Depth, Technical Skill & Authenticity and Screen Presence & Impact, and 9.1 for Character Believability and Chemistry & Interaction. That's heavily weighted by the twelve *Sophie's Choice* ratings, so treat it as a description of that performance as much as of her career. (The rate pages and the [methodology](/methodology) use slightly different labels for the same five criteria.)
+Across her rated roles, the actor page's criterion averages are unusually high and even: 9.2 for Emotional Range & Depth, Technical Skill and Screen Presence, and 9.1 for Character Believability and Chemistry & Interaction. That's heavily weighted by the twelve *Sophie's Choice* ratings, so treat it as a description of that performance as much as of her career.
 
 ## Sophie's Choice
 

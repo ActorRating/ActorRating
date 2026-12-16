@@ -83,7 +83,7 @@ DiCaprio is one of the most-rated actors on ActorRating so far, but this is stil
 
 **Why isn't the highest score first?** Because a 9.3 from three people is less certain than an 8.9 from eleven. ActorRating's film hubs rank roles with a confidence adjustment that pulls small samples towards the average (see the [methodology](/methodology)). We've applied the same idea by hand here: each role's score is weighted against five "average" ratings at 7.9, the mean of his 35 role averages. That's why *The Wolf of Wall Street* leads and *What's Eating Gilbert Grape* sits fourth, despite the higher number.
 
-His five criteria are unusually even: across his 90 signed-in ratings they average between 8.3 and 8.5 (Screen Presence highest at 8.5, Emotional Impact lowest at 8.3). Fourteen other rated roles are on his actor page too, mostly early, small or supporting parts with one rating each. We've left them off to keep this page to the performances people actually search for. That also leaves out a couple of catalogue oddities, a 1989 safety video and an uncredited cameo.
+His five criteria are unusually even: across his 90 signed-in ratings they average between 8.3 and 8.5 (Screen Presence highest at 8.5, Emotional Range & Depth lowest at 8.3). Fourteen other rated roles are on his actor page too, mostly early, small or supporting parts with one rating each. We've left them off to keep this page to the performances people actually search for. That also leaves out a couple of catalogue oddities, a 1989 safety video and an uncredited cameo.
 
 ## The Wolf of Wall Street
 

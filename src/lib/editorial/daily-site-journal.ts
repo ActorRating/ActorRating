@@ -72,7 +72,7 @@ const NEWS_TOPICS: NewsTopic[] = [
     sections: [
       {
         heading: "Open the tools, not the mood ring",
-        body: "Emotional Range, Character Believability, Performance Quality, Screen Presence, and Chemistry are separate questions. Collapsing them into “I liked it” is how scoreboards become noise.",
+        body: "Emotional Range, Character Believability, Technical Skill, Screen Presence, and Chemistry are separate questions. Collapsing them into “I liked it” is how scoreboards become noise.",
       },
       {
         heading: "Draft vs final",
@@ -163,7 +163,7 @@ const NEWS_TOPICS: NewsTopic[] = [
   {
     key: "quiet-scenes",
     title: "Score the quiet scene, not the trailer beat",
-    description: "If your number only works as a 15-second clip, reopen Performance Quality.",
+    description: "If your number only works as a 15-second clip, reopen Technical Skill.",
     intro: "Trailer beats are designed to be rated by strangers. Quiet scenes are designed to be endured.",
     sections: [
       {
@@ -172,7 +172,7 @@ const NEWS_TOPICS: NewsTopic[] = [
       },
       {
         heading: "Technical Skill signal",
-        body: "Precision in stillness is still craft. If the actor only works loud, your Performance Quality score should notice.",
+        body: "Precision in stillness is still craft. If the actor only works loud, your Technical Skill score should notice.",
       },
     ],
   },

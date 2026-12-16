@@ -3,6 +3,7 @@ import Link from "next/link"
 import {
   COMMUNITY_CRITERION_LABELS,
   COMMUNITY_STAT_FIELDS,
+  formatCommunityCriterionList,
   MIN_SIGNED_IN_RATINGS_FOR_PUBLIC_SCORE,
   type CommunityStatField,
   type CommunityStatsResult,
@@ -89,8 +90,7 @@ export default function RatePageCrawlShell({
           {movieTitle} ({movieYear})
         </Link>
         {director && director.toLowerCase() !== "unknown" ? <> · {director}</> : null}. Community
-        scores use Emotional Impact, Character Depth, Technical Skill, Screen Presence, and
-        Originality — acting craft, not overall film quality.
+        scores use {formatCommunityCriterionList()} — acting craft, not overall film quality.
       </p>
 
       {communityStats != null ? (

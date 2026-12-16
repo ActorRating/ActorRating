@@ -17,6 +17,10 @@ import {
   type PublicStatsPayload,
   type PublicStatsTopPerformance,
 } from "@/lib/stats/public-stats"
+import {
+  COMMUNITY_CRITERION_LABELS,
+  formatCommunityCriterionList,
+} from "@/lib/ratings/community-stats"
 
 const BASE = (
   process.env.NEXT_PUBLIC_BASE_URL || "https://actorrating.com"
@@ -113,12 +117,12 @@ function buildDatasetJsonLd(stats: PublicStatsPayload, asOfDate: string) {
       },
       {
         "@type": "PropertyValue",
-        name: "Site-wide average, Emotional Impact (0–10)",
+        name: `Site-wide average, ${COMMUNITY_CRITERION_LABELS.emotionalRangeDepth} (0–10)`,
         value: byField.emotionalRangeDepth,
       },
       {
         "@type": "PropertyValue",
-        name: "Site-wide average, Character Depth (0–10)",
+        name: `Site-wide average, ${COMMUNITY_CRITERION_LABELS.characterBelievability} (0–10)`,
         value: byField.characterBelievability,
       },
       {
@@ -133,7 +137,7 @@ function buildDatasetJsonLd(stats: PublicStatsPayload, asOfDate: string) {
       },
       {
         "@type": "PropertyValue",
-        name: "Site-wide average, Originality (0–10)",
+        name: `Site-wide average, ${COMMUNITY_CRITERION_LABELS.chemistryInteraction} (0–10)`,
         value: byField.chemistryInteraction,
       },
     ],
@@ -558,8 +562,7 @@ export default async function StatsPage() {
                 </li>
                 <li>
                   <strong className="text-white">How a score is made.</strong> One rating
-                  is the mean of five criteria (Emotional Impact, Character Depth,
-                  Technical Skill, Screen Presence, Originality), shown on a 0–10
+                  is the mean of five criteria ({formatCommunityCriterionList()}), shown on a 0–10
                   scale. A performance&apos;s community score is the mean of its
                   signed-in ratings.
                 </li>

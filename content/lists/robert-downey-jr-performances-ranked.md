@@ -71,7 +71,7 @@ The numbers are early and small. As of 6 December 2026 (Europe/Istanbul), [Rober
 
 **Why isn't the order exactly by score?** Because one rating tells you less than two or three. ActorRating's film hubs rank roles with a confidence adjustment that pulls small samples towards an average (see the [methodology](/methodology)). None of his films has a hub yet, so we've applied the same idea by hand: each role's score is weighted against five "average" ratings at 8.5, the mean of his rated roles. With figures this close together, that mostly decides near-ties. It's why *Iron Man* (8.3 from 2) sits just below two single-rating 8.2s, and why *Endgame* (three ratings) is second.
 
-His criterion averages on the actor page were nearly flat on 6 December: 8.6 for Technical Skill & Authenticity, 8.5 for Emotional Range & Depth, Character Believability and Screen Presence & Impact, and 8.4 for Chemistry & Interaction. (The rate pages and the [methodology](/methodology) use slightly different labels for the same five criteria.)
+His criterion averages on the actor page were nearly flat on 6 December: 8.6 for Technical Skill, 8.5 for Emotional Range & Depth, Character Believability and Screen Presence, and 8.4 for Chemistry & Interaction.
 
 Most of his pre-Marvel career is unrated. Six of those roles are at the bottom of this page as invitations. A few more worth a score: [*Natural Born Killers*](/rate/natural-born-killers-1994/robert-downey-jr), [*Short Cuts*](/rate/short-cuts-1993/robert-downey-jr), [*Good Night, and Good Luck.*](/rate/good-night-and-good-luck-2005/robert-downey-jr) and [*The Soloist*](/rate/the-soloist-2009/robert-downey-jr). We've left uncredited cameos and documentary narration off the page.
 

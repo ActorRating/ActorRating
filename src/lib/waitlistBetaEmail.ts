@@ -75,7 +75,7 @@ Thank you for joining the early waitlist for ActorRating! 🍿
 
 Because you signed up early, you've been granted instant access to our Private Beta.
 
-We're building ActorRating to bring objective performance analytics to cinema—scoring actors on real craft metrics like Screen Presence, Emotional Impact, Character Depth, and Technical Skill.
+We're building ActorRating to bring objective performance analytics to cinema—scoring actors on real craft metrics like Screen Presence, Emotional Range & Depth, Character Believability, and Technical Skill.
 
 🎟️ Your VIP Access Link:
 🔗 Register Here: ${REGISTER_URL}
@@ -86,7 +86,7 @@ What you can do inside right now:
 
 Score and rank your favorite acting performances across key craft metrics.
 
-Explore performance analytics across Screen Presence and Emotional Impact.
+Explore performance analytics across Screen Presence and Emotional Range & Depth.
 
 Submit early feedback to help shape upcoming features!
 
@@ -117,7 +117,7 @@ export async function sendWaitlistBetaAccessEmail(to: string) {
         <p>Because you signed up early, you've been granted instant access to our Private Beta.</p>
         <p>
           We're building ActorRating to bring objective performance analytics to cinema—scoring
-          actors on real craft metrics like Screen Presence, Emotional Impact, Character Depth,
+          actors on real craft metrics like Screen Presence, Emotional Range &amp; Depth, Character Believability,
           and Technical Skill.
         </p>
         <p><strong>🎟️ Your VIP Access Link:</strong><br/>
@@ -128,7 +128,7 @@ export async function sendWaitlistBetaAccessEmail(to: string) {
         <p><strong>What you can do inside right now:</strong></p>
         <ul>
           <li>Score and rank your favorite acting performances across key craft metrics.</li>
-          <li>Explore performance analytics across Screen Presence and Emotional Impact.</li>
+          <li>Explore performance analytics across Screen Presence and Emotional Range &amp; Depth.</li>
           <li>Submit early feedback to help shape upcoming features!</li>
         </ul>
         <p>

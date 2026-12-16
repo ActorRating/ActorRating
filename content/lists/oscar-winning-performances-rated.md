@@ -171,7 +171,7 @@ Joaquin Phoenix's Arthur Fleck has 8.3/10 from three ratings, well behind Ledger
 
 ## Black Swan
 
-Natalie Portman's Nina Sayers has 8.4/10 from five ratings, one of the better-supported scores in the lower half. The role asks for a dancer's discipline and a breakdown at the same time, and raters so far rate it well but not at the top. Technical Skill and Emotional Impact may pull in different directions here. [Rate Nina Sayers](/rate/black-swan-2010/natalie-portman).
+Natalie Portman's Nina Sayers has 8.4/10 from five ratings, one of the better-supported scores in the lower half. The role asks for a dancer's discipline and a breakdown at the same time, and raters so far rate it well but not at the top. Technical Skill and Emotional Range & Depth may pull in different directions here. [Rate Nina Sayers](/rate/black-swan-2010/natalie-portman).
 
 ## Once Upon a Time... in Hollywood
 

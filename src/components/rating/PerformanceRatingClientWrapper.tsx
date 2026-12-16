@@ -24,6 +24,7 @@ import { PerformanceReviewsSection } from '@/components/rating/PerformanceReview
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
 import { LeaderboardOptInPrompt } from '@/components/rating/LeaderboardOptInPrompt'
 import { COMMUNITY_CRITERION_LABELS } from '@/lib/ratings/community-stats'
+import { RATING_CRITERIA } from '@/lib/rating'
 
 const GOLD = 'linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)'
 const DISPLAY = 'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif'
@@ -240,6 +241,7 @@ function getSuccessHeadline(
 // Individual Slider Component - Premium Gold Design (Optimized for mobile)
 const RatingSliderCard = memo(function RatingSliderCard({
   label,
+  description,
   value,
   onValueChange,
   onSliderStart,
@@ -251,6 +253,7 @@ const RatingSliderCard = memo(function RatingSliderCard({
   hideLabel = false,
 }: {
   label: string
+  description?: string
   value: number
   onValueChange: (value: number) => void
   onSliderStart?: () => void
@@ -502,6 +505,15 @@ const RatingSliderCard = memo(function RatingSliderCard({
       </div>
       )}
 
+      {!hideLabel && description ? (
+        <p
+          id={`${label.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-help`}
+          className="text-xs sm:text-sm leading-relaxed text-[#a1a1aa] -mt-1"
+        >
+          {description}
+        </p>
+      ) : null}
+
       {/* Slider Container */}
       {/* Increased vertical padding for easier mobile touch (invisible padding) */}
       {/* Entire container is touchable - works like native iOS sliders */}
@@ -584,6 +596,11 @@ const RatingSliderCard = memo(function RatingSliderCard({
               paddingRight: '16px',
             }}
             aria-label={label}
+            aria-describedby={
+              !hideLabel && description
+                ? `${label.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-help`
+                : undefined
+            }
           />
 
           {/* Visible Thumb - Updated directly via ref during drag for smoothness */}
@@ -2252,7 +2269,8 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
                       <>
                         <div className="relative" data-slider-card>
                           <RatingSliderCard
-                            label="Emotional Impact"
+                            label={RATING_CRITERIA.emotionalRangeDepth.label}
+                            description={RATING_CRITERIA.emotionalRangeDepth.description}
                             value={emotionalRangeDepth}
                             onValueChange={(v) => handleSliderChange('emotionalRangeDepth', v)}
                             onSliderStart={handleSliderStart}
@@ -2265,7 +2283,8 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
 
                         <div data-slider-card>
                           <RatingSliderCard
-                            label="Character Depth"
+                            label={RATING_CRITERIA.characterBelievability.label}
+                            description={RATING_CRITERIA.characterBelievability.description}
                             value={characterBelievability}
                             onValueChange={(v) => handleSliderChange('characterBelievability', v)}
                             onSliderStart={handleSliderStart}
@@ -2278,7 +2297,8 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
 
                         <div data-slider-card>
                           <RatingSliderCard
-                            label="Technical Skill"
+                            label={RATING_CRITERIA.technicalSkill.label}
+                            description={RATING_CRITERIA.technicalSkill.description}
                             value={technicalSkill}
                             onValueChange={(v) => handleSliderChange('technicalSkill', v)}
                             onSliderStart={handleSliderStart}
@@ -2291,7 +2311,8 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
 
                         <div data-slider-card style={{ contentVisibility: 'visible', contain: 'none' }}>
                           <RatingSliderCard
-                            label="Screen Presence"
+                            label={RATING_CRITERIA.screenPresence.label}
+                            description={RATING_CRITERIA.screenPresence.description}
                             value={screenPresence}
                             onValueChange={(v) => handleSliderChange('screenPresence', v)}
                             onSliderStart={handleSliderStart}
@@ -2304,7 +2325,8 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
 
                         <div data-slider-card style={{ contentVisibility: 'visible', contain: 'none' }}>
                           <RatingSliderCard
-                            label="Originality"
+                            label={RATING_CRITERIA.chemistryInteraction.label}
+                            description={RATING_CRITERIA.chemistryInteraction.description}
                             value={chemistryInteraction}
                             onValueChange={(v) => handleSliderChange('chemistryInteraction', v)}
                             onSliderStart={handleSliderStart}
@@ -2574,7 +2596,7 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
                     <p className="text-[10px] font-bold tracking-[0.2em] uppercase mb-3" style={{ color: '#3f3f46' }}>
                       Community breakdown
                     </p>
-                    <div className="grid gap-y-3" style={{ gridTemplateColumns: '130px 1fr 28px' }}>
+                    <div className="grid gap-y-3" style={{ gridTemplateColumns: 'minmax(9.5rem, 12.5rem) 1fr auto' }}>
                       {(
                         [
                           { key: 'emotionalRangeDepth', label: COMMUNITY_CRITERION_LABELS.emotionalRangeDepth },

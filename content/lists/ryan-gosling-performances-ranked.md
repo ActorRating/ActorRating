@@ -62,7 +62,7 @@ ActorRating is early, and so is this board. As of 1 December 2026 (Europe/Istanb
 | 13 | *Crazy, Stupid, Love.* (2011), Jacob | 7.3/10 | 1 |
 | – | *Half Nelson*, *Blade Runner 2049*, *The Nice Guys* | not yet rated | 0 |
 
-Ties are ordered by number of ratings, then by the order on his actor page. Across all his rated roles, the five criteria averaged between 9.2 and 9.4 on 1 December, with Screen Presence & Impact the highest at 9.4. Three of his most-cited performances, *Half Nelson*, *Blade Runner 2049* and *The Nice Guys*, have **no ratings at all yet**; they are at the bottom of this page as open invitations, not as a judgement.
+Ties are ordered by number of ratings, then by the order on his actor page. Across all his rated roles, the five criteria averaged between 9.2 and 9.4 on 1 December, with Screen Presence the highest at 9.4. Three of his most-cited performances, *Half Nelson*, *Blade Runner 2049* and *The Nice Guys*, have **no ratings at all yet**; they are at the bottom of this page as open invitations, not as a judgement.
 
 ## The Notebook
 
@@ -74,7 +74,7 @@ Gosling's Neil Armstrong is a performance about holding things in. Damien Chazel
 
 ## Drive
 
-The Driver barely talks, which makes *Drive* the cleanest test on this page of Screen Presence & Impact as its own criterion. Nicolas Winding Refn builds the film around stillness and then sudden violence, and Gosling has to make both feel like the same man. One rating so far, at 10.0. [Rate the Driver](/rate/drive-2011/ryan-gosling).
+The Driver barely talks, which makes *Drive* the cleanest test on this page of Screen Presence as its own criterion. Nicolas Winding Refn builds the film around stillness and then sudden violence, and Gosling has to make both feel like the same man. One rating so far, at 10.0. [Rate the Driver](/rate/drive-2011/ryan-gosling).
 
 ## Blue Valentine
 

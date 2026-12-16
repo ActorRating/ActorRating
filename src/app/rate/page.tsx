@@ -391,7 +391,7 @@ function RatePageContent() {
       // Validate rating data before sending
       const validationErrors: string[] = []
       if (isNaN(apiRatingData.emotionalRangeDepth) || apiRatingData.emotionalRangeDepth < 0 || apiRatingData.emotionalRangeDepth > 100) {
-        validationErrors.push('Emotional Range Depth must be between 0 and 100')
+        validationErrors.push('Emotional Range & Depth must be between 0 and 100')
       }
       if (isNaN(apiRatingData.characterBelievability) || apiRatingData.characterBelievability < 0 || apiRatingData.characterBelievability > 100) {
         validationErrors.push('Character Believability must be between 0 and 100')
@@ -403,7 +403,7 @@ function RatePageContent() {
         validationErrors.push('Screen Presence must be between 0 and 100')
       }
       if (isNaN(apiRatingData.chemistryInteraction) || apiRatingData.chemistryInteraction < 0 || apiRatingData.chemistryInteraction > 100) {
-        validationErrors.push('Chemistry Interaction must be between 0 and 100')
+        validationErrors.push('Chemistry & Interaction must be between 0 and 100')
       }
 
       if (validationErrors.length > 0) {

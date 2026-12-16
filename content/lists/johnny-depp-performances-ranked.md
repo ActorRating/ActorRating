@@ -123,7 +123,7 @@ This is an early, thin board, and we'd rather say so up front. As of 8 December 
 
 **Why isn't the order exactly by score?** Because one rating tells you less than two. ActorRating's film hubs rank roles with a confidence adjustment that pulls small samples towards an average (see the [methodology](/methodology)). None of Depp's films has a hub yet, so we've applied the same idea by hand: each role's score is weighted against five "average" ratings at 7.8, the mean of his rated roles. That's why *Dead Man's Chest* (8.9 from 2) sits above three single-rating 9.4s. Ties keep the same order as the actor page.
 
-His signed-in criterion averages are completely flat: 7.8 for all five (Emotional Impact, Character Depth, Technical Skill, Screen Presence, Originality). With this few ratings per role that isn't surprising, and it's one of the things more ratings would change. (The rate pages and the [methodology](/methodology) use slightly different labels for the same five criteria.)
+His signed-in criterion averages are completely flat: 7.8 for all five (Emotional Range & Depth, Character Believability, Technical Skill, Screen Presence, Chemistry & Interaction). With this few ratings per role that isn't surprising, and it's one of the things more ratings would change.
 
 Several of the performances people most associate with him, *Black Mass*, *Donnie Brasco*, *Fear and Loathing in Las Vegas* and *Blow*, have **no ratings yet**. They're at the bottom of this page as invitations. We've left off uncredited cameos, narration and documentaries.
 
@@ -137,11 +137,11 @@ Tim Burton's film of Stephen Sondheim's musical, with Depp singing the role of t
 
 ## Pirates of the Caribbean: The Curse of the Black Pearl
 
-The first Jack Sparrow, and the performance that earned Depp his first Academy Award nomination for Best Actor. **9.4/10 from a single rating**. For many people this is *the* Johnny Depp performance, so it's a strange one to have only one score. Screen Presence & Impact is the obvious criterion, but rate all five. [Rate Jack Sparrow in The Curse of the Black Pearl](/rate/pirates-of-the-caribbean-the-curse-of-the-black-pearl-2003/johnny-depp).
+The first Jack Sparrow, and the performance that earned Depp his first Academy Award nomination for Best Actor. **9.4/10 from a single rating**. For many people this is *the* Johnny Depp performance, so it's a strange one to have only one score. Screen Presence is the obvious criterion, but rate all five. [Rate Jack Sparrow in The Curse of the Black Pearl](/rate/pirates-of-the-caribbean-the-curse-of-the-black-pearl-2003/johnny-depp).
 
 ## Edward Scissorhands
 
-His first film with Tim Burton: an artificial man with scissors for hands, who says very little. **9.4/10 from a single rating**. Most of the performance is in the eyes and posture, which makes it a good test of how you score Technical Skill & Authenticity when there's barely any dialogue. [Rate Edward Scissorhands](/rate/edward-scissorhands-1990/johnny-depp).
+His first film with Tim Burton: an artificial man with scissors for hands, who says very little. **9.4/10 from a single rating**. Most of the performance is in the eyes and posture, which makes it a good test of how you score Technical Skill when there's barely any dialogue. [Rate Edward Scissorhands](/rate/edward-scissorhands-1990/johnny-depp).
 
 ## Ed Wood
 
@@ -221,7 +221,7 @@ Roux, the drifter opposite Juliette Binoche in Lasse Hallström's *Chocolat*. **
 
 ## Benny & Joon
 
-Sam, an eccentric who models himself on silent-film comedians, which earned Depp a Golden Globe nomination. **7.0/10 from a single rating**. A lot of the performance is physical comedy, so Technical Skill & Authenticity is worth a careful look. [Rate Sam](/rate/benny-joon-1993/johnny-depp).
+Sam, an eccentric who models himself on silent-film comedians, which earned Depp a Golden Globe nomination. **7.0/10 from a single rating**. A lot of the performance is physical comedy, so Technical Skill is worth a careful look. [Rate Sam](/rate/benny-joon-1993/johnny-depp).
 
 ## Dead Man
 

@@ -80,7 +80,7 @@ The numbers are early and small. As of 14 December 2026 (Europe/Istanbul), signe
 
 These three are the performances people usually argue about, and all three have more than one rating. On 14 December, *The Prestige* and *Prisoners* were level at 9.1, with *Logan* at 8.7. That's a small gap on eight ratings between them, and it could flip with a handful more. If you've seen all three, rating them back to back is the quickest way to move this page.
 
-His signed-in criterion averages are close together: all five sit between 8.5 and 8.6, from 8.53 for Originality to 8.63 for Screen Presence (Emotional Impact 8.59, Character Depth 8.56, Technical Skill 8.61). (The rate pages and the [methodology](/methodology) use slightly different labels for the same five criteria.)
+His signed-in criterion averages are close together: all five sit between 8.5 and 8.6, from 8.53 for Chemistry & Interaction to 8.63 for Screen Presence (Emotional Range & Depth 8.59, Character Believability 8.56, Technical Skill 8.61).
 
 Some of his well-known non-Wolverine roles, including *The Greatest Showman*, *Bad Education* and *The Son*, have no ratings yet, and neither does his first Wolverine in *X-Men* (2000). They're at the bottom of this page as invitations. We've left off uncredited cameos, narration and TV specials.
 
@@ -90,7 +90,7 @@ Robert Angier, the showman magician who will do anything to beat his rival, in C
 
 ## Prisoners
 
-Keller Dover, a father who takes the law into his own hands after his daughter disappears, in Denis Villeneuve's *Prisoners*. **9.1/10 from 2 ratings**. Jake Gyllenhaal's Detective Loki has 8.7 from 2 signed-in ratings on 14 December, so Jackman narrowly leads the film's two central performances for now. It's the rawest role on this page, and Emotional Impact is the criterion to argue about. [Rate Keller Dover](/rate/prisoners-2013/hugh-jackman).
+Keller Dover, a father who takes the law into his own hands after his daughter disappears, in Denis Villeneuve's *Prisoners*. **9.1/10 from 2 ratings**. Jake Gyllenhaal's Detective Loki has 8.7 from 2 signed-in ratings on 14 December, so Jackman narrowly leads the film's two central performances for now. It's the rawest role on this page, and Emotional Range & Depth is the criterion to argue about. [Rate Keller Dover](/rate/prisoners-2013/hugh-jackman).
 
 ## Les Misérables
 
