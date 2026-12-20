@@ -1,5 +1,5 @@
-import Image from "next/image"
 import { InstantNavLink } from "@/components/ui/InstantNavLink"
+import { FixedFillImage } from "@/components/media/FixedFillImage"
 import type { EditorialCard } from "@/lib/editorial/load-editorial"
 
 const DISPLAY = 'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif'
@@ -125,12 +125,12 @@ function NewsRail({ items }: { items: EditorialCard[] }) {
                 </div>
                 {image && (
                   <div className="relative w-24 sm:w-32 aspect-[16/10] shrink-0 overflow-hidden rounded-sm bg-zinc-900 ring-1 ring-white/10">
-                    <Image
+                    <FixedFillImage
                       src={image}
                       alt=""
-                      fill
+                      width={128}
+                      height={80}
                       className="object-cover object-center transition-transform duration-400 group-hover:scale-105 pointer-events-none"
-                      sizes="128px"
                     />
                   </div>
                 )}
@@ -152,12 +152,12 @@ function FeaturedStoryCard({ item }: { item: EditorialCard }) {
       className="group relative block overflow-hidden rounded-md border border-white/[0.08] bg-[#141414] min-h-[260px] sm:min-h-[340px]"
     >
       {image && (
-        <Image
+        <FixedFillImage
           src={image}
           alt=""
-          fill
+          width={960}
+          height={540}
           className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] pointer-events-none"
-          sizes="(max-width: 1024px) 100vw, 960px"
           priority
         />
       )}
@@ -198,12 +198,12 @@ function StoryPosterCard({ item }: { item: EditorialCard }) {
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-zinc-900">
         {image ? (
-          <Image
+          <FixedFillImage
             src={image}
             alt=""
-            fill
+            width={400}
+            height={250}
             className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.04] pointer-events-none"
-            sizes="(max-width: 640px) 100vw, 320px"
           />
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-zinc-800 to-zinc-950" />

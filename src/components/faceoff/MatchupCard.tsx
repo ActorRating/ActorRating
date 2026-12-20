@@ -1,11 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Image from "next/image"
 import type { FaceOffPublicEntity } from "@/lib/faceoff/types"
+import { FixedFillImage } from "@/components/media/FixedFillImage"
 import { DISPLAY } from "@/components/faceoff/states"
-
-export const FACEOFF_IMAGE_SIZES = "(max-width: 640px) 42vw, 200px"
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).slice(0, 2)
@@ -58,12 +56,12 @@ export function MatchupCard({
           }`}
         >
           {showImage ? (
-            <Image
+            <FixedFillImage
               src={entity.imageUrl!}
               alt=""
-              fill
+              width={188}
+              height={250}
               priority={priority}
-              sizes={FACEOFF_IMAGE_SIZES}
               className="object-cover object-top"
               onError={() => setFailed(true)}
             />

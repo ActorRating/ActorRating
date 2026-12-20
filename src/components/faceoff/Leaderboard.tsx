@@ -1,7 +1,7 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
+import { FixedFillImage } from "@/components/media/FixedFillImage"
 import { useState } from "react"
 import { DISPLAY } from "@/components/faceoff/states"
 import type { FaceOffPublicEntity } from "@/lib/faceoff/types"
@@ -19,7 +19,13 @@ function Portrait({ entity, large = false }: { entity: FaceOffPublicEntity; larg
   return (
     <div className={`relative shrink-0 overflow-hidden rounded-md border border-white/10 bg-zinc-950 ${large ? "h-20 w-16" : "h-14 w-11"}`}>
       {entity.imageUrl ? (
-        <Image src={entity.imageUrl} alt="" fill sizes={large ? "64px" : "44px"} className="object-cover object-top" />
+        <FixedFillImage
+          src={entity.imageUrl}
+          alt=""
+          width={large ? 64 : 44}
+          height={large ? 80 : 56}
+          className="object-cover object-top"
+        />
       ) : (
         <span className="absolute inset-0 flex items-center justify-center text-xl text-[#FFE9A0]" style={DISPLAY}>{initial}</span>
       )}

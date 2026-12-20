@@ -6,8 +6,8 @@
 
 import { useState, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
-import Image from "next/image"
 import { PrefetchLink } from "@/components/ui/PrefetchLink"
+import { FixedFillImage } from "@/components/media/FixedFillImage"
 import { useUser } from "@/components/providers/SessionProvider"
 import { SignedInLayout, HomeLayout } from "@/components/layout"
 import { SearchBar } from "@/components/SearchBar"
@@ -198,12 +198,12 @@ function SearchPageContent() {
                             <div className="origin-center transition-transform duration-300 group-hover:scale-[1.03]">
                               <div className="relative aspect-[2/3] overflow-hidden rounded-md bg-[#141414] ring-1 ring-white/[0.08] group-hover:ring-[#FFD700]/35 transition-[box-shadow] duration-300">
                                 {face ? (
-                                  <Image
+                                  <FixedFillImage
                                     src={face}
                                     alt={result.name || "Actor"}
-                                    fill
+                                    width={110}
+                                    height={165}
                                     className="object-cover object-[center_20%]"
-                                    sizes="140px"
                                   />
                                 ) : (
                                   <div className="absolute inset-0 flex items-center justify-center bg-zinc-900 text-lg font-semibold text-zinc-500">
@@ -246,12 +246,12 @@ function SearchPageContent() {
                             <div className="origin-center transition-transform duration-300 group-hover:scale-[1.03]">
                               <div className="relative aspect-[2/3] overflow-hidden rounded-md bg-[#141414] ring-1 ring-white/[0.08] group-hover:ring-[#FFD700]/35 transition-[box-shadow] duration-300">
                                 {poster ? (
-                                  <Image
+                                  <FixedFillImage
                                     src={poster}
                                     alt={result.title || "Film"}
-                                    fill
+                                    width={110}
+                                    height={165}
                                     className="object-cover"
-                                    sizes="140px"
                                   />
                                 ) : (
                                   <div className="absolute inset-0 flex items-end p-2 bg-zinc-900">

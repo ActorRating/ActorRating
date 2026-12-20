@@ -12,6 +12,34 @@ import type { ListEntryFrontmatter } from "./load-lists"
 
 const SYSTEM_USER_ID = "uuid-from-auth-users"
 
+/** Hub eligibility scans the whole ratings table. Share one result across requests. */
+const HUB_CACHE_MS = 60_000
+let hubCache: { at: number; value: ReadonlySet<string> } | null = null
+let hubInflight: Promise<ReadonlySet<string>> | null = null
+
+export function resetListHubCacheForTests(): void {
+  hubCache = null
+  hubInflight = null
+}
+
+async function getEnabledHubs(): Promise<ReadonlySet<string>> {
+  const now = Date.now()
+  if (hubCache && now - hubCache.at < HUB_CACHE_MS) return hubCache.value
+  if (!hubInflight) {
+    hubInflight = loadEnabledHubSlugSet(prisma)
+      .then((value) => {
+        hubCache = { at: Date.now(), value }
+        hubInflight = null
+        return value
+      })
+      .catch((error) => {
+        hubInflight = null
+        throw error
+      })
+  }
+  return hubInflight
+}
+
 export type EnrichedListEntry = {
   actorSlug: string
   movieSlug: string
@@ -57,72 +85,158 @@ function computeAvg10(ratings: Array<{
   return Number((avg100 / 10).toFixed(1))
 }
 
+type ActorRow = {
+  id: string
+  name: string
+  slug: string | null
+  imageUrl: string | null
+}
+
+type MovieRow = {
+  id: string
+  title: string
+  year: number
+  slug: string | null
+  indexingCohort: number
+  isFeaturette: boolean
+  posterUrl: string | null
+  tmdbRating: number | null
+}
+
+type PerfRow = {
+  actorId: string
+  movieId: string
+  userId: string | null
+  seededAggregateScore: number | null
+  tier: string | null
+  order: number | null
+  createdAt: Date
+}
+
+type RatingRow = {
+  actorId: string
+  movieId: string
+  emotionalRangeDepth: number | null
+  characterBelievability: number | null
+  technicalSkill: number | null
+  screenPresence: number | null
+  chemistryInteraction: number | null
+}
+
+function pairKey(actorId: string, movieId: string): string {
+  return `${actorId}:${movieId}`
+}
+
+function missingEntry(
+  entry: ListEntryFrontmatter,
+  listSlug: string,
+): EnrichedListEntry {
+  const warning = `[lists:${listSlug}] Missing actor/movie for ${entry.movieSlug}/${entry.actorSlug}`
+  console.warn(warning)
+  return {
+    actorSlug: entry.actorSlug,
+    movieSlug: entry.movieSlug,
+    actorName: entry.actorSlug,
+    movieTitle: entry.movieSlug,
+    movieYear: null,
+    actorImageUrl: null,
+    moviePosterUrl: null,
+    movieCriticAggregate: null,
+    actorPath: `/actors/${entry.actorSlug}`,
+    hubPath: null,
+    ratePath: `/rate/${entry.movieSlug}/${entry.actorSlug}`,
+    communityAvg10: null,
+    communityRatingCount: 0,
+    tier: null,
+    indexable: false,
+    exists: false,
+    warning,
+  }
+}
+
+function pickPerformance(rows: PerfRow[]): PerfRow | undefined {
+  const system = rows.find((row) => row.userId === SYSTEM_USER_ID)
+  if (system) return system
+  return [...rows].sort((a, b) => {
+    const ao = a.order ?? Number.MAX_SAFE_INTEGER
+    const bo = b.order ?? Number.MAX_SAFE_INTEGER
+    if (ao !== bo) return ao - bo
+    return a.createdAt.getTime() - b.createdAt.getTime()
+  })[0]
+}
+
 export async function enrichListEntries(
   entries: ListEntryFrontmatter[],
   listSlug: string,
 ): Promise<EnrichedListEntry[]> {
-  const out: EnrichedListEntry[] = []
-  const enabledHubs = await loadEnabledHubSlugSet(prisma)
+  if (entries.length === 0) return []
 
+  const enabledHubs = await getEnabledHubs()
+  const actorSlugs = [...new Set(entries.map((entry) => entry.actorSlug))]
+  const movieSlugs = [...new Set(entries.map((entry) => entry.movieSlug))]
+
+  const [actors, movies] = await Promise.all([
+    prisma.actor.findMany({
+      where: { slug: { in: actorSlugs } },
+      select: { id: true, name: true, slug: true, imageUrl: true },
+    }),
+    prisma.movie.findMany({
+      where: { slug: { in: movieSlugs } },
+      select: {
+        id: true,
+        title: true,
+        year: true,
+        slug: true,
+        indexingCohort: true,
+        isFeaturette: true,
+        posterUrl: true,
+        tmdbRating: true,
+      },
+    }),
+  ])
+
+  const actorBySlug = new Map<string, ActorRow>()
+  for (const actor of actors) {
+    if (actor.slug) actorBySlug.set(actor.slug, actor)
+  }
+  const movieBySlug = new Map<string, MovieRow>()
+  for (const movie of movies) {
+    if (movie.slug) movieBySlug.set(movie.slug, movie)
+  }
+
+  const pairs: Array<{ actorId: string; movieId: string }> = []
+  const seenPairs = new Set<string>()
   for (const entry of entries) {
-    const [actor, movie] = await Promise.all([
-      prisma.actor.findFirst({
-        where: { slug: entry.actorSlug },
-        select: { id: true, name: true, slug: true, imageUrl: true },
-      }),
-      prisma.movie.findFirst({
-        where: { slug: entry.movieSlug },
+    const actor = actorBySlug.get(entry.actorSlug)
+    const movie = movieBySlug.get(entry.movieSlug)
+    if (!actor || !movie || movie.isFeaturette) continue
+    const key = pairKey(actor.id, movie.id)
+    if (seenPairs.has(key)) continue
+    seenPairs.add(key)
+    pairs.push({ actorId: actor.id, movieId: movie.id })
+  }
+
+  const perfByPair = new Map<string, PerfRow[]>()
+  const ratingsByPair = new Map<string, RatingRow[]>()
+  if (pairs.length > 0) {
+    const [perfs, ratings] = await Promise.all([
+      prisma.performance.findMany({
+        where: { OR: pairs },
         select: {
-          id: true,
-          title: true,
-          year: true,
-          slug: true,
-          indexingCohort: true,
-          isFeaturette: true,
-          posterUrl: true,
-          tmdbRating: true,
+          actorId: true,
+          movieId: true,
+          userId: true,
+          seededAggregateScore: true,
+          tier: true,
+          order: true,
+          createdAt: true,
         },
       }),
-    ])
-
-    if (!actor || !movie || movie.isFeaturette) {
-      const warning = `[lists:${listSlug}] Missing actor/movie for ${entry.movieSlug}/${entry.actorSlug}`
-      console.warn(warning)
-      out.push({
-        actorSlug: entry.actorSlug,
-        movieSlug: entry.movieSlug,
-        actorName: entry.actorSlug,
-        movieTitle: entry.movieSlug,
-        movieYear: null,
-        actorImageUrl: null,
-        moviePosterUrl: null,
-        movieCriticAggregate: null,
-        actorPath: `/actors/${entry.actorSlug}`,
-        hubPath: null,
-        ratePath: `/rate/${entry.movieSlug}/${entry.actorSlug}`,
-        communityAvg10: null,
-        communityRatingCount: 0,
-        tier: null,
-        indexable: false,
-        exists: false,
-        warning,
-      })
-      continue
-    }
-
-    const [systemPerf, anyPerf, ratings] = await Promise.all([
-      prisma.performance.findFirst({
-        where: { actorId: actor.id, movieId: movie.id, userId: SYSTEM_USER_ID },
-        select: { seededAggregateScore: true, tier: true },
-      }),
-      prisma.performance.findFirst({
-        where: { actorId: actor.id, movieId: movie.id },
-        select: { seededAggregateScore: true, tier: true },
-        orderBy: [{ order: "asc" }, { createdAt: "asc" }],
-      }),
       prisma.rating.findMany({
-        where: { actorId: actor.id, movieId: movie.id, userId: { not: null } },
+        where: { userId: { not: null }, OR: pairs },
         select: {
+          actorId: true,
+          movieId: true,
           emotionalRangeDepth: true,
           characterBelievability: true,
           technicalSkill: true,
@@ -131,8 +245,28 @@ export async function enrichListEntries(
         },
       }),
     ])
+    for (const perf of perfs) {
+      const key = pairKey(perf.actorId, perf.movieId)
+      const list = perfByPair.get(key)
+      if (list) list.push(perf)
+      else perfByPair.set(key, [perf])
+    }
+    for (const rating of ratings) {
+      const key = pairKey(rating.actorId, rating.movieId)
+      const list = ratingsByPair.get(key)
+      if (list) list.push(rating)
+      else ratingsByPair.set(key, [rating])
+    }
+  }
 
-    const perf = systemPerf ?? anyPerf
+  return entries.map((entry) => {
+    const actor = actorBySlug.get(entry.actorSlug)
+    const movie = movieBySlug.get(entry.movieSlug)
+    if (!actor || !movie || movie.isFeaturette) return missingEntry(entry, listSlug)
+
+    const key = pairKey(actor.id, movie.id)
+    const perf = pickPerformance(perfByPair.get(key) ?? [])
+    const ratings = ratingsByPair.get(key) ?? []
     const communityRatingCount = ratings.length
     const communityAvg10 = computeAvg10(ratings)
     const seededAggregateScore =
@@ -162,7 +296,7 @@ export async function enrichListEntries(
     const actorSlug = actor.slug ?? entry.actorSlug
     const movieSlug = movie.slug ?? entry.movieSlug
 
-    out.push({
+    return {
       actorSlug,
       movieSlug,
       actorName: actor.name,
@@ -181,8 +315,6 @@ export async function enrichListEntries(
       indexable,
       exists: true,
       warning,
-    })
-  }
-
-  return out
+    }
+  })
 }

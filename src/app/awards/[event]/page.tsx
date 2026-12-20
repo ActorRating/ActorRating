@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { HomeLayout } from "@/components/layout"
+import { FixedFillImage, portraitFallback } from "@/components/media/FixedFillImage"
 import {
   getAwardsEvent,
   listAwardsEventSlugs,
@@ -18,6 +19,9 @@ const BASE = (process.env.NEXT_PUBLIC_BASE_URL || "https://actorrating.com").rep
   /\/$/,
   "",
 )
+
+const DISPLAY =
+  'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif'
 
 type Props = { params: Promise<{ event: string }> }
 
@@ -67,11 +71,16 @@ export default async function AwardsEventPage({ params }: Props) {
     { name: event.shortName, path: `/awards/${event.slug}` },
   ])
 
-  const enrichedCategories = []
-  for (const cat of event.categories) {
-    const nominees = await enrichAwardsNominees(prisma, cat.nominees)
-    enrichedCategories.push({ ...cat, nominees })
-  }
+  const enrichedFlat = await enrichAwardsNominees(
+    prisma,
+    event.categories.flatMap((cat) => cat.nominees),
+  )
+  let cursor = 0
+  const enrichedCategories = event.categories.map((cat) => {
+    const nominees = enrichedFlat.slice(cursor, cursor + cat.nominees.length)
+    cursor += cat.nominees.length
+    return { ...cat, nominees }
+  })
 
   const flatItems = enrichedCategories.flatMap((cat) =>
     cat.nominees.map((nom) => ({
@@ -111,7 +120,7 @@ export default async function AwardsEventPage({ params }: Props) {
       ) : null}
       <HomeLayout>
         <main className="min-h-screen bg-black text-white">
-          <article className="mx-auto max-w-3xl px-5 sm:px-8 py-16 sm:py-24">
+          <article className="mx-auto max-w-3xl px-5 sm:px-8 py-12 sm:py-16">
             <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#FFD700]/70 mb-3">
               <Link href="/awards" className="hover:text-[#FFD700]">
                 Awards
@@ -119,7 +128,10 @@ export default async function AwardsEventPage({ params }: Props) {
               <span className="text-white/30"> / </span>
               {event.shortName}
             </p>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-3">
+            <h1
+              className="text-3xl sm:text-5xl font-semibold tracking-tight mb-3"
+              style={{ fontFamily: DISPLAY }}
+            >
               {event.name}: acting nominees
             </h1>
             <p className="text-sm text-white/50 mb-6">
@@ -170,51 +182,80 @@ export default async function AwardsEventPage({ params }: Props) {
                       {cat.editorialIntro}
                     </p>
                     <ul className="divide-y divide-white/10 border-y border-white/10">
-                      {cat.nominees.map((nom) => (
-                        <li
-                          key={`${nom.actorName}-${nom.filmTitle}`}
-                          className="py-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2"
-                        >
-                          <div className="min-w-0">
-                            <p className="text-base sm:text-lg font-medium text-white">
-                              {nom.actorPath ? (
+                      {cat.nominees.map((nom) => {
+                        const headshot = nom.actorImageUrl ?? nom.moviePosterUrl
+                        return (
+                          <li
+                            key={`${nom.actorName}-${nom.filmTitle}`}
+                            className="py-4 flex gap-4 items-center"
+                          >
+                            <div className="relative h-[4.5rem] w-12 shrink-0 overflow-hidden rounded-sm bg-zinc-900 ring-1 ring-white/10">
+                              {headshot ? (
+                                <FixedFillImage
+                                  src={headshot}
+                                  alt={nom.actorName}
+                                  width={48}
+                                  height={72}
+                                />
+                              ) : (
+                                <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-black text-[10px] font-semibold text-zinc-500">
+                                  {portraitFallback(nom.actorName)}
+                                </div>
+                              )}
+                            </div>
+                            {nom.moviePosterUrl ? (
+                              <div className="relative hidden sm:block h-14 w-10 shrink-0 overflow-hidden rounded-sm bg-zinc-900 ring-1 ring-white/10">
+                                <FixedFillImage
+                                  src={nom.moviePosterUrl}
+                                  alt={nom.filmTitle}
+                                  width={40}
+                                  height={56}
+                                />
+                              </div>
+                            ) : null}
+                            <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="text-base sm:text-lg font-medium text-white">
+                                  {nom.actorPath ? (
+                                    <Link
+                                      href={nom.actorPath}
+                                      className="hover:text-[#FFD700] transition-colors"
+                                    >
+                                      {nom.actorName}
+                                    </Link>
+                                  ) : (
+                                    nom.actorName
+                                  )}
+                                  <span className="text-white/40 font-normal"> in </span>
+                                  {nom.moviePath ? (
+                                    <Link
+                                      href={nom.moviePath}
+                                      className="hover:text-[#FFD700] transition-colors"
+                                    >
+                                      {nom.filmTitle}
+                                    </Link>
+                                  ) : (
+                                    <span className="text-white/80">{nom.filmTitle}</span>
+                                  )}
+                                </p>
+                                <p className="text-sm text-white/45 mt-1">{nom.scoreLabel}</p>
+                              </div>
+                              {nom.ratePath ? (
                                 <Link
-                                  href={nom.actorPath}
-                                  className="hover:text-[#FFD700] transition-colors"
+                                  href={nom.ratePath}
+                                  className="text-sm text-[#FFD700]/80 hover:text-[#FFD700] whitespace-nowrap"
                                 >
-                                  {nom.actorName}
+                                  Rate this performance →
                                 </Link>
                               ) : (
-                                nom.actorName
+                                <span className="text-sm text-white/30 whitespace-nowrap">
+                                  Catalog page pending
+                                </span>
                               )}
-                              <span className="text-white/40 font-normal"> in </span>
-                              {nom.moviePath ? (
-                                <Link
-                                  href={nom.moviePath}
-                                  className="hover:text-[#FFD700] transition-colors"
-                                >
-                                  {nom.filmTitle}
-                                </Link>
-                              ) : (
-                                <span className="text-white/80">{nom.filmTitle}</span>
-                              )}
-                            </p>
-                            <p className="text-sm text-white/45 mt-1">{nom.scoreLabel}</p>
-                          </div>
-                          {nom.ratePath ? (
-                            <Link
-                              href={nom.ratePath}
-                              className="text-sm text-[#FFD700]/80 hover:text-[#FFD700] whitespace-nowrap"
-                            >
-                              Rate this performance →
-                            </Link>
-                          ) : (
-                            <span className="text-sm text-white/30 whitespace-nowrap">
-                              Catalog page pending
-                            </span>
-                          )}
-                        </li>
-                      ))}
+                            </div>
+                          </li>
+                        )
+                      })}
                     </ul>
                   </section>
                 ))}

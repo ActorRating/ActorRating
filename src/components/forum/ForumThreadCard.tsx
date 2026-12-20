@@ -1,5 +1,5 @@
-import Image from "next/image"
 import Link from "next/link"
+import { FixedFillImage } from "@/components/media/FixedFillImage"
 
 export type ForumThreadCardData = {
   id: string
@@ -40,12 +40,12 @@ export function ForumThreadCard({ thread }: { thread: ForumThreadCardData }) {
       >
         {thumb ? (
           <div className="relative w-12 sm:w-14 aspect-[2/3] shrink-0 overflow-hidden rounded-sm bg-zinc-900 ring-1 ring-white/10">
-            <Image
+            <FixedFillImage
               src={thumb}
               alt=""
-              fill
-              className="object-cover"
-              sizes="56px"
+              width={56}
+              height={84}
+              className="object-cover object-top"
             />
           </div>
         ) : null}

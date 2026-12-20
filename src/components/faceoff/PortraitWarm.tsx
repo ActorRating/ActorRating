@@ -1,8 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import Image from "next/image"
-import { FACEOFF_IMAGE_SIZES } from "@/components/faceoff/MatchupCard"
+import { FixedFillImage } from "@/components/media/FixedFillImage"
 
 export function PortraitWarm({
   matchupId,
@@ -55,12 +54,12 @@ export function PortraitWarm({
     <div ref={rootRef} aria-hidden className="pointer-events-none fixed top-0 -left-[120vw] h-[210px] w-[160px] overflow-hidden">
       {urls.map((url) => (
         <div key={url} className="relative h-[210px] w-[158px]">
-          <Image
+          <FixedFillImage
             alt=""
             src={url}
-            fill
+            width={188}
+            height={250}
             priority
-            sizes={FACEOFF_IMAGE_SIZES}
             onLoad={(event) => {
               const image = event.currentTarget
               if (typeof image.decode === "function") {

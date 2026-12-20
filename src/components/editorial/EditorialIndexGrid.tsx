@@ -1,5 +1,5 @@
-import Image from "next/image"
 import { InstantNavLink } from "@/components/ui/InstantNavLink"
+import { FixedFillImage } from "@/components/media/FixedFillImage"
 import type { EditorialCard } from "@/lib/editorial/load-editorial"
 
 const DISPLAY = 'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif'
@@ -49,12 +49,12 @@ export function EditorialIndexGrid({
                 </div>
                 {image && (
                   <div className="relative w-28 sm:w-36 aspect-[16/10] shrink-0 overflow-hidden rounded-sm bg-zinc-900 ring-1 ring-white/10">
-                    <Image
+                    <FixedFillImage
                       src={image}
                       alt=""
-                      fill
+                      width={144}
+                      height={90}
                       className="object-cover object-center transition-transform duration-400 group-hover:scale-105 pointer-events-none"
-                      sizes="144px"
                     />
                   </div>
                 )}
@@ -78,12 +78,12 @@ export function EditorialIndexGrid({
             >
               <div className="relative aspect-[16/10] overflow-hidden bg-zinc-900">
                 {image ? (
-                  <Image
+                  <FixedFillImage
                     src={image}
                     alt=""
-                    fill
+                    width={480}
+                    height={270}
                     className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.04] pointer-events-none"
-                    sizes="(max-width: 640px) 100vw, 360px"
                   />
                 ) : (
                   <div className="absolute inset-0 bg-gradient-to-br from-zinc-800 to-zinc-950" />

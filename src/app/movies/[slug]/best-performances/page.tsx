@@ -10,6 +10,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, ArrowRight } from "lucide-react"
 import { HomeLayout } from "@/components/layout"
+import { FixedFillImage } from "@/components/media/FixedFillImage"
 import { OdysseyHubTracker } from "@/components/analytics/OdysseyHubTracker"
 import { OdysseyForestStill } from "@/components/hero/OdysseyForestStill"
 import { isHubEnabled } from "@/lib/movie-best-performances/hub-allowlist"
@@ -228,13 +229,13 @@ export default async function BestPerformancesHubPage({ params }: Props) {
               <div className="flex gap-5">
                 {posterThumb ? (
                   <div className="relative aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-md ring-1 ring-white/[0.08] sm:w-24">
-                    <Image
+                    <FixedFillImage
                       src={posterThumb}
                       alt=""
-                      fill
+                      width={96}
+                      height={144}
                       priority
                       className="object-cover"
-                      sizes="96px"
                     />
                   </div>
                 ) : null}
@@ -300,7 +301,7 @@ export default async function BestPerformancesHubPage({ params }: Props) {
                       priority
                       quality={90}
                       className="hero-still object-cover object-center"
-                      sizes="(max-width: 1920px) 100vw, 2125px"
+                      sizes="100vw"
                     />
                   ) : null}
                   <div className="hero-backdrop-wash hero-backdrop-wash--cinematic absolute inset-0 pointer-events-none" />
@@ -322,13 +323,13 @@ export default async function BestPerformancesHubPage({ params }: Props) {
                 <div className="flex max-w-4xl items-end gap-8">
                   {posterThumb ? (
                     <div className="relative aspect-[2/3] w-32 shrink-0 overflow-hidden rounded-md ring-1 ring-white/[0.08] shadow-2xl shadow-black/70 xl:w-36">
-                      <Image
+                      <FixedFillImage
                         src={posterThumb}
                         alt=""
-                        fill
+                        width={144}
+                        height={216}
                         priority
                         className="object-cover"
-                        sizes="144px"
                       />
                     </div>
                   ) : null}
@@ -537,12 +538,12 @@ export default async function BestPerformancesHubPage({ params }: Props) {
                           <div className="mb-5 flex justify-center">
                             <div className="relative aspect-[2/3] w-28 overflow-hidden rounded-md bg-zinc-900 ring-1 ring-white/10 sm:w-32">
                               {face ? (
-                                <Image
+                                <FixedFillImage
                                   src={face}
                                   alt=""
-                                  fill
-                                  className="object-cover"
-                                  sizes="128px"
+                                  width={128}
+                                  height={192}
+                                  className="object-cover object-top"
                                 />
                               ) : (
                                 <div className="absolute inset-0 flex items-center justify-center text-xs text-zinc-600">
@@ -734,12 +735,12 @@ export default async function BestPerformancesHubPage({ params }: Props) {
                       >
                         <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-md bg-zinc-900 ring-1 ring-white/10 sm:h-12 sm:w-12">
                           {face ? (
-                            <Image
+                            <FixedFillImage
                               src={face}
                               alt=""
-                              fill
-                              className="object-cover"
-                              sizes="48px"
+                              width={48}
+                              height={48}
+                              className="object-cover object-top"
                             />
                           ) : null}
                         </div>

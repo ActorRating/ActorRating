@@ -1,8 +1,8 @@
 "use client"
 
 import { useCallback, useMemo, useState } from "react"
-import Image from "next/image"
 import { useRouter } from "next/navigation"
+import { FixedFillImage } from "@/components/media/FixedFillImage"
 import { motion } from "framer-motion"
 import { PerformanceRatingClientWrapper } from "@/components/rating/PerformanceRatingClientWrapper"
 import { RatePageLayout } from "@/components/layout/RatePageLayout"
@@ -284,19 +284,19 @@ export default function RateOnboardingClient({
                   >
                     <div className="relative aspect-[2/3] overflow-hidden bg-[#141414] ring-1 ring-white/[0.08] group-hover:ring-[#FFD700]/40 transition-all">
                       {poster ? (
-                        <Image
+                        <FixedFillImage
                           src={poster}
                           alt=""
-                          fill
-                          sizes="(max-width: 640px) 45vw, 200px"
+                          width={220}
+                          height={330}
                           className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                       ) : face ? (
-                        <Image
+                        <FixedFillImage
                           src={face}
                           alt=""
-                          fill
-                          sizes="(max-width: 640px) 45vw, 200px"
+                          width={220}
+                          height={330}
                           className="object-cover object-top"
                         />
                       ) : (

@@ -1,14 +1,13 @@
 import { TWITTER_CREATOR } from "@/lib/seo/social"
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { HomeLayout } from "@/components/layout"
+import { FixedFillImage } from "@/components/media/FixedFillImage"
 import { loadListBySlug, loadAllLists, renderMarkdownToHtml } from "@/lib/lists/load-lists"
 import { enrichListEntries } from "@/lib/lists/enrich-entries"
 import { assignListRanks } from "@/lib/lists/rank-entries"
 import { computeRelatedLists } from "@/lib/lists/related-lists"
-import { upgradeActorImageRes } from "@/lib/tmdb"
 import { RatePerformanceCTA } from "@/components/rating/RatePerformanceCTA"
 import { siteOgImageMeta } from "@/lib/seo/og-site-url"
 import { breadcrumbJsonLd } from "@/lib/seo/breadcrumb-jsonld"
@@ -122,9 +121,7 @@ export default async function ListPage({ params }: Props) {
 
   const heroEntries = display.map((item) => item.entry)
   const heroPoster = heroEntries.find((e) => e.moviePosterUrl)?.moviePosterUrl
-  const heroActor = upgradeActorImageRes(
-    heroEntries.find((e) => e.actorImageUrl)?.actorImageUrl,
-  )
+  const heroActor = heroEntries.find((e) => e.actorImageUrl)?.actorImageUrl ?? null
 
   return (
     <>
@@ -142,13 +139,12 @@ export default async function ListPage({ params }: Props) {
           <div className="relative overflow-hidden border-b border-white/[0.06]">
             {heroPoster && (
               <div className="pointer-events-none absolute inset-0" aria-hidden>
-                <Image
+                <FixedFillImage
                   src={heroPoster}
                   alt=""
-                  fill
-                  priority
+                  width={640}
+                  height={360}
                   className="object-cover object-top opacity-[0.22] scale-110 blur-sm"
-                  sizes="100vw"
                 />
                 <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/85 to-black" />
                 <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-black/40" />
@@ -167,12 +163,12 @@ export default async function ListPage({ params }: Props) {
               <div className="flex flex-col sm:flex-row gap-8 sm:gap-10 items-start">
                 {heroActor && (
                   <div className="relative w-28 sm:w-36 shrink-0 aspect-[2/3] overflow-hidden rounded-sm ring-1 ring-white/10 shadow-2xl shadow-black/60">
-                    <Image
+                    <FixedFillImage
                       src={heroActor}
                       alt=""
-                      fill
-                      className="object-cover"
-                      sizes="144px"
+                      width={144}
+                      height={216}
+                      className="object-cover object-top"
                       priority
                     />
                   </div>
@@ -214,10 +210,10 @@ export default async function ListPage({ params }: Props) {
             )}
 
             <ol className="space-y-0 list-none p-0 m-0">
-              {display.map(({ entry, rank }) => {
+              {display.map(({ entry, rank }, index) => {
                 const commentaryHtml = renderMarkdownToHtml(entry.commentary)
                 const yearPart = entry.movieYear ? ` (${entry.movieYear})` : ""
-                const actorImg = upgradeActorImageRes(entry.actorImageUrl) ?? entry.actorImageUrl
+                const actorImg = entry.actorImageUrl
                 const poster = entry.moviePosterUrl
 
                 return (
@@ -228,12 +224,13 @@ export default async function ListPage({ params }: Props) {
                     <div className="flex sm:flex-col gap-3">
                       <div className="relative w-20 sm:w-full aspect-[2/3] overflow-hidden rounded-sm bg-zinc-900 ring-1 ring-white/10 shrink-0">
                         {actorImg ? (
-                          <Image
+                          <FixedFillImage
                             src={actorImg}
                             alt={entry.actorName}
-                            fill
-                            className="object-cover"
-                            sizes="120px"
+                            width={120}
+                            height={180}
+                            priority={index === 0}
+                            className="object-cover object-top"
                           />
                         ) : (
                           <div className="absolute inset-0 flex items-center justify-center text-zinc-700 text-xs">
@@ -243,12 +240,12 @@ export default async function ListPage({ params }: Props) {
                       </div>
                       {poster && (
                         <div className="relative w-14 sm:w-full aspect-[2/3] overflow-hidden rounded-sm bg-zinc-900 ring-1 ring-white/10 opacity-80 shrink-0 hidden sm:block">
-                          <Image
+                          <FixedFillImage
                             src={poster}
                             alt={entry.movieTitle}
-                            fill
-                            className="object-cover"
-                            sizes="120px"
+                            width={120}
+                            height={180}
+                            className="object-cover object-top"
                           />
                         </div>
                       )}

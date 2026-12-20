@@ -9,8 +9,8 @@
  */
 
 import { useEffect, useState } from "react"
-import Image from "next/image"
 import type { RecentRatingFeedItem } from "@/lib/recent-ratings-feed-types"
+import { FixedFillImage } from "@/components/media/FixedFillImage"
 import { upgradePosterThumbRes } from "@/components/poster/PosterRails"
 import { InstantNavLink } from "@/components/ui/InstantNavLink"
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion"
@@ -61,12 +61,12 @@ function Chip({ item }: { item: RecentRatingFeedItem }) {
     >
       <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-white/[0.1] bg-zinc-900 pointer-events-none">
         {thumb ? (
-          <Image
+          <FixedFillImage
             src={thumb}
             alt=""
-            fill
-            className="object-cover"
-            sizes="32px"
+            width={32}
+            height={32}
+            className="object-cover object-top"
           />
         ) : null}
       </span>

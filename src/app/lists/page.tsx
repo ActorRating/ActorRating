@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
-import Image from "next/image"
-import Link from "next/link"
 import { HomeLayout } from "@/components/layout"
+import { InstantNavLink } from "@/components/ui/InstantNavLink"
+import { FixedFillImage } from "@/components/media/FixedFillImage"
 import { loadAllLists } from "@/lib/lists/load-lists"
-import { enrichListEntries } from "@/lib/lists/enrich-entries"
-import { upgradeActorImageRes } from "@/lib/tmdb"
+import { loadListCoverImages } from "@/lib/lists/cover-images"
 import { siteOgImageMeta } from "@/lib/seo/og-site-url"
 import { TWITTER_CREATOR } from "@/lib/seo/social"
 /** Anonymous HTML: short s-maxage; rating writes revalidate this path. */
@@ -40,21 +39,17 @@ export const metadata: Metadata = {
 export default async function ListsIndexPage() {
   const lists = loadAllLists()
 
-  const covers = await Promise.all(
-    lists.map(async (list) => {
-      try {
-        const first = (await enrichListEntries(list.entries.slice(0, 1), list.slug))[0]
-        return {
-          slug: list.slug,
-          actorImage: upgradeActorImageRes(first?.actorImageUrl) ?? first?.actorImageUrl ?? null,
-          poster: first?.moviePosterUrl ?? null,
-        }
-      } catch {
-        return { slug: list.slug, actorImage: null, poster: null }
-      }
-    }),
-  )
-  const coverBySlug = Object.fromEntries(covers.map((c) => [c.slug, c]))
+  let coverBySlug: Record<
+    string,
+    { actorImageUrl: string | null; moviePosterUrl: string | null }
+  > = {}
+  try {
+    coverBySlug = await loadListCoverImages(
+      lists.map((list) => ({ slug: list.slug, entry: list.entries[0] })),
+    )
+  } catch (err) {
+    console.error("[lists] cover images unavailable", err)
+  }
 
   return (
     <HomeLayout>
@@ -76,23 +71,25 @@ export default async function ListsIndexPage() {
             <p className="text-zinc-600">No lists published yet.</p>
           ) : (
             <ul className="space-y-0">
-              {lists.map((list) => {
+              {lists.map((list, index) => {
                 const cover = coverBySlug[list.slug]
-                const thumb = cover?.actorImage ?? cover?.poster
+                const thumb = cover?.actorImageUrl ?? cover?.moviePosterUrl
                 return (
                   <li key={list.slug} className="border-t border-white/[0.07]">
-                    <Link
+                    <InstantNavLink
                       href={`/lists/${list.slug}`}
+                      prefetch={false}
                       className="group flex gap-5 sm:gap-7 py-7 sm:py-8 items-start transition-colors"
                     >
                       <div className="relative w-16 sm:w-20 aspect-[2/3] shrink-0 overflow-hidden rounded-sm bg-zinc-900 ring-1 ring-white/10">
                         {thumb ? (
-                          <Image
+                          <FixedFillImage
                             src={thumb}
                             alt=""
-                            fill
-                            className="object-cover transition-transform duration-500 group-hover:scale-105"
-                            sizes="80px"
+                            width={80}
+                            height={120}
+                            priority={index === 0}
+                            className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                           />
                         ) : (
                           <div className="absolute inset-0 bg-gradient-to-br from-zinc-800 to-zinc-950" />
@@ -117,7 +114,7 @@ export default async function ListsIndexPage() {
                           <span>{list.entries.length} performances</span>
                         </div>
                       </div>
-                    </Link>
+                    </InstantNavLink>
                   </li>
                 )
               })}

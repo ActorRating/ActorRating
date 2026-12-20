@@ -1235,6 +1235,11 @@ video {
     font-weight: 700 !important;
   }
 
+  .navbar-cinematic .navbar-link-desktop:hover,
+  .navbar-cinematic .navbar-link-desktop[data-active="true"] {
+    color: #ffd700 !important;
+  }
+
   .navbar-cinematic .navbar-auth-link {
     color: #fff !important;
     font-weight: 700 !important;
