@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
+import { FixedFillImage } from "@/components/media/FixedFillImage"
 import { FaArrowRight } from "react-icons/fa"
 import { LandingLayout } from "@/components/layout"
 import {
@@ -183,12 +183,12 @@ export default async function PerformanceOfTheWeekPage() {
           <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,220px)_1fr] gap-8 sm:gap-10 lg:gap-12 items-start border-t border-white/[0.06] pt-10">
             <div className="relative mx-auto sm:mx-0 w-[180px] sm:w-full aspect-[2/3] overflow-hidden rounded-md border border-white/[0.1] bg-zinc-950">
               {poster ? (
-                <Image
+                <FixedFillImage
                   src={poster}
                   alt={`${payload.actorName}${character !== "Unknown" ? ` as ${character}` : ""} in ${payload.movieTitle}`}
-                  fill
+                  width={220}
+                  height={330}
                   className="object-cover"
-                  sizes="220px"
                   priority
                 />
               ) : null}
@@ -198,12 +198,12 @@ export default async function PerformanceOfTheWeekPage() {
               <div className="flex items-center justify-center sm:justify-start gap-3.5">
                 {actorImage ? (
                   <div className="relative w-12 sm:w-14 aspect-[2/3] overflow-hidden rounded-sm border border-white/[0.1] bg-zinc-950 shrink-0">
-                    <Image
+                    <FixedFillImage
                       src={actorImage}
                       alt={payload.actorName}
-                      fill
-                      className="object-cover"
-                      sizes="56px"
+                      width={56}
+                      height={84}
+                      className="object-cover object-top"
                     />
                   </div>
                 ) : null}

@@ -24,22 +24,36 @@ function dims(all: number) {
 }
 
 function prismaMock(opts: {
-  actor?: { id: string } | null
-  movie?: { id: string } | null
+  actor?: { id: string; imageUrl?: string | null } | null
+  movie?: { id: string; posterUrl?: string | null } | null
   ratings?: ReturnType<typeof dims>[]
   ratingError?: Error
 }) {
+  const actor =
+    opts.actor == null
+      ? null
+      : { id: opts.actor.id, slug: NOM.actorSlug, imageUrl: opts.actor.imageUrl ?? null }
+  const movie =
+    opts.movie == null
+      ? null
+      : { id: opts.movie.id, slug: NOM.movieSlug, posterUrl: opts.movie.posterUrl ?? null }
   return {
     actor: {
-      findFirst: jest.fn().mockResolvedValue(opts.actor ?? null),
+      findMany: jest.fn().mockResolvedValue(actor ? [actor] : []),
     },
     movie: {
-      findFirst: jest.fn().mockResolvedValue(opts.movie ?? null),
+      findMany: jest.fn().mockResolvedValue(movie ? [movie] : []),
     },
     rating: {
       findMany: opts.ratingError
         ? jest.fn().mockRejectedValue(opts.ratingError)
-        : jest.fn().mockResolvedValue(opts.ratings ?? []),
+        : jest.fn().mockResolvedValue(
+            (opts.ratings ?? []).map((row) => ({
+              ...row,
+              actorId: opts.actor?.id,
+              movieId: opts.movie?.id,
+            })),
+          ),
     },
     performance: {
       findFirst: jest.fn(),
@@ -60,11 +74,12 @@ describe("enrichAwardsNominees", () => {
     expect(prisma.performance.findFirst).not.toHaveBeenCalled()
     expect(prisma.rating.findMany).toHaveBeenCalledWith({
       where: {
-        actorId: "actor-1",
-        movieId: "movie-1",
         userId: { not: null },
+        OR: [{ actorId: "actor-1", movieId: "movie-1" }],
       },
       select: {
+        actorId: true,
+        movieId: true,
         emotionalRangeDepth: true,
         characterBelievability: true,
         technicalSkill: true,

@@ -51,7 +51,12 @@ const nextConfig = {
   // Optimize images
   images: {
     formats: ['image/avif', 'image/webp'],
-    minimumCacheTTL: 3600, // 1 hour — TMDB images are stable
+    // TMDB paths are content-addressed. A day of cache avoids re-optimizing
+    // the same poster on every visit. Defaults plus 2560/2880 so a full-bleed
+    // 2× still doesn't jump from 2048 straight to 3840.
+    minimumCacheTTL: 86400,
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 2560, 2880, 3840],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     remotePatterns: [
       // TMDB actor headshots + movie posters
       {

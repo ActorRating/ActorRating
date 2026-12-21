@@ -7,13 +7,13 @@ jest.mock("server-only", () => ({}))
 jest.mock("@/lib/prisma", () => ({
   prisma: {
     actor: {
-      findFirst: jest.fn(),
+      findMany: jest.fn(),
     },
     movie: {
-      findFirst: jest.fn(),
+      findMany: jest.fn(),
     },
     performance: {
-      findFirst: jest.fn(),
+      findMany: jest.fn(),
     },
     rating: {
       findMany: jest.fn(),
@@ -27,49 +27,58 @@ jest.mock("@/lib/rate-page-seo", () => ({
   isRatePageIndexable: jest.fn(() => true),
 }))
 
-import { enrichListEntries } from "../enrich-entries"
+import { enrichListEntries, resetListHubCacheForTests } from "../enrich-entries"
 import { prisma } from "@/lib/prisma"
 import type { ListEntryFrontmatter } from "../load-lists"
+
+function mockCatalog(opts: {
+  actor: { id: string; name: string; slug: string; imageUrl: string | null } | null
+  movie: {
+    id: string
+    title: string
+    year: number
+    slug: string
+    indexingCohort: number
+    isFeaturette: boolean
+    posterUrl: string | null
+    tmdbRating: number | null
+  } | null
+}) {
+  ;(prisma.actor.findMany as jest.Mock).mockResolvedValue(
+    opts.actor ? [opts.actor] : [],
+  )
+  ;(prisma.movie.findMany as jest.Mock).mockResolvedValue(
+    opts.movie ? [opts.movie] : [],
+  )
+  ;(prisma.performance.findMany as jest.Mock).mockResolvedValue([])
+  ;(prisma.rating.findMany as jest.Mock).mockResolvedValue([])
+}
 
 describe("enrichListEntries", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    resetListHubCacheForTests()
   })
 
   it("sets actorPath for all entries", async () => {
-    const mockActor = prisma.actor.findFirst as jest.MockedFunction<
-      typeof prisma.actor.findFirst
-    >
-    const mockMovie = prisma.movie.findFirst as jest.MockedFunction<
-      typeof prisma.movie.findFirst
-    >
-    const mockPerformance = prisma.performance.findFirst as jest.MockedFunction<
-      typeof prisma.performance.findFirst
-    >
-    const mockRatings = prisma.rating.findMany as jest.MockedFunction<
-      typeof prisma.rating.findMany
-    >
-
-    mockActor.mockResolvedValue({
-      id: "actor-id-1",
-      name: "Test Actor",
-      slug: "test-actor",
-      imageUrl: null,
+    mockCatalog({
+      actor: {
+        id: "actor-id-1",
+        name: "Test Actor",
+        slug: "test-actor",
+        imageUrl: null,
+      },
+      movie: {
+        id: "movie-id-1",
+        title: "Test Movie",
+        year: 2020,
+        slug: "test-movie-2020",
+        indexingCohort: 0,
+        isFeaturette: false,
+        posterUrl: null,
+        tmdbRating: null,
+      },
     })
-
-    mockMovie.mockResolvedValue({
-      id: "movie-id-1",
-      title: "Test Movie",
-      year: 2020,
-      slug: "test-movie-2020",
-      indexingCohort: null,
-      isFeaturette: false,
-      posterUrl: null,
-      tmdbRating: null,
-    })
-
-    mockPerformance.mockResolvedValue(null)
-    mockRatings.mockResolvedValue([])
 
     const entries: ListEntryFrontmatter[] = [
       { actorSlug: "test-actor", movieSlug: "test-movie-2020" },
@@ -82,39 +91,24 @@ describe("enrichListEntries", () => {
   })
 
   it("sets hubPath to null for non-allowlisted films", async () => {
-    const mockActor = prisma.actor.findFirst as jest.MockedFunction<
-      typeof prisma.actor.findFirst
-    >
-    const mockMovie = prisma.movie.findFirst as jest.MockedFunction<
-      typeof prisma.movie.findFirst
-    >
-    const mockPerformance = prisma.performance.findFirst as jest.MockedFunction<
-      typeof prisma.performance.findFirst
-    >
-    const mockRatings = prisma.rating.findMany as jest.MockedFunction<
-      typeof prisma.rating.findMany
-    >
-
-    mockActor.mockResolvedValue({
-      id: "actor-id-1",
-      name: "Test Actor",
-      slug: "test-actor",
-      imageUrl: null,
+    mockCatalog({
+      actor: {
+        id: "actor-id-1",
+        name: "Test Actor",
+        slug: "test-actor",
+        imageUrl: null,
+      },
+      movie: {
+        id: "movie-id-1",
+        title: "Non Allowlisted Movie",
+        year: 2020,
+        slug: "non-allowlisted-2020",
+        indexingCohort: 0,
+        isFeaturette: false,
+        posterUrl: null,
+        tmdbRating: null,
+      },
     })
-
-    mockMovie.mockResolvedValue({
-      id: "movie-id-1",
-      title: "Non Allowlisted Movie",
-      year: 2020,
-      slug: "non-allowlisted-2020",
-      indexingCohort: null,
-      isFeaturette: false,
-      posterUrl: null,
-      tmdbRating: null,
-    })
-
-    mockPerformance.mockResolvedValue(null)
-    mockRatings.mockResolvedValue([])
 
     const entries: ListEntryFrontmatter[] = [
       { actorSlug: "test-actor", movieSlug: "non-allowlisted-2020" },
@@ -127,39 +121,24 @@ describe("enrichListEntries", () => {
   })
 
   it("sets hubPath for allowlisted films (the-odyssey-2026)", async () => {
-    const mockActor = prisma.actor.findFirst as jest.MockedFunction<
-      typeof prisma.actor.findFirst
-    >
-    const mockMovie = prisma.movie.findFirst as jest.MockedFunction<
-      typeof prisma.movie.findFirst
-    >
-    const mockPerformance = prisma.performance.findFirst as jest.MockedFunction<
-      typeof prisma.performance.findFirst
-    >
-    const mockRatings = prisma.rating.findMany as jest.MockedFunction<
-      typeof prisma.rating.findMany
-    >
-
-    mockActor.mockResolvedValue({
-      id: "actor-id-1",
-      name: "Anne Hathaway",
-      slug: "anne-hathaway",
-      imageUrl: null,
+    mockCatalog({
+      actor: {
+        id: "actor-id-1",
+        name: "Anne Hathaway",
+        slug: "anne-hathaway",
+        imageUrl: null,
+      },
+      movie: {
+        id: "movie-id-1",
+        title: "The Odyssey",
+        year: 2026,
+        slug: "the-odyssey-2026",
+        indexingCohort: 0,
+        isFeaturette: false,
+        posterUrl: null,
+        tmdbRating: null,
+      },
     })
-
-    mockMovie.mockResolvedValue({
-      id: "movie-id-1",
-      title: "The Odyssey",
-      year: 2026,
-      slug: "the-odyssey-2026",
-      indexingCohort: null,
-      isFeaturette: false,
-      posterUrl: null,
-      tmdbRating: null,
-    })
-
-    mockPerformance.mockResolvedValue(null)
-    mockRatings.mockResolvedValue([])
 
     const entries: ListEntryFrontmatter[] = [
       { actorSlug: "anne-hathaway", movieSlug: "the-odyssey-2026" },
@@ -172,15 +151,7 @@ describe("enrichListEntries", () => {
   })
 
   it("handles missing actor/movie gracefully", async () => {
-    const mockActor = prisma.actor.findFirst as jest.MockedFunction<
-      typeof prisma.actor.findFirst
-    >
-    const mockMovie = prisma.movie.findFirst as jest.MockedFunction<
-      typeof prisma.movie.findFirst
-    >
-
-    mockActor.mockResolvedValue(null)
-    mockMovie.mockResolvedValue(null)
+    mockCatalog({ actor: null, movie: null })
 
     const entries: ListEntryFrontmatter[] = [
       { actorSlug: "missing-actor", movieSlug: "missing-movie" },

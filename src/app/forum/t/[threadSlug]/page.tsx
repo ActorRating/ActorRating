@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
+import { FixedFillImage } from "@/components/media/FixedFillImage"
 import { notFound } from "next/navigation"
 import { connection } from "next/server"
 import { HomeLayout } from "@/components/layout"
@@ -104,7 +104,7 @@ export default async function ForumThreadPage({ params }: Props) {
                   .replace(/\/t\/p\/h\d+\//, "/t/p/w342/")
                 return (
                   <div className="relative w-20 sm:w-24 aspect-[2/3] shrink-0 overflow-hidden rounded-sm bg-zinc-900 ring-1 ring-white/10">
-                    <Image src={src} alt="" fill className="object-cover" sizes="96px" />
+                    <FixedFillImage src={src} alt="" width={96} height={144} className="object-cover object-top" />
                   </div>
                 )
               })()}

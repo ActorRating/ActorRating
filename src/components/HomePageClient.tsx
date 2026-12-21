@@ -9,6 +9,7 @@
 import "@/lib/mql-polyfill";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { FixedFillImage } from "@/components/media/FixedFillImage";
 import { useEffect, useState } from "react";
 import { FaArrowRight } from "react-icons/fa";
 import { BarChart3, Layers, List, SlidersHorizontal, type LucideIcon } from "lucide-react";
@@ -132,7 +133,7 @@ function HeroBackdrop({ src, mobile }: { src: string; mobile?: boolean }) {
           priority
           quality={85}
           className={imgClass}
-          sizes="(max-width: 1023px) 100vw, 2125px"
+          sizes="100vw"
         />
       )}
       {/* Readability wash — mid-start darkening on desktop + iPad landscape */}
@@ -491,13 +492,12 @@ function FeaturedPerformanceSection({
             className="relative mx-auto sm:mx-0 w-[160px] sm:w-full aspect-[2/3] overflow-hidden rounded-md border border-white/[0.1] bg-zinc-950 block"
           >
             {poster ? (
-              <Image
+              <FixedFillImage
                 src={poster}
                 alt={`${actorName} as ${character} in ${movieTitle}`}
-                fill
+                width={240}
+                height={360}
                 className="object-cover"
-                sizes="240px"
-                priority={false}
               />
             ) : null}
           </Link>
@@ -506,12 +506,12 @@ function FeaturedPerformanceSection({
             <div className="flex items-center justify-center sm:justify-start gap-3.5">
               {actorImage ? (
                 <div className="relative w-12 sm:w-14 aspect-[2/3] overflow-hidden rounded-sm border border-white/[0.1] bg-zinc-950 shrink-0">
-                  <Image
+                  <FixedFillImage
                     src={actorImage}
                     alt={actorName}
-                    fill
-                    className="object-cover"
-                    sizes="56px"
+                    width={56}
+                    height={84}
+                    className="object-cover object-top"
                   />
                 </div>
               ) : null}

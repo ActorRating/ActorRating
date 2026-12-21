@@ -1,7 +1,7 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
+import { FixedFillImage } from "@/components/media/FixedFillImage"
 import { DISPLAY } from "@/components/faceoff/states"
 import type { FaceOffChoiceSummary, FaceOffRankSnippet } from "@/lib/faceoff/types"
 import { trackFaceOff } from "@/lib/analytics"
@@ -13,7 +13,7 @@ function Portrait({ src, name }: { src: string | null; name: string }) {
   return (
     <div className="relative h-14 w-11 shrink-0 overflow-hidden rounded-md border border-white/10 bg-zinc-950">
       {src ? (
-        <Image src={src} alt="" fill sizes="44px" className="object-cover object-top" />
+        <FixedFillImage src={src} alt="" width={44} height={56} className="object-cover object-top" />
       ) : (
         <span className="absolute inset-0 flex items-center justify-center text-lg text-[#FFE9A0]" style={DISPLAY}>{initial}</span>
       )}

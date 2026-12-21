@@ -5,40 +5,60 @@ import { InstantNavLink } from '@/components/ui/InstantNavLink'
 import { useSession } from '@/components/providers/SessionProvider'
 import { Logo } from '../ui/Logo'
 import { useState, useEffect, useRef, FormEvent, type ReactNode } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { FaSearch, FaTimes, FaBars } from 'react-icons/fa'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { User } from 'lucide-react'
 import { trackSearchUsed } from '@/lib/analytics'
 import { isFaceOffUiEnabled } from '@/lib/faceoff/constants'
 
-const NAV_LINKS = [
+const PRIMARY_LINKS = [
   { label: 'Discover', href: '/discover' },
-  { label: 'Leaderboard', href: '/leaderboard' },
   { label: 'Lists', href: '/lists' },
   { label: 'Awards', href: '/awards' },
+  { label: 'Leaderboard', href: '/leaderboard' },
+] as const
+
+const MORE_LINKS = [
   { label: 'Forum', href: '/forum' },
   { label: 'Stories', href: '/stories' },
   { label: 'News', href: '/news' },
   ...(isFaceOffUiEnabled() ? [{ label: 'Face-Off', href: '/faceoff' }] : []),
 ] as const
 
+/** Mobile keeps every destination in the original order. */
+const NAV_LINKS = [
+  { label: 'Discover', href: '/discover' },
+  { label: 'Leaderboard', href: '/leaderboard' },
+  { label: 'Lists', href: '/lists' },
+  { label: 'Awards', href: '/awards' },
+  ...MORE_LINKS,
+] as const
+
 const DESKTOP_LINK_CLASS =
-  'navbar-link-desktop group relative inline-flex items-center px-1.5 py-2 text-[13px] xl:px-2.5 xl:py-2.5 xl:text-[14px] font-bold uppercase tracking-[0.04em] text-white hover:text-[#FFD700] transition-colors duration-200 min-h-10 xl:min-h-11 whitespace-nowrap shrink-0'
+  'navbar-link-desktop group relative inline-flex items-center px-2 py-2 text-[13px] font-bold uppercase tracking-[0.03em] text-white hover:text-[#FFD700] transition-colors duration-200 min-h-10 whitespace-nowrap shrink-0'
+
+function linkIsCurrent(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
 
 function DesktopNavLink({
   href,
   children,
   className = '',
+  active = false,
 }: {
   href: string
   children: ReactNode
   className?: string
+  active?: boolean
 }) {
   return (
     <InstantNavLink
       href={href}
       prefetch
+      data-active={active ? "true" : undefined}
       className={`${DESKTOP_LINK_CLASS} ${className}`.trim()}
     >
       {children}
@@ -63,13 +83,17 @@ export function HomeNavbar({
   void primaryRateHref
   const { user, loading, isInitialized } = useSession()
   const router = useRouter()
+  const pathname = usePathname()
   const homeHref = user ? '/dashboard' : '/'
   const navKey = `${user?.id || 'anon'}`
   const [mounted, setMounted] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
   const mobileSearchRef = useRef<HTMLInputElement>(null)
+  const moreRef = useRef<HTMLDivElement>(null)
+  const moreIsCurrent = MORE_LINKS.some((link) => linkIsCurrent(pathname, link.href))
 
   const profileLabel = user?.username
     ? `@${user.username}`
@@ -94,10 +118,25 @@ export function HomeNavbar({
   }, [mobileSearchOpen])
 
   useEffect(() => {
+    setMoreOpen(false)
+    setMobileMenuOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!moreOpen) return
+    const onPointerDown = (event: MouseEvent) => {
+      if (!moreRef.current?.contains(event.target as Node)) setMoreOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    return () => document.removeEventListener('mousedown', onPointerDown)
+  }, [moreOpen])
+
+  useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMobileMenuOpen(false)
         setMobileSearchOpen(false)
+        setMoreOpen(false)
       }
     }
     document.addEventListener('keydown', handleKey)
@@ -131,7 +170,7 @@ export function HomeNavbar({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder=""
-          className="navbar-search-input w-36 xl:w-44 h-8 pl-3 pr-8 rounded-full text-sm text-white outline-none transition-colors duration-200"
+          className="navbar-search-input w-32 xl:w-40 2xl:w-48 h-8 pl-3 pr-8 rounded-full text-sm text-white outline-none transition-colors duration-200"
           autoComplete="off"
         />
         <button
@@ -149,27 +188,65 @@ export function HomeNavbar({
   return (
     <div className={inFlow ? "navbar-cinematic navbar-cinematic--inflow" : "navbar-cinematic"}>
       <nav className="relative w-full z-[1]" suppressHydrationWarning>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="flex items-center gap-2 sm:gap-3 h-16 sm:h-20">
 
             <div className="flex items-center flex-shrink-0">
-              <Logo href={homeHref} showText />
+              <Logo href={homeHref} showText textClassName="text-2xl 2xl:text-3xl" />
             </div>
 
             {/* All text links share one gap; centered between wordmark and search */}
-            <div className="hidden lg:flex flex-1 items-center justify-center gap-0.5 xl:gap-2 min-w-0 pointer-events-auto navbar-content relative z-20">
-              {NAV_LINKS.map((link) => (
-                <DesktopNavLink key={link.href} href={link.href}>
+            <div className="hidden lg:flex flex-1 items-center justify-center gap-0.5 min-w-0 pointer-events-auto navbar-content relative z-20">
+              {PRIMARY_LINKS.map((link) => (
+                <DesktopNavLink
+                  key={link.href}
+                  href={link.href}
+                  active={linkIsCurrent(pathname, link.href)}
+                >
                   {link.label}
                 </DesktopNavLink>
               ))}
+              <div className="relative shrink-0" ref={moreRef}>
+                <button
+                  type="button"
+                  className={`${DESKTOP_LINK_CLASS} gap-1`}
+                  data-active={moreIsCurrent || moreOpen ? "true" : undefined}
+                  aria-expanded={moreOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setMoreOpen((open) => !open)}
+                >
+                  More
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`} aria-hidden />
+                </button>
+                {moreOpen && (
+                  <div
+                    role="menu"
+                    className="absolute left-0 top-full z-50 mt-1 min-w-[11rem] rounded-xl border border-white/10 bg-black/95 py-1 shadow-xl"
+                  >
+                    {MORE_LINKS.map((link) => (
+                      <InstantNavLink
+                        key={link.href}
+                        href={link.href}
+                        prefetch
+                        role="menuitem"
+                        onClick={() => setMoreOpen(false)}
+                        className={`block px-4 py-2.5 text-sm font-semibold uppercase tracking-[0.04em] hover:bg-white/5 hover:text-[#FFD700] ${
+                          linkIsCurrent(pathname, link.href) ? 'text-[#FFD700]' : 'text-white'
+                        }`}
+                      >
+                        {link.label}
+                      </InstantNavLink>
+                    ))}
+                  </div>
+                )}
+              </div>
               {!mounted || !isInitialized || loading ? (
                 <div className="h-8 w-28 rounded-md bg-[#1a1a1a] animate-pulse" />
               ) : user ? (
-                <DesktopNavLink href="/profile">
-                  <span className="inline-flex items-center gap-1.5 normal-case tracking-normal">
-                    <User className="w-3.5 h-3.5" aria-hidden />
-                    {profileLabel}
+                <DesktopNavLink href="/profile" active={linkIsCurrent(pathname, '/profile')}>
+                  <span className="inline-flex items-center gap-1.5 normal-case tracking-normal max-w-[9rem]">
+                    <User className="w-3.5 h-3.5 shrink-0" aria-hidden />
+                    <span className="truncate">{profileLabel}</span>
                   </span>
                 </DesktopNavLink>
               ) : (

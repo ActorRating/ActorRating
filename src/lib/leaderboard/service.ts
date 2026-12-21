@@ -1,4 +1,5 @@
 import "server-only"
+import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import {
   LEADERBOARD_LAST_WEEK_TOP_N,
@@ -51,6 +52,13 @@ async function fetchOptedInWeeklyAggregates(week: WeekBounds): Promise<RawWeekly
   }))
 }
 
+export type LeaderboardSpotlight = {
+  actorImageUrl: string | null
+  moviePosterUrl: string | null
+  actorName: string | null
+  movieTitle: string | null
+}
+
 export type WeeklyLeaderboardPayload = {
   weekStartKey: string
   weekStartIso: string
@@ -62,6 +70,49 @@ export type WeeklyLeaderboardPayload = {
   lastWeekStartKey: string
   me: LeaderboardEntry | null
   optedIn: boolean
+  /** Most recent rated performance that week, for a headshot / poster. */
+  thisWeekSpotlights: Record<string, LeaderboardSpotlight>
+  lastWeekSpotlights: Record<string, LeaderboardSpotlight>
+}
+
+async function fetchWeekSpotlights(
+  userIds: string[],
+  week: WeekBounds,
+): Promise<Record<string, LeaderboardSpotlight>> {
+  if (userIds.length === 0) return {}
+  const rows = await prisma.$queryRaw<
+    Array<{
+      userId: string
+      actorImageUrl: string | null
+      moviePosterUrl: string | null
+      actorName: string | null
+      movieTitle: string | null
+    }>
+  >`
+    SELECT DISTINCT ON (r."userId")
+      r."userId" AS "userId",
+      a."imageUrl" AS "actorImageUrl",
+      m."posterUrl" AS "moviePosterUrl",
+      a.name AS "actorName",
+      m.title AS "movieTitle"
+    FROM "Rating" r
+    INNER JOIN "Actor" a ON a.id = r."actorId"
+    INNER JOIN "Movie" m ON m.id = r."movieId"
+    WHERE r."userId" IN (${Prisma.join(userIds)})
+      AND r."createdAt" >= ${week.start}
+      AND r."createdAt" <= ${week.end}
+    ORDER BY r."userId", r."createdAt" DESC
+  `
+  const out: Record<string, LeaderboardSpotlight> = {}
+  for (const row of rows) {
+    out[row.userId] = {
+      actorImageUrl: row.actorImageUrl,
+      moviePosterUrl: row.moviePosterUrl,
+      actorName: row.actorName,
+      movieTitle: row.movieTitle,
+    }
+  }
+  return out
 }
 
 export async function getWeeklyLeaderboard(params?: {
@@ -99,6 +150,18 @@ export async function getWeeklyLeaderboard(params?: {
       ? findOwnRank(thisWeekAll, params.viewerUserId)
       : null
 
+  const thisWeekIds = [
+    ...new Set([
+      ...thisWeek.map((row) => row.userId),
+      ...(me ? [me.userId] : []),
+    ]),
+  ]
+  const lastWeekIds = lastWeek.map((row) => row.userId)
+  const [thisWeekSpotlights, lastWeekSpotlights] = await Promise.all([
+    fetchWeekSpotlights(thisWeekIds, thisWeekBounds),
+    fetchWeekSpotlights(lastWeekIds, lastWeekBounds),
+  ])
+
   return {
     weekStartKey: thisWeekBounds.weekStartKey,
     weekStartIso: thisWeekBounds.start.toISOString(),
@@ -110,6 +173,8 @@ export async function getWeeklyLeaderboard(params?: {
     lastWeekStartKey: lastWeekBounds.weekStartKey,
     me,
     optedIn,
+    thisWeekSpotlights,
+    lastWeekSpotlights,
   }
 }
 

@@ -1,5 +1,5 @@
-import Image from "next/image"
 import { InstantNavLink } from "@/components/ui/InstantNavLink"
+import { FixedFillImage } from "@/components/media/FixedFillImage"
 import { HomeLayout } from "@/components/layout"
 import {
   renderEditorialMarkdown,
@@ -81,13 +81,13 @@ export async function EditorialArticlePage({
           <div className="relative overflow-hidden border-b border-white/[0.06]">
             {heroImage && (
               <div className="pointer-events-none absolute inset-0" aria-hidden>
-                <Image
+                <FixedFillImage
                   src={heroImage}
                   alt=""
-                  fill
+                  width={640}
+                  height={360}
                   priority
                   className="object-cover object-center opacity-[0.35] scale-110 blur-[2px]"
-                  sizes="100vw"
                 />
                 <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/80 to-black" />
                 <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
@@ -106,12 +106,12 @@ export async function EditorialArticlePage({
               <div className="flex flex-col gap-8 sm:gap-10">
                 {heroImage && (
                   <div className="relative w-full aspect-[16/9] overflow-hidden rounded-md ring-1 ring-white/10 shadow-2xl shadow-black/60">
-                    <Image
+                    <FixedFillImage
                       src={heroImage}
                       alt=""
-                      fill
+                      width={896}
+                      height={504}
                       className="object-cover object-center"
-                      sizes="(max-width: 896px) 100vw, 896px"
                       priority
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
@@ -180,12 +180,12 @@ export async function EditorialArticlePage({
                           >
                             <div className="relative w-16 aspect-[2/3] shrink-0 overflow-hidden rounded-sm bg-zinc-900 ring-1 ring-white/10">
                               {thumb ? (
-                                <Image
+                                <FixedFillImage
                                   src={thumb}
                                   alt=""
-                                  fill
-                                  className="object-cover"
-                                  sizes="64px"
+                                  width={64}
+                                  height={96}
+                                  className="object-cover object-top"
                                 />
                               ) : null}
                             </div>

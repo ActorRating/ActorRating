@@ -4,8 +4,8 @@
  * Shared Letterboxd-style poster rails used on landing + /discover.
  */
 
-import Image from "next/image";
 import Link from "next/link";
+import { FixedFillImage } from "@/components/media/FixedFillImage";
 import { useRouter } from "next/navigation";
 import type { EnrichedPerformance } from "@/lib/performances-by-lookup";
 import type { PerformanceTarget } from "@/lib/performances-page-targets";
@@ -98,22 +98,21 @@ export function CleanPosterLink({
     >
       <div className="relative aspect-[2/3] overflow-hidden bg-[#141414] ring-1 ring-white/[0.08]">
         {poster ? (
-          <Image
+          <FixedFillImage
             src={poster}
             alt={a11yLabel}
-            fill
+            width={110}
+            height={165}
             className="object-cover"
-            sizes="140px"
             priority={priority}
-            loading={priority ? "eager" : "lazy"}
           />
         ) : face ? (
-          <Image
+          <FixedFillImage
             src={face}
             alt={a11yLabel}
-            fill
+            width={110}
+            height={165}
             className="object-cover"
-            sizes="140px"
           />
         ) : (
           <div className="absolute inset-0 bg-zinc-900 flex items-end p-2">
@@ -344,14 +343,13 @@ export function ActorFaceLink({
       <div className="origin-center transition-transform duration-300 will-change-transform group-hover:scale-[1.03]">
         <div className="relative mx-auto aspect-[2/3] w-full overflow-hidden rounded-md bg-[#141414] ring-1 ring-white/[0.08] transition-[box-shadow] duration-300 group-hover:ring-[#FFD700]/35">
           {face ? (
-            <Image
+            <FixedFillImage
               src={face}
               alt={actor.name}
-              fill
+              width={88}
+              height={132}
               className="object-cover object-[center_20%]"
-              sizes="110px"
               priority={priority}
-              loading={priority ? "eager" : "lazy"}
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center bg-zinc-900 text-lg font-semibold text-zinc-500">

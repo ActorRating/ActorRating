@@ -10,13 +10,18 @@
 import "server-only"
 import type { PrismaClient } from "@prisma/client"
 import { MIN_COMMUNITY_RATINGS_FOR_INDEX } from "@/lib/rate-page-seo"
-import { getCommunityStatsForPair } from "@/lib/ratings/community-stats"
+import {
+  computeCommunityStatsFromRatings,
+  type CommunityStatField,
+} from "@/lib/ratings/community-stats"
 import type { AwardsNominee } from "@/lib/awards/types"
 
 export type EnrichedAwardsNominee = AwardsNominee & {
   ratePath: string | null
   actorPath: string | null
   moviePath: string | null
+  actorImageUrl: string | null
+  moviePosterUrl: string | null
   signedInCount: number
   /** Community average /10 when signedInCount >= MIN_COMMUNITY_RATINGS_FOR_INDEX. */
   communityAvg10: number | null
@@ -29,89 +34,148 @@ function unenriched(nom: AwardsNominee): EnrichedAwardsNominee {
     ratePath: null,
     actorPath: null,
     moviePath: null,
+    actorImageUrl: null,
+    moviePosterUrl: null,
     signedInCount: 0,
     communityAvg10: null,
     scoreLabel: "Not enough signed-in ratings yet",
   }
 }
 
-async function enrichOne(
-  prisma: PrismaClient,
-  nom: AwardsNominee,
-): Promise<EnrichedAwardsNominee> {
-  let actorPath: string | null = null
-  let moviePath: string | null = null
-  let ratePath: string | null = null
-  let signedInCount = 0
-  let communityAvg10: number | null = null
+const RATING_SELECT = {
+  actorId: true,
+  movieId: true,
+  emotionalRangeDepth: true,
+  characterBelievability: true,
+  technicalSkill: true,
+  screenPresence: true,
+  chemistryInteraction: true,
+  updatedAt: true,
+} as const
 
-  const actor = nom.actorSlug
-    ? await prisma.actor.findFirst({
-        where: { slug: nom.actorSlug },
-        select: { id: true },
-      })
-    : null
-  const movie = nom.movieSlug
-    ? await prisma.movie.findFirst({
-        where: { slug: nom.movieSlug },
-        select: { id: true },
-      })
-    : null
-
-  if (actor && nom.actorSlug) actorPath = `/actors/${nom.actorSlug}`
-  if (movie && nom.movieSlug) moviePath = `/movies/${nom.movieSlug}`
-
-  if (actor && movie && nom.actorSlug && nom.movieSlug) {
-    ratePath = `/rate/${nom.movieSlug}/${nom.actorSlug}`
-    const stats = await getCommunityStatsForPair(prisma, actor.id, movie.id)
-    signedInCount = stats.count
-    if (
-      signedInCount >= MIN_COMMUNITY_RATINGS_FOR_INDEX &&
-      stats.avg10 != null
-    ) {
-      communityAvg10 = stats.avg10
-    }
-  }
-
-  const scoreLabel =
-    !actor || !movie
-      ? "Catalog page pending"
-      : signedInCount >= MIN_COMMUNITY_RATINGS_FOR_INDEX &&
-          communityAvg10 != null
-        ? `${communityAvg10}/10 · ${signedInCount} signed-in`
-        : "Not enough signed-in ratings yet"
-
-  return {
-    ...nom,
-    ratePath,
-    actorPath,
-    moviePath,
-    signedInCount,
-    communityAvg10:
-      signedInCount >= MIN_COMMUNITY_RATINGS_FOR_INDEX ? communityAvg10 : null,
-    scoreLabel,
-  }
+type RatingRow = {
+  actorId: string
+  movieId: string
+} & Partial<Record<CommunityStatField, number | null>> & {
+  updatedAt?: Date | null
 }
 
 export async function enrichAwardsNominees(
   prisma: PrismaClient,
   nominees: AwardsNominee[],
 ): Promise<EnrichedAwardsNominee[]> {
-  const out: EnrichedAwardsNominee[] = []
+  if (nominees.length === 0) return []
 
-  for (const nom of nominees) {
-    try {
-      out.push(await enrichOne(prisma, nom))
-    } catch (error) {
-      console.error(
-        "[awards] nominee score lookup failed; rendering without community data",
-        nom.actorSlug,
-        nom.movieSlug,
-        error,
-      )
-      out.push(unenriched(nom))
+  try {
+    const actorSlugs = [
+      ...new Set(
+        nominees.map((nom) => nom.actorSlug).filter((slug): slug is string => Boolean(slug)),
+      ),
+    ]
+    const movieSlugs = [
+      ...new Set(
+        nominees.map((nom) => nom.movieSlug).filter((slug): slug is string => Boolean(slug)),
+      ),
+    ]
+
+    const [actors, movies] = await Promise.all([
+      actorSlugs.length
+        ? prisma.actor.findMany({
+            where: { slug: { in: actorSlugs } },
+            select: { id: true, slug: true, imageUrl: true },
+          })
+        : [],
+      movieSlugs.length
+        ? prisma.movie.findMany({
+            where: { slug: { in: movieSlugs } },
+            select: { id: true, slug: true, posterUrl: true },
+          })
+        : [],
+    ])
+
+    const actorBySlug = new Map(
+      actors.filter((row) => row.slug).map((row) => [row.slug as string, row]),
+    )
+    const movieBySlug = new Map(
+      movies.filter((row) => row.slug).map((row) => [row.slug as string, row]),
+    )
+
+    const pairs: Array<{ actorId: string; movieId: string }> = []
+    const seen = new Set<string>()
+    for (const nom of nominees) {
+      if (!nom.actorSlug || !nom.movieSlug) continue
+      const actor = actorBySlug.get(nom.actorSlug)
+      const movie = movieBySlug.get(nom.movieSlug)
+      if (!actor || !movie) continue
+      const key = `${actor.id}:${movie.id}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      pairs.push({ actorId: actor.id, movieId: movie.id })
     }
-  }
 
-  return out
+    const ratingsByPair = new Map<string, RatingRow[]>()
+    if (pairs.length > 0) {
+      const ratings = (await prisma.rating.findMany({
+        where: { userId: { not: null }, OR: pairs },
+        select: RATING_SELECT,
+      })) as RatingRow[]
+      for (const rating of ratings) {
+        const key = `${rating.actorId}:${rating.movieId}`
+        const list = ratingsByPair.get(key)
+        if (list) list.push(rating)
+        else ratingsByPair.set(key, [rating])
+      }
+    }
+
+    return nominees.map((nom) => {
+      const actor = nom.actorSlug ? actorBySlug.get(nom.actorSlug) : undefined
+      const movie = nom.movieSlug ? movieBySlug.get(nom.movieSlug) : undefined
+      const actorImageUrl = actor?.imageUrl ?? null
+      const moviePosterUrl = movie?.posterUrl ?? null
+      const actorPath = actor && nom.actorSlug ? `/actors/${nom.actorSlug}` : null
+      const moviePath = movie && nom.movieSlug ? `/movies/${nom.movieSlug}` : null
+
+      if (!actor || !movie || !nom.actorSlug || !nom.movieSlug) {
+        return {
+          ...unenriched(nom),
+          actorImageUrl,
+          moviePosterUrl,
+          actorPath,
+          moviePath,
+          scoreLabel: "Catalog page pending",
+        }
+      }
+
+      const stats = computeCommunityStatsFromRatings(
+        ratingsByPair.get(`${actor.id}:${movie.id}`) ?? [],
+      )
+      const signedInCount = stats.count
+      const communityAvg10 =
+        signedInCount >= MIN_COMMUNITY_RATINGS_FOR_INDEX && stats.avg10 != null
+          ? stats.avg10
+          : null
+      const scoreLabel =
+        communityAvg10 != null
+          ? `${communityAvg10}/10 · ${signedInCount} signed-in`
+          : "Not enough signed-in ratings yet"
+
+      return {
+        ...nom,
+        ratePath: `/rate/${nom.movieSlug}/${nom.actorSlug}`,
+        actorPath,
+        moviePath,
+        actorImageUrl,
+        moviePosterUrl,
+        signedInCount,
+        communityAvg10,
+        scoreLabel,
+      }
+    })
+  } catch (error) {
+    console.error(
+      "[awards] nominee score lookup failed; rendering without community data",
+      error,
+    )
+    return nominees.map(unenriched)
+  }
 }
