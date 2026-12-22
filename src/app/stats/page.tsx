@@ -6,6 +6,7 @@
 
 export const dynamic = "force-dynamic"
 
+import { cache } from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { HomeLayout } from "@/components/layout"
@@ -18,6 +19,11 @@ import {
   type PublicStatsTopPerformance,
 } from "@/lib/stats/public-stats"
 import {
+  STATS_PAGE_TITLE,
+  formatIstanbulDate,
+  resolveStatsMetadataDescription,
+} from "@/lib/stats/stats-page-metadata"
+import {
   COMMUNITY_CRITERION_LABELS,
   formatCommunityCriterionList,
 } from "@/lib/ratings/community-stats"
@@ -26,29 +32,31 @@ const BASE = (
   process.env.NEXT_PUBLIC_BASE_URL || "https://actorrating.com"
 ).replace(/\/$/, "")
 
-const TITLE = "State of ActorRating Ratings — December 2026 | ActorRating"
-const DESCRIPTION =
-  "As of 8 December 2026, ActorRating holds 1,350 signed-in ratings from 94 raters. Top-rated performances, criteria averages and method. Early data."
+const TITLE = STATS_PAGE_TITLE
 const URL = `${BASE}/stats`
 
 /** CDN / shared cache TTL for the HTML page (seconds). */
 export const STATS_PAGE_S_MAXAGE_SECONDS = 300
 
-export const metadata: Metadata = {
-  title: { absolute: TITLE },
-  description: DESCRIPTION,
-  robots: { index: true, follow: true },
-  alternates: { canonical: URL },
-  ...pageSocial({ title: TITLE, description: DESCRIPTION, url: URL }),
-}
+/** One getPublicStats query per request, shared by generateMetadata and the page. */
+const loadPublicStats = cache(() => getPublicStats(prisma))
 
-function formatIstanbulDate(iso: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Istanbul",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(iso))
+export async function generateMetadata(): Promise<Metadata> {
+  const description = await resolveStatsMetadataDescription(async () => {
+    const stats = await loadPublicStats()
+    return {
+      generatedAt: stats.generatedAt,
+      signedInRatings: stats.totalSignedInRatings,
+      signedInRaters: stats.distinctSignedInRaters,
+    }
+  })
+  return {
+    title: { absolute: TITLE },
+    description,
+    robots: { index: true, follow: true },
+    alternates: { canonical: URL },
+    ...pageSocial({ title: TITLE, description, url: URL }),
+  }
 }
 
 function formatIstanbulDateTime(iso: string): string {
@@ -150,7 +158,7 @@ function buildDatasetJsonLd(stats: PublicStatsPayload, asOfDate: string) {
 }
 
 export default async function StatsPage() {
-  const stats = await getPublicStats(prisma)
+  const stats = await loadPublicStats()
   const asOfLabel = formatIstanbulDate(stats.generatedAt)
   const asOfDateTime = formatIstanbulDateTime(stats.generatedAt)
   const asOfYmd = new Intl.DateTimeFormat("en-CA", {
