@@ -8,11 +8,11 @@ import { checkRateLimit } from "@/lib/rateLimit"
 import { getClientIp, isLikelyAbusiveBot } from "@/lib/requestProtection"
 import { loadListBySlug } from "@/lib/lists/load-lists"
 import { isHubEnabled } from "@/lib/movie-best-performances/hub-allowlist"
-import {
-  computeCommunityStatsFromRatings,
-  getCommunityStatsForPair,
-} from "@/lib/ratings/community-stats"
+import { computeCommunityStatsFromRatings } from "@/lib/ratings/community-stats"
 import { OgCard, OG_HEIGHT, OG_WIDTH } from "@/lib/seo/og-card"
+import { loadScorecardModel } from "@/lib/share/scorecardData"
+import { buildFallbackScorecardSvg, buildScorecardSvg } from "@/lib/share/scorecardSvg"
+import { pngResponse as pngCardResponse, svgToPng } from "@/lib/share/svgToPng"
 
 function truncate(text: string, max: number): string {
   const t = text.trim()
@@ -190,45 +190,13 @@ export async function GET(req: NextRequest) {
         return new Response("movie and actor required", { status: 400 })
       }
 
-      const [movie, actor] = await Promise.all([
-        prisma.movie.findFirst({
-          where: { OR: [{ slug: movieSlug }, { id: movieSlug }] },
-          select: { id: true, title: true, year: true },
-        }),
-        prisma.actor.findFirst({
-          where: { OR: [{ slug: actorSlug }, { id: actorSlug }] },
-          select: { id: true, name: true },
-        }),
-      ])
-
-      if (!movie || !actor) {
-        return pngResponse(
-          <OgCard title="Rate a performance" subtitle="ActorRating community scores" />,
-        )
-      }
-
-      const yearPart = movie.year ? ` (${movie.year})` : ""
-      let score10: number | null = null
-      let ratingCount: number | null = null
       try {
-        const stats = await getCommunityStatsForPair(prisma, actor.id, movie.id)
-        if (stats.count > 0) {
-          ratingCount = stats.count
-          if (stats.avg10 != null) score10 = stats.avg10
-        }
+        const model = await loadScorecardModel({ movie: movieSlug, actor: actorSlug })
+        const svg = model ? buildScorecardSvg(model, "og") : buildFallbackScorecardSvg("og")
+        return pngCardResponse(svgToPng(svg, OG_WIDTH))
       } catch {
-        /* branded card still ok */
+        return pngCardResponse(svgToPng(buildFallbackScorecardSvg("og"), OG_WIDTH))
       }
-
-      return pngResponse(
-        <OgCard
-          eyebrow="Rate"
-          title={truncate(actor.name, 42)}
-          subtitle={truncate(`in ${movie.title}${yearPart}`, 70)}
-          score10={score10}
-          ratingCount={ratingCount}
-        />,
-      )
     }
 
     return new Response("Unknown type", { status: 400 })

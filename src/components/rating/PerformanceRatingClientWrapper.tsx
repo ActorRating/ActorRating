@@ -25,6 +25,8 @@ import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
 import { LeaderboardOptInPrompt } from '@/components/rating/LeaderboardOptInPrompt'
 import { COMMUNITY_CRITERION_LABELS } from '@/lib/ratings/community-stats'
 import { RATING_CRITERIA } from '@/lib/rating'
+import { ShareSaveCard } from '@/components/share/ShareSaveCard'
+import { scorecardDownloadName, scorecardImagePath } from '@/lib/share/cardUrls'
 
 const GOLD = 'linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)'
 const DISPLAY = 'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif'
@@ -1519,34 +1521,16 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
     if (!radarSquareUrl) return
     trackShareRating({ platform: "native", ...shareTrackingBase })
     try {
-      // Fetch SVG, render on canvas, export as PNG
       const res = await fetch(radarSquareUrl)
-      const svgText = await res.text()
-      const blob = new Blob([svgText], { type: "image/svg+xml" })
-      const svgObjectUrl = URL.createObjectURL(blob)
-
-      const img = new Image()
-      img.onload = () => {
-        const size = img.naturalWidth || 1200
-        const canvas = document.createElement("canvas")
-        canvas.width = size
-        canvas.height = size
-        const ctx = canvas.getContext("2d")!
-        ctx.drawImage(img, 0, 0, size, size)
-        URL.revokeObjectURL(svgObjectUrl)
-        canvas.toBlob((pngBlob) => {
-          if (!pngBlob) return
-          const url = URL.createObjectURL(pngBlob)
-          const a = document.createElement("a")
-          a.href = url
-          a.download = `actorrating-radar-${performance.actor.slug || "rating"}.png`
-          document.body.appendChild(a)
-          a.click()
-          a.remove()
-          URL.revokeObjectURL(url)
-        }, "image/png")
-      }
-      img.src = svgObjectUrl
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = `actorrating-radar-${performance.actor.slug || "rating"}.png`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
     } catch {
       // Fallback: open SVG in new tab
       window.open(radarSquareUrl, "_blank", "noopener")
@@ -2817,6 +2801,39 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
                 </p>
               )}
             </div>
+
+            <ShareSaveCard
+              pngUrl={scorecardImagePath({
+                movie: performance.movie.slug,
+                actor: performance.actor.slug,
+                ratingId: externalSubmittedRating?.slug || externalSubmittedRating?.id,
+                size: "portrait",
+                extra: {
+                  score: finalScore,
+                  actorName: performance.actor.name,
+                  movieTitle: performance.movie.title,
+                  movieYear: performance.movie.year,
+                  actorImageUrl: performance.actor.imageUrl,
+                  emotionalRangeDepth: Math.round(emotionalRangeDepth),
+                  characterBelievability: Math.round(characterBelievability),
+                  technicalSkill: Math.round(technicalSkill),
+                  screenPresence: Math.round(screenPresence),
+                  chemistryInteraction: Math.round(chemistryInteraction),
+                },
+              })}
+              filename={scorecardDownloadName(performance.actor.slug, performance.movie.slug)}
+              pageUrl={shareUrl}
+              title={`${performance.actor.name} in ${performance.movie.title}`}
+              text={shareText}
+              preview
+              analytics={{
+                kind: "rating",
+                share_url_kind: shareUrlKind,
+                actor_slug: performance.actor.slug ?? null,
+                movie_slug: performance.movie.slug ?? null,
+                surface: "rate_success",
+              }}
+            />
 
             <PerformanceReviewsSection
               actorId={performance.actor.id}

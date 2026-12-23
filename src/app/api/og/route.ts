@@ -5,7 +5,21 @@ import { prisma } from "@/lib/prisma"
 import { checkRateLimit } from "@/lib/rateLimit"
 import { getClientIp, isLikelyAbusiveBot } from "@/lib/requestProtection"
 import { buildRadarCardSvg, normalizeRadarAxes } from "@/lib/share/radarCardSvg"
+import { pngResponse, svgToPng } from "@/lib/share/svgToPng"
 import { upgradeActorImageRes } from "@/lib/tmdb"
+
+function imageResponse(svg: string, width: number, format: string | null) {
+  if (format === "svg") {
+    return new Response(svg, {
+      status: 200,
+      headers: {
+        "Content-Type": "image/svg+xml",
+        "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=86400",
+      },
+    })
+  }
+  return pngResponse(svgToPng(svg, width))
+}
 
 export const runtime = "nodejs"
 
@@ -60,6 +74,7 @@ export async function GET(req: NextRequest) {
     const ratingId = searchParams.get("ratingId")
     const size = (searchParams.get("size") || "og") as "og" | "feed" | "story" | "square"
     const variant = searchParams.get("variant") || "default"
+    const format = searchParams.get("format")
 
     // Support direct parameters for success card sharing
     const actorNameParam = searchParams.get("actorName")
@@ -181,13 +196,7 @@ export async function GET(req: NextRequest) {
         axes,
         actorImageUrl: embeddedActorImage,
       })
-      return new Response(svg, {
-        status: 200,
-        headers: {
-          "Content-Type": "image/svg+xml",
-          "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=86400",
-        },
-      })
+      return imageResponse(svg, dims.w, format)
     }
 
     const escapedActorName = escapeXml(actorName)
@@ -230,13 +239,7 @@ export async function GET(req: NextRequest) {
   <text x="${dims.w / 2}" y="1250" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="500" fill="${fg}" opacity="0.7" text-anchor="middle">Rated on ActorRating</text>
   <text x="${dims.w / 2}" y="1320" font-family="Cormorant Garamond, Georgia, serif" font-size="22" fill="${gold}" opacity="0.5" text-anchor="middle">actorrating.com</text>
 </svg>`
-      return new Response(svg, {
-        status: 200,
-        headers: {
-          "Content-Type": "image/svg+xml",
-          "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=86400",
-        },
-      })
+      return imageResponse(svg, dims.w, format)
     }
 
     const centerY = dims.h / 2
@@ -261,13 +264,7 @@ export async function GET(req: NextRequest) {
   <text x="${dims.w / 2}" y="${centerY + 220}" font-family="Cormorant Garamond, Georgia, serif" font-size="${size === "story" ? 28 : 24}" fill="${fg}" opacity="0.6" text-anchor="middle">actorrating.com</text>
 </svg>`
 
-    return new Response(svg, {
-      status: 200,
-      headers: {
-        "Content-Type": "image/svg+xml",
-        "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=86400",
-      },
-    })
+    return imageResponse(svg, dims.w, format)
   } catch (e: unknown) {
     const message = e instanceof Error ? e.message : String(e)
     return new Response(`OG error: ${message}`, { status: 500, headers: { "content-type": "text/plain" } })
