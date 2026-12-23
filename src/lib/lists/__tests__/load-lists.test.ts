@@ -38,4 +38,32 @@ describe("load-lists", () => {
     })
     expect(deniro?.introMarkdown).toContain("9.7/10 from 5 signed-in ratings")
   })
+
+  it("auto-loads the Brad Pitt and Al Pacino ranked lists", () => {
+    const slugs = loadAllLists().map((list) => list.slug)
+    expect(slugs).toContain("brad-pitt-performances-ranked")
+    expect(slugs).toContain("al-pacino-performances-ranked")
+
+    const pitt = loadListBySlug("brad-pitt-performances-ranked")
+    expect(pitt).not.toBeNull()
+    expect(pitt?.title).toContain("Brad Pitt")
+    expect(pitt?.publishedAt.toISOString().startsWith("2026-12-23")).toBe(true)
+    expect(pitt?.entries).toHaveLength(31)
+    expect(pitt?.entries[0]).toEqual({
+      actorSlug: "brad-pitt",
+      movieSlug: "the-assassination-of-jesse-james-by-the-coward-robert-ford-2007",
+    })
+    expect(pitt?.introMarkdown).toContain("8.8/10 from 3")
+
+    const pacino = loadListBySlug("al-pacino-performances-ranked")
+    expect(pacino).not.toBeNull()
+    expect(pacino?.title).toContain("Al Pacino")
+    expect(pacino?.publishedAt.toISOString().startsWith("2026-12-23")).toBe(true)
+    expect(pacino?.entries).toHaveLength(23)
+    expect(pacino?.entries[0]).toEqual({
+      actorSlug: "al-pacino",
+      movieSlug: "the-godfather-part-ii-1974",
+    })
+    expect(pacino?.introMarkdown).toContain("9.4/10 from 4 signed-in ratings")
+  })
 })
