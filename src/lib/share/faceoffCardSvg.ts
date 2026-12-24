@@ -58,16 +58,18 @@ function portraitBlock(opts: {
   clipId: string
 }): string {
   const { x, y, w, h, side, clipId } = opts
-  const stroke = side.picked ? CARD_GOLD : "rgba(255,255,255,0.18)"
   const initials = escapeXml(initialsFromName(side.name))
   const image = side.portraitDataUrl
     ? `<image href="${escapeXml(side.portraitDataUrl)}" xlink:href="${escapeXml(side.portraitDataUrl)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>`
-    : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="#16120a"/>
-  <text x="${x + w / 2}" y="${y + h / 2 + 16}" font-family="${CARD_FONT_SERIF}" font-size="${Math.round(w * 0.26)}" font-weight="700" fill="${CARD_GOLD}" text-anchor="middle">${initials}</text>`
-  return `<defs><clipPath id="${clipId}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18"/></clipPath></defs>
-  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="#111" stroke="${stroke}" stroke-width="${side.picked ? 4 : 2}"/>
+    : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#141414"/>
+  <text x="${x + w / 2}" y="${y + h / 2 + 14}" font-family="${CARD_FONT_SERIF}" font-size="${Math.round(w * 0.24)}" font-weight="700" fill="${CARD_GOLD}" text-anchor="middle">${initials}</text>`
+  const winnerMark = side.picked
+    ? `<rect x="${x}" y="${y + h - 4}" width="${w}" height="4" fill="${CARD_GOLD}"/>`
+    : ""
+  return `<defs><clipPath id="${clipId}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/></clipPath></defs>
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#141414"/>
   ${image}
-  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="none" stroke="${stroke}" stroke-width="${side.picked ? 4 : 2}"/>`
+  ${winnerMark}`
 }
 
 function splitBar(opts: {
@@ -76,12 +78,41 @@ function splitBar(opts: {
   width: number
   leftPct: number
   rightPct: number
+  size?: "lg" | "md"
 }): string {
   const leftW = Math.max(0, Math.min(opts.width, (opts.leftPct / 100) * opts.width))
-  return `<rect x="${opts.x}" y="${opts.y}" width="${opts.width}" height="14" rx="7" fill="rgba(255,255,255,0.08)"/>
-  <rect x="${opts.x}" y="${opts.y}" width="${leftW.toFixed(1)}" height="14" rx="7" fill="${CARD_GOLD}"/>
-  <text x="${opts.x}" y="${opts.y + 40}" font-family="${CARD_FONT_SANS}" font-size="18" font-weight="700" fill="${CARD_GOLD}">${opts.leftPct}%</text>
-  <text x="${opts.x + opts.width}" y="${opts.y + 40}" font-family="${CARD_FONT_SANS}" font-size="18" font-weight="700" fill="rgba(255,255,255,0.7)" text-anchor="end">${opts.rightPct}%</text>`
+  const pctSize = opts.size === "lg" ? 56 : 36
+  const barH = opts.size === "lg" ? 10 : 8
+  return `<rect x="${opts.x}" y="${opts.y}" width="${opts.width}" height="${barH}" rx="${barH / 2}" fill="rgba(255,255,255,0.1)"/>
+  <rect x="${opts.x}" y="${opts.y}" width="${leftW.toFixed(1)}" height="${barH}" rx="${barH / 2}" fill="${CARD_GOLD}"/>
+  <text x="${opts.x}" y="${opts.y + pctSize + 10}" font-family="${CARD_FONT_SANS}" font-size="${pctSize}" font-weight="800" fill="${CARD_GOLD_LIGHT}">${opts.leftPct}%</text>
+  <text x="${opts.x + opts.width}" y="${opts.y + pctSize + 10}" font-family="${CARD_FONT_SANS}" font-size="${pctSize}" font-weight="800" fill="rgba(255,255,255,0.78)" text-anchor="end">${opts.rightPct}%</text>`
+}
+
+function verdictHeadline(model: FaceOffCardModel): string {
+  if (model.userPick === "left") return `${model.left.name} wins`
+  if (model.userPick === "right") return `${model.right.name} wins`
+  if (model.leftPct != null && model.rightPct != null) {
+    if (model.leftPct > model.rightPct) return `${model.left.name} leads`
+    if (model.rightPct > model.leftPct) return `${model.right.name} leads`
+    return "Dead heat"
+  }
+  return "Who wins?"
+}
+
+function canvas(width: number, height: number, inner: string): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <defs>
+    <radialGradient id="spot" cx="50%" cy="0%" r="62%">
+      <stop offset="0%" stop-color="#FFD700" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#FFD700" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="#0B0B0C"/>
+  <rect width="100%" height="100%" fill="url(#spot)"/>
+  ${inner}
+</svg>`
 }
 
 export function buildFaceOffCardSvg(model: FaceOffCardModel, size: ShareCardSize = "og"): string {
@@ -91,37 +122,29 @@ export function buildFaceOffCardSvg(model: FaceOffCardModel, size: ShareCardSize
 }
 
 function landscape(model: FaceOffCardModel, width: number, height: number): string {
-  const verdict =
-    model.userPick === "left"
-      ? `${model.left.name} wins`
-      : model.userPick === "right"
-        ? `${model.right.name} wins`
-        : "Who wins?"
+  const verdict = verdictHeadline(model)
   const split =
     model.leftPct != null && model.rightPct != null
-      ? splitBar({ x: 220, y: 528, width: 760, leftPct: model.leftPct, rightPct: model.rightPct })
-      : `<text x="${width / 2}" y="572" font-family="${CARD_FONT_SANS}" font-size="18" fill="rgba(255,255,255,0.5)" text-anchor="middle">Make your pick on ActorRating Face-Off</text>`
+      ? splitBar({ x: 280, y: 536, width: 640, leftPct: model.leftPct, rightPct: model.rightPct, size: "md" })
+      : `<text x="${width / 2}" y="572" font-family="${CARD_FONT_SANS}" font-size="16" fill="rgba(255,255,255,0.4)" text-anchor="middle">actorrating.com/faceoff</text>`
 
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-  <rect width="100%" height="100%" fill="#070707"/>
-  <rect x="0" y="0" width="${width / 2}" height="${height}" fill="#0b0b0b"/>
-  <rect x="${width / 2}" y="0" width="${width / 2}" height="${height}" fill="#090909"/>
-  <text x="48" y="52" font-family="${CARD_FONT_SANS}" font-size="16" font-weight="800" letter-spacing="3" fill="${CARD_GOLD}">ACTORRATING FACE-OFF</text>
-  <text x="${width - 48}" y="52" font-family="${CARD_FONT_SANS}" font-size="16" fill="rgba(255,255,255,0.5)" text-anchor="end">actorrating.com/faceoff</text>
-  ${portraitBlock({ x: 70, y: 78, w: 240, h: 300, side: model.left, clipId: "fl" })}
-  ${portraitBlock({ x: 890, y: 78, w: 240, h: 300, side: model.right, clipId: "fr" })}
-  <circle cx="${width / 2}" cy="250" r="46" fill="#070707" stroke="${CARD_GOLD}" stroke-width="2"/>
-  <text x="${width / 2}" y="258" font-family="${CARD_FONT_SANS}" font-size="22" font-weight="800" fill="${CARD_GOLD}" text-anchor="middle">VS</text>
-  <text x="190" y="412" font-family="${CARD_FONT_SERIF}" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle">${escapeXml(truncate(model.left.name, 22))}</text>
-  <text x="1010" y="412" font-family="${CARD_FONT_SERIF}" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle">${escapeXml(truncate(model.right.name, 22))}</text>
-  <text x="190" y="436" font-family="${CARD_FONT_SANS}" font-size="15" fill="${CARD_GOLD}" text-anchor="middle">${escapeXml(truncate(sideLines(model.left).role || sideCaption(model.left), 32))}</text>
-  <text x="1010" y="436" font-family="${CARD_FONT_SANS}" font-size="15" fill="${CARD_GOLD}" text-anchor="middle">${escapeXml(truncate(sideLines(model.right).role || sideCaption(model.right), 32))}</text>
-  <text x="190" y="456" font-family="${CARD_FONT_SANS}" font-size="14" fill="rgba(255,255,255,0.55)" text-anchor="middle">${escapeXml(truncate(sideLines(model.left).film, 32))}</text>
-  <text x="1010" y="456" font-family="${CARD_FONT_SANS}" font-size="14" fill="rgba(255,255,255,0.55)" text-anchor="middle">${escapeXml(truncate(sideLines(model.right).film, 32))}</text>
-  <text x="${width / 2}" y="500" font-family="${CARD_FONT_SANS}" font-size="22" font-weight="800" fill="${CARD_GOLD_LIGHT}" text-anchor="middle">${escapeXml(truncate(verdict, 36))}</text>
-  ${split}
-</svg>`
+  return canvas(
+    width,
+    height,
+    `<text x="48" y="46" font-family="${CARD_FONT_SANS}" font-size="13" font-weight="700" letter-spacing="2.8" fill="rgba(255,215,0,0.82)">ACTORRATING</text>
+  <text x="${width - 48}" y="46" font-family="${CARD_FONT_SANS}" font-size="13" font-weight="600" fill="rgba(255,255,255,0.38)" text-anchor="end">actorrating.com/faceoff</text>
+  ${portraitBlock({ x: 72, y: 78, w: 248, h: 312, side: model.left, clipId: "fl" })}
+  ${portraitBlock({ x: 880, y: 78, w: 248, h: 312, side: model.right, clipId: "fr" })}
+  <text x="${width / 2}" y="248" font-family="${CARD_FONT_SANS}" font-size="22" font-weight="800" letter-spacing="3" fill="rgba(255,215,0,0.7)" text-anchor="middle">VS</text>
+  <text x="196" y="424" font-family="${CARD_FONT_SERIF}" font-size="24" font-weight="700" fill="${model.left.picked ? "#FFFFFF" : "rgba(255,255,255,0.72)"}" text-anchor="middle">${escapeXml(truncate(model.left.name, 20))}</text>
+  <text x="1004" y="424" font-family="${CARD_FONT_SERIF}" font-size="24" font-weight="700" fill="${model.right.picked ? "#FFFFFF" : "rgba(255,255,255,0.72)"}" text-anchor="middle">${escapeXml(truncate(model.right.name, 20))}</text>
+  <text x="196" y="448" font-family="${CARD_FONT_SANS}" font-size="14" fill="rgba(255,255,255,0.42)" text-anchor="middle">${escapeXml(truncate(sideLines(model.left).role || sideCaption(model.left), 28))}</text>
+  <text x="1004" y="448" font-family="${CARD_FONT_SANS}" font-size="14" fill="rgba(255,255,255,0.42)" text-anchor="middle">${escapeXml(truncate(sideLines(model.right).role || sideCaption(model.right), 28))}</text>
+  <text x="196" y="468" font-family="${CARD_FONT_SANS}" font-size="13" fill="rgba(255,255,255,0.32)" text-anchor="middle">${escapeXml(truncate(sideLines(model.left).film, 28))}</text>
+  <text x="1004" y="468" font-family="${CARD_FONT_SANS}" font-size="13" fill="rgba(255,255,255,0.32)" text-anchor="middle">${escapeXml(truncate(sideLines(model.right).film, 28))}</text>
+  <text x="${width / 2}" y="494" font-family="${CARD_FONT_SANS}" font-size="26" font-weight="800" fill="${CARD_GOLD_LIGHT}" text-anchor="middle">${escapeXml(truncate(verdict, 34))}</text>
+  ${split}`,
+  )
 }
 
 function portraitLayout(
@@ -130,39 +153,44 @@ function portraitLayout(
   height: number,
   story: boolean,
 ): string {
-  const photoW = story ? 420 : 390
-  const photoH = story ? 560 : 500
-  const top = story ? 140 : 100
-  const verdict =
-    model.userPick === "left"
-      ? `Your pick: ${model.left.name}`
-      : model.userPick === "right"
-        ? `Your pick: ${model.right.name}`
-        : "Who wins?"
-  const splitY = height - (story ? 260 : 210)
+  const photoW = story ? 400 : 372
+  const photoH = story ? 520 : 468
+  const top = story ? 96 : 78
+  const verdict = verdictHeadline(model)
+  const nameY = top + photoH + 46
+  const roleY = nameY + 28
+  const verdictY = roleY + (story ? 140 : 128)
+  const splitY = verdictY + (story ? 112 : 100)
   const split =
     model.leftPct != null && model.rightPct != null
-      ? splitBar({ x: 88, y: splitY, width: width - 176, leftPct: model.leftPct, rightPct: model.rightPct })
-      : `<text x="${width / 2}" y="${splitY + 20}" font-family="${CARD_FONT_SANS}" font-size="20" fill="rgba(255,255,255,0.5)" text-anchor="middle">Make your pick on ActorRating Face-Off</text>`
+      ? splitBar({
+          x: 88,
+          y: splitY,
+          width: width - 176,
+          leftPct: model.leftPct,
+          rightPct: model.rightPct,
+          size: "lg",
+        })
+      : `<text x="${width / 2}" y="${splitY}" font-family="${CARD_FONT_SANS}" font-size="18" fill="rgba(255,255,255,0.4)" text-anchor="middle">actorrating.com/faceoff</text>`
 
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-  <rect width="100%" height="100%" fill="#070707"/>
-  <text x="56" y="64" font-family="${CARD_FONT_SANS}" font-size="18" font-weight="800" letter-spacing="3" fill="${CARD_GOLD}">ACTORRATING FACE-OFF</text>
-  ${portraitBlock({ x: 70, y: top, w: photoW, h: photoH, side: model.left, clipId: "fpl" })}
-  ${portraitBlock({ x: width - 70 - photoW, y: top, w: photoW, h: photoH, side: model.right, clipId: "fpr" })}
-  <circle cx="${width / 2}" cy="${top + photoH / 2}" r="42" fill="#070707" stroke="${CARD_GOLD}" stroke-width="2"/>
-  <text x="${width / 2}" y="${top + photoH / 2 + 8}" font-family="${CARD_FONT_SANS}" font-size="20" font-weight="800" fill="${CARD_GOLD}" text-anchor="middle">VS</text>
-  <text x="${70 + photoW / 2}" y="${top + photoH + 48}" font-family="${CARD_FONT_SERIF}" font-size="30" font-weight="700" fill="#FFFFFF" text-anchor="middle">${escapeXml(truncate(model.left.name, 20))}</text>
-  <text x="${width - 70 - photoW / 2}" y="${top + photoH + 48}" font-family="${CARD_FONT_SERIF}" font-size="30" font-weight="700" fill="#FFFFFF" text-anchor="middle">${escapeXml(truncate(model.right.name, 20))}</text>
-  <text x="${70 + photoW / 2}" y="${top + photoH + 80}" font-family="${CARD_FONT_SANS}" font-size="16" fill="${CARD_GOLD}" text-anchor="middle">${escapeXml(truncate(sideLines(model.left).role || sideCaption(model.left), 28))}</text>
-  <text x="${width - 70 - photoW / 2}" y="${top + photoH + 80}" font-family="${CARD_FONT_SANS}" font-size="16" fill="${CARD_GOLD}" text-anchor="middle">${escapeXml(truncate(sideLines(model.right).role || sideCaption(model.right), 28))}</text>
-  <text x="${70 + photoW / 2}" y="${top + photoH + 106}" font-family="${CARD_FONT_SANS}" font-size="16" fill="rgba(255,255,255,0.55)" text-anchor="middle">${escapeXml(truncate(sideLines(model.left).film, 28))}</text>
-  <text x="${width - 70 - photoW / 2}" y="${top + photoH + 106}" font-family="${CARD_FONT_SANS}" font-size="16" fill="rgba(255,255,255,0.55)" text-anchor="middle">${escapeXml(truncate(sideLines(model.right).film, 28))}</text>
-  <text x="${width / 2}" y="${top + photoH + 168}" font-family="${CARD_FONT_SANS}" font-size="28" font-weight="800" fill="${CARD_GOLD_LIGHT}" text-anchor="middle">${escapeXml(truncate(verdict, 34))}</text>
+  return canvas(
+    width,
+    height,
+    `<text x="48" y="48" font-family="${CARD_FONT_SANS}" font-size="13" font-weight="700" letter-spacing="2.8" fill="rgba(255,215,0,0.82)">ACTORRATING</text>
+  <text x="${width - 48}" y="48" font-family="${CARD_FONT_SANS}" font-size="13" font-weight="600" fill="rgba(255,255,255,0.38)" text-anchor="end">actorrating.com/faceoff</text>
+  ${portraitBlock({ x: 64, y: top, w: photoW, h: photoH, side: model.left, clipId: "fpl" })}
+  ${portraitBlock({ x: width - 64 - photoW, y: top, w: photoW, h: photoH, side: model.right, clipId: "fpr" })}
+  <text x="${width / 2}" y="${top + photoH / 2 + 8}" font-family="${CARD_FONT_SANS}" font-size="20" font-weight="800" letter-spacing="3" fill="rgba(255,215,0,0.7)" text-anchor="middle">VS</text>
+  <text x="${64 + photoW / 2}" y="${nameY}" font-family="${CARD_FONT_SERIF}" font-size="28" font-weight="700" fill="${model.left.picked ? "#FFFFFF" : "rgba(255,255,255,0.72)"}" text-anchor="middle">${escapeXml(truncate(model.left.name, 18))}</text>
+  <text x="${width - 64 - photoW / 2}" y="${nameY}" font-family="${CARD_FONT_SERIF}" font-size="28" font-weight="700" fill="${model.right.picked ? "#FFFFFF" : "rgba(255,255,255,0.72)"}" text-anchor="middle">${escapeXml(truncate(model.right.name, 18))}</text>
+  <text x="${64 + photoW / 2}" y="${roleY}" font-family="${CARD_FONT_SANS}" font-size="15" fill="rgba(255,255,255,0.42)" text-anchor="middle">${escapeXml(truncate(sideLines(model.left).role || sideCaption(model.left), 26))}</text>
+  <text x="${width - 64 - photoW / 2}" y="${roleY}" font-family="${CARD_FONT_SANS}" font-size="15" fill="rgba(255,255,255,0.42)" text-anchor="middle">${escapeXml(truncate(sideLines(model.right).role || sideCaption(model.right), 26))}</text>
+  <text x="${64 + photoW / 2}" y="${roleY + 22}" font-family="${CARD_FONT_SANS}" font-size="14" fill="rgba(255,255,255,0.32)" text-anchor="middle">${escapeXml(truncate(sideLines(model.left).film, 26))}</text>
+  <text x="${width - 64 - photoW / 2}" y="${roleY + 22}" font-family="${CARD_FONT_SANS}" font-size="14" fill="rgba(255,255,255,0.32)" text-anchor="middle">${escapeXml(truncate(sideLines(model.right).film, 26))}</text>
+  <text x="${width / 2}" y="${verdictY}" font-family="${CARD_FONT_SANS}" font-size="${story ? 48 : 42}" font-weight="800" fill="${CARD_GOLD_LIGHT}" text-anchor="middle">${escapeXml(truncate(verdict, 28))}</text>
   ${split}
-  <text x="${width / 2}" y="${height - 48}" font-family="${CARD_FONT_SANS}" font-size="18" fill="rgba(255,255,255,0.5)" text-anchor="middle">actorrating.com/faceoff</text>
-</svg>`
+  <text x="${width / 2}" y="${height - 40}" font-family="${CARD_FONT_SANS}" font-size="14" font-weight="600" fill="rgba(255,255,255,0.34)" text-anchor="middle">actorrating.com/faceoff</text>`,
+  )
 }
 
 export function buildFallbackFaceOffSvg(size: ShareCardSize = "og"): string {

@@ -4,6 +4,7 @@ export type DebateHook = {
   delta10: number
   pill: string
   phrase: string
+  verdict: string
   direction: "higher" | "lower" | "even"
 }
 
@@ -28,6 +29,7 @@ export function buildDebateHook(
       delta10,
       pill: "Even with Community",
       phrase: "Matched the community",
+      verdict: "EVEN WITH COMMUNITY",
       direction: "even",
     }
   }
@@ -37,6 +39,7 @@ export function buildDebateHook(
       delta10,
       pill: signed,
       phrase: "Higher than Community",
+      verdict: `${delta10 > 0 ? "+" : ""}${delta10.toFixed(1)} ABOVE COMMUNITY`,
       direction: "higher",
     }
   }
@@ -44,6 +47,7 @@ export function buildDebateHook(
     delta10,
     pill: signed,
     phrase: "Lower than Community",
+    verdict: `${delta10.toFixed(1)} BELOW COMMUNITY`,
     direction: "lower",
   }
 }

@@ -14,6 +14,7 @@ describe("buildDebateHook", () => {
       delta10: 1.2,
       pill: "+1.2 vs Community",
       phrase: "Higher than Community",
+      verdict: "+1.2 ABOVE COMMUNITY",
       direction: "higher",
     })
   })
@@ -22,6 +23,7 @@ describe("buildDebateHook", () => {
     expect(buildDebateHook(6.1, 7.5, 8)).toMatchObject({
       pill: "-1.4 vs Community",
       phrase: "Lower than Community",
+      verdict: "-1.4 BELOW COMMUNITY",
       direction: "lower",
     })
   })
