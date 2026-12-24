@@ -28,6 +28,10 @@ jest.mock("@/lib/prisma", () => ({
   },
 }))
 
+jest.mock("@/lib/faceoff/portraits", () => ({
+  hydrateFaceOffImages: jest.fn(async () => undefined),
+}))
+
 import { getShare } from "@/lib/faceoff/share"
 import { prisma } from "@/lib/prisma"
 import { GET } from "./route"
@@ -35,11 +39,15 @@ import { isPngBuffer } from "@/lib/share/svgToPng"
 
 const getShareMock = getShare as jest.MockedFunction<typeof getShare>
 const voteFindMany = prisma.faceOffVote.findMany as jest.Mock
+const entityFindMany = prisma.faceOffEntity.findMany as jest.Mock
 
 describe("GET /api/og/faceoff", () => {
   beforeEach(() => {
     getShareMock.mockReset()
     voteFindMany.mockReset()
+    entityFindMany.mockReset()
+    entityFindMany.mockResolvedValue([])
+    voteFindMany.mockResolvedValue([])
   })
 
   it("returns a PNG verdict card for a shared matchup", async () => {
@@ -86,5 +94,39 @@ describe("GET /api/og/faceoff", () => {
     const buf = Buffer.from(await res.arrayBuffer())
     expect(isPngBuffer(buf)).toBe(true)
     expect(buf.length).toBeGreaterThan(100)
+  })
+
+  it("returns OG and story PNGs for leftId/rightId fallbacks", async () => {
+    entityFindMany.mockResolvedValue([
+      {
+        id: "left-actor",
+        entityType: "ACTOR",
+        displayName: "Helena Bonham Carter",
+        imageUrl: null,
+        subtitle: "Known for Fight Club",
+        metadata: { href: "/actors/helena-bonham-carter" },
+      },
+      {
+        id: "right-actor",
+        entityType: "ACTOR",
+        displayName: "Daniel Day-Lewis",
+        imageUrl: null,
+        subtitle: "Known for There Will Be Blood",
+        metadata: { href: "/actors/daniel-day-lewis" },
+      },
+    ])
+
+    for (const size of ["og", "story"] as const) {
+      const res = await GET(
+        new NextRequest(
+          `http://localhost:3000/api/og/faceoff?leftId=left-actor&rightId=right-actor&size=${size}`,
+          { headers: { "user-agent": "Mozilla/5.0" } },
+        ),
+      )
+      expect(res.status).toBe(200)
+      expect(res.headers.get("content-type")).toBe("image/png")
+      const buf = Buffer.from(await res.arrayBuffer())
+      expect(isPngBuffer(buf)).toBe(true)
+    }
   })
 })

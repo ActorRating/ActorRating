@@ -4,7 +4,7 @@
 
 import { isAllowedShareImageUrl } from "@/lib/share/allowedImage"
 import { buildDebateHook } from "@/lib/share/debateHook"
-import { buildFaceOffCardSvg } from "@/lib/share/faceoffCardSvg"
+import { buildFaceOffCardSvg, buildFallbackFaceOffSvg, faceOffSideLines } from "@/lib/share/faceoffCardSvg"
 import { buildScorecardSvg, criteriaFromTens } from "@/lib/share/scorecardSvg"
 import { isPngBuffer, svgToPng } from "@/lib/share/svgToPng"
 import { faceoffCardImageUrl, scorecardImageUrl } from "@/lib/share/cardUrls"
@@ -138,6 +138,94 @@ describe("face-off SVG + PNG", () => {
     expect(svg).toContain("Cillian Murphy wins")
     const png = svgToPng(svg, 1200)
     expect(isPngBuffer(png)).toBe(true)
+  })
+
+  it("omits duplicate generic Face-Off subtitles when role and film are missing", () => {
+    const fallbackOg = buildFallbackFaceOffSvg("og")
+    const fallbackStory = buildFallbackFaceOffSvg("story")
+    expect(fallbackOg).not.toMatch(/>Face-Off</)
+    expect(fallbackStory).not.toMatch(/>Face-Off</)
+    expect(faceOffSideLines({
+      name: "Helena Bonham Carter",
+      roleName: null,
+      filmTitle: null,
+      year: null,
+      subtitle: "Face-Off",
+      portraitDataUrl: null,
+      picked: false,
+    })).toEqual({ primary: "", secondary: "" })
+  })
+
+  it("uses role and film lines once each and skips identical captions", () => {
+    expect(faceOffSideLines({
+      name: "Helena Bonham Carter",
+      roleName: "Marla Singer",
+      filmTitle: "Fight Club",
+      year: 1999,
+      portraitDataUrl: null,
+      picked: false,
+    })).toEqual({ primary: "as Marla Singer", secondary: "Fight Club (1999)" })
+
+    expect(faceOffSideLines({
+      name: "Helena Bonham Carter",
+      roleName: "Fight Club",
+      filmTitle: "Fight Club",
+      year: null,
+      portraitDataUrl: null,
+      picked: false,
+    })).toEqual({ primary: "as Fight Club", secondary: "" })
+  })
+
+  it("renders long actor names in full on OG and story cards", () => {
+    const model = {
+      left: {
+        name: "Helena Bonham Carter",
+        roleName: "Marla Singer",
+        filmTitle: "Fight Club",
+        year: 1999,
+        portraitDataUrl: null,
+        picked: true,
+      },
+      right: {
+        name: "Daniel Day-Lewis",
+        roleName: "Daniel Plainview",
+        filmTitle: "There Will Be Blood",
+        year: 2007,
+        portraitDataUrl: null,
+        picked: false,
+      },
+      userPick: "left" as const,
+      leftPct: 58,
+      rightPct: 42,
+      voteCount: 12,
+      mode: "performance" as const,
+    }
+    for (const size of ["og", "story"] as const) {
+      const svg = buildFaceOffCardSvg(model, size)
+      const text = svg.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")
+      expect(text).toContain("Helena Bonham Carter")
+      expect(text).toContain("Daniel Day-Lewis")
+      expect(svg).not.toContain("Helena Bonham Car…")
+      expect(svg).not.toContain("Daniel Day-Lew…")
+      expect(svg).not.toMatch(/>Face-Off</)
+    }
+
+    const downey = buildFaceOffCardSvg(
+      {
+        ...model,
+        right: {
+          name: "Robert Downey Jr.",
+          roleName: "Tony Stark",
+          filmTitle: "Iron Man 3",
+          year: 2013,
+          portraitDataUrl: null,
+          picked: false,
+        },
+      },
+      "story",
+    )
+    expect(downey.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).toContain("Robert Downey Jr.")
+    expect(downey).not.toContain("Robert Downey…")
   })
 })
 

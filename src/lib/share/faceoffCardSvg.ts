@@ -8,6 +8,7 @@ import {
   CARD_GOLD,
   CARD_GOLD_LIGHT,
   escapeXml,
+  fitWrappedLabel,
   initialsFromName,
   truncate,
 } from "@/lib/share/cardXml"
@@ -18,6 +19,7 @@ export type FaceOffCardSide = {
   roleName: string | null
   filmTitle: string | null
   year: number | null
+  subtitle?: string | null
   portraitDataUrl: string | null
   picked: boolean
 }
@@ -32,21 +34,68 @@ export type FaceOffCardModel = {
   mode: "actor" | "performance"
 }
 
-function sideCaption(side: FaceOffCardSide): string {
-  if (side.filmTitle) {
-    const year = side.year ? ` (${side.year})` : ""
-    const role = side.roleName ? `as ${side.roleName} · ` : ""
-    return `${role}${side.filmTitle}${year}`
-  }
-  return side.roleName ? side.roleName : "Face-Off"
+const GENERIC_FACEOFF = /^face[\s-]?off$/i
+
+function cleanText(value: string | null | undefined): string {
+  return (value ?? "").trim()
 }
 
-function sideLines(side: FaceOffCardSide): { role: string; film: string } {
-  const year = side.year ? ` (${side.year})` : ""
-  return {
-    role: side.roleName ? `as ${side.roleName}` : "",
-    film: side.filmTitle ? `${side.filmTitle}${year}` : sideCaption(side),
+function isGenericPlaceholder(value: string): boolean {
+  const normalized = value.trim()
+  return !normalized || GENERIC_FACEOFF.test(normalized) || /^actor$/i.test(normalized)
+}
+
+function normalizeLine(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/^as\s+/, "")
+    .replace(/\s*\(\d{4}\)\s*$/, "")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
+function filmLine(side: FaceOffCardSide): string {
+  const title = cleanText(side.filmTitle)
+  if (!title || isGenericPlaceholder(title)) return ""
+  return side.year ? `${title} (${side.year})` : title
+}
+
+function roleLine(side: FaceOffCardSide): string {
+  const role = cleanText(side.roleName)
+  if (!role || isGenericPlaceholder(role)) return ""
+  return `as ${role}`
+}
+
+function subtitleLine(side: FaceOffCardSide): string {
+  const subtitle = cleanText(side.subtitle)
+  if (!subtitle || isGenericPlaceholder(subtitle)) return ""
+  return subtitle
+}
+
+/** Role / film lines under an actor name. Never repeats a generic Face-Off placeholder. */
+export function faceOffSideLines(side: FaceOffCardSide): { primary: string; secondary: string } {
+  const role = roleLine(side)
+  const film = filmLine(side)
+  const subtitle = subtitleLine(side)
+
+  let primary = role
+  let secondary = film
+
+  if (!primary && !secondary) {
+    primary = subtitle
+  } else if (!primary && film) {
+    primary = film
+    secondary = ""
+  } else if (primary && !secondary && subtitle && normalizeLine(subtitle) !== normalizeLine(primary)) {
+    secondary = subtitle
   }
+
+  if (primary && secondary && normalizeLine(primary) === normalizeLine(secondary)) {
+    secondary = ""
+  }
+  if (isGenericPlaceholder(primary)) primary = ""
+  if (isGenericPlaceholder(secondary)) secondary = ""
+  return { primary, secondary }
 }
 
 function portraitBlock(opts: {
@@ -115,6 +164,33 @@ function canvas(width: number, height: number, inner: string): string {
 </svg>`
 }
 
+function wrappedText(opts: {
+  x: number
+  y: number
+  lines: string[]
+  fontSize: number
+  fontFamily: string
+  fontWeight?: string
+  fill: string
+  lineHeight: number
+}): string {
+  return opts.lines
+    .map((line, index) => {
+      const weight = opts.fontWeight ? ` font-weight="${opts.fontWeight}"` : ""
+      return `<text x="${opts.x}" y="${opts.y + index * opts.lineHeight}" font-family="${opts.fontFamily}" font-size="${opts.fontSize}"${weight} fill="${opts.fill}" text-anchor="middle">${escapeXml(line)}</text>`
+    })
+    .join("\n  ")
+}
+
+function fittedName(name: string, maxWidth: number, baseSize: number, minSize: number) {
+  return fitWrappedLabel(name, { maxWidth, baseSize, minSize, maxLines: 2 })
+}
+
+function captionLines(text: string, maxWidth: number, fontSize: number): string[] {
+  if (!text) return []
+  return fitWrappedLabel(text, { maxWidth, baseSize: fontSize, minSize: Math.max(11, fontSize - 2), maxLines: 2 }).lines
+}
+
 export function buildFaceOffCardSvg(model: FaceOffCardModel, size: ShareCardSize = "og"): string {
   const { width, height } = shareCardDimensions(size === "square" || size === "feed" ? "portrait" : size)
   if (size === "og") return landscape(model, 1200, 630)
@@ -123,26 +199,47 @@ export function buildFaceOffCardSvg(model: FaceOffCardModel, size: ShareCardSize
 
 function landscape(model: FaceOffCardModel, width: number, height: number): string {
   const verdict = verdictHeadline(model)
+  const photoY = 68
+  const photoH = 292
+  const nameWidth = 268
+  const leftName = fittedName(model.left.name, nameWidth, 24, 18)
+  const rightName = fittedName(model.right.name, nameWidth, 24, 18)
+  const nameLines = Math.max(leftName.lines.length, rightName.lines.length, 1)
+  const nameLineHeight = Math.round(Math.max(leftName.fontSize, rightName.fontSize) * 1.12)
+  const nameY = photoY + photoH + 32
+  const captionY = nameY + nameLines * nameLineHeight + 4
+  const leftLines = faceOffSideLines(model.left)
+  const rightLines = faceOffSideLines(model.right)
+  const leftPrimary = captionLines(leftLines.primary, nameWidth, 14)
+  const rightPrimary = captionLines(rightLines.primary, nameWidth, 14)
+  const leftSecondary = captionLines(leftLines.secondary, nameWidth, 13)
+  const rightSecondary = captionLines(rightLines.secondary, nameWidth, 13)
+  const primaryCount = Math.max(leftPrimary.length, rightPrimary.length)
+  const secondaryY = captionY + Math.max(primaryCount, 0) * 16
+  const secondaryCount = Math.max(leftSecondary.length, rightSecondary.length)
+  const captionBottom = secondaryCount > 0 ? secondaryY + (secondaryCount - 1) * 15 : primaryCount > 0 ? captionY + (primaryCount - 1) * 16 : nameY + (nameLines - 1) * nameLineHeight
+  const verdictY = captionBottom + 32
+  const splitY = verdictY + 22
   const split =
     model.leftPct != null && model.rightPct != null
-      ? splitBar({ x: 280, y: 536, width: 640, leftPct: model.leftPct, rightPct: model.rightPct, size: "md" })
-      : `<text x="${width / 2}" y="572" font-family="${CARD_FONT_SANS}" font-size="16" fill="rgba(255,255,255,0.4)" text-anchor="middle">actorrating.com/faceoff</text>`
+      ? splitBar({ x: 280, y: splitY, width: 640, leftPct: model.leftPct, rightPct: model.rightPct, size: "md" })
+      : `<text x="${width / 2}" y="${Math.min(height - 28, splitY + 18)}" font-family="${CARD_FONT_SANS}" font-size="16" fill="rgba(255,255,255,0.4)" text-anchor="middle">actorrating.com/faceoff</text>`
 
   return canvas(
     width,
     height,
     `<text x="48" y="46" font-family="${CARD_FONT_SANS}" font-size="13" font-weight="700" letter-spacing="2.8" fill="rgba(255,215,0,0.82)">ACTORRATING</text>
   <text x="${width - 48}" y="46" font-family="${CARD_FONT_SANS}" font-size="13" font-weight="600" fill="rgba(255,255,255,0.38)" text-anchor="end">actorrating.com/faceoff</text>
-  ${portraitBlock({ x: 72, y: 78, w: 248, h: 312, side: model.left, clipId: "fl" })}
-  ${portraitBlock({ x: 880, y: 78, w: 248, h: 312, side: model.right, clipId: "fr" })}
-  <text x="${width / 2}" y="248" font-family="${CARD_FONT_SANS}" font-size="22" font-weight="800" letter-spacing="3" fill="rgba(255,215,0,0.7)" text-anchor="middle">VS</text>
-  <text x="196" y="424" font-family="${CARD_FONT_SERIF}" font-size="24" font-weight="700" fill="${model.left.picked ? "#FFFFFF" : "rgba(255,255,255,0.72)"}" text-anchor="middle">${escapeXml(truncate(model.left.name, 20))}</text>
-  <text x="1004" y="424" font-family="${CARD_FONT_SERIF}" font-size="24" font-weight="700" fill="${model.right.picked ? "#FFFFFF" : "rgba(255,255,255,0.72)"}" text-anchor="middle">${escapeXml(truncate(model.right.name, 20))}</text>
-  <text x="196" y="448" font-family="${CARD_FONT_SANS}" font-size="14" fill="rgba(255,255,255,0.42)" text-anchor="middle">${escapeXml(truncate(sideLines(model.left).role || sideCaption(model.left), 28))}</text>
-  <text x="1004" y="448" font-family="${CARD_FONT_SANS}" font-size="14" fill="rgba(255,255,255,0.42)" text-anchor="middle">${escapeXml(truncate(sideLines(model.right).role || sideCaption(model.right), 28))}</text>
-  <text x="196" y="468" font-family="${CARD_FONT_SANS}" font-size="13" fill="rgba(255,255,255,0.32)" text-anchor="middle">${escapeXml(truncate(sideLines(model.left).film, 28))}</text>
-  <text x="1004" y="468" font-family="${CARD_FONT_SANS}" font-size="13" fill="rgba(255,255,255,0.32)" text-anchor="middle">${escapeXml(truncate(sideLines(model.right).film, 28))}</text>
-  <text x="${width / 2}" y="494" font-family="${CARD_FONT_SANS}" font-size="26" font-weight="800" fill="${CARD_GOLD_LIGHT}" text-anchor="middle">${escapeXml(truncate(verdict, 34))}</text>
+  ${portraitBlock({ x: 72, y: photoY, w: 248, h: photoH, side: model.left, clipId: "fl" })}
+  ${portraitBlock({ x: 880, y: photoY, w: 248, h: photoH, side: model.right, clipId: "fr" })}
+  <text x="${width / 2}" y="${photoY + photoH / 2 + 8}" font-family="${CARD_FONT_SANS}" font-size="22" font-weight="800" letter-spacing="3" fill="rgba(255,215,0,0.7)" text-anchor="middle">VS</text>
+  ${wrappedText({ x: 196, y: nameY, lines: leftName.lines, fontSize: leftName.fontSize, fontFamily: CARD_FONT_SERIF, fontWeight: "700", fill: model.left.picked ? "#FFFFFF" : "rgba(255,255,255,0.72)", lineHeight: nameLineHeight })}
+  ${wrappedText({ x: 1004, y: nameY, lines: rightName.lines, fontSize: rightName.fontSize, fontFamily: CARD_FONT_SERIF, fontWeight: "700", fill: model.right.picked ? "#FFFFFF" : "rgba(255,255,255,0.72)", lineHeight: nameLineHeight })}
+  ${leftPrimary.length ? wrappedText({ x: 196, y: captionY, lines: leftPrimary, fontSize: 14, fontFamily: CARD_FONT_SANS, fill: "rgba(255,255,255,0.42)", lineHeight: 16 }) : ""}
+  ${rightPrimary.length ? wrappedText({ x: 1004, y: captionY, lines: rightPrimary, fontSize: 14, fontFamily: CARD_FONT_SANS, fill: "rgba(255,255,255,0.42)", lineHeight: 16 }) : ""}
+  ${leftSecondary.length ? wrappedText({ x: 196, y: secondaryY, lines: leftSecondary, fontSize: 13, fontFamily: CARD_FONT_SANS, fill: "rgba(255,255,255,0.32)", lineHeight: 15 }) : ""}
+  ${rightSecondary.length ? wrappedText({ x: 1004, y: secondaryY, lines: rightSecondary, fontSize: 13, fontFamily: CARD_FONT_SANS, fill: "rgba(255,255,255,0.32)", lineHeight: 15 }) : ""}
+  <text x="${width / 2}" y="${verdictY}" font-family="${CARD_FONT_SANS}" font-size="26" font-weight="800" fill="${CARD_GOLD_LIGHT}" text-anchor="middle">${escapeXml(truncate(verdict, 42))}</text>
   ${split}`,
   )
 }
@@ -157,9 +254,25 @@ function portraitLayout(
   const photoH = story ? 520 : 468
   const top = story ? 96 : 78
   const verdict = verdictHeadline(model)
-  const nameY = top + photoH + 46
-  const roleY = nameY + 28
-  const verdictY = roleY + (story ? 140 : 128)
+  const nameWidth = photoW + 36
+  const baseNameSize = story ? 30 : 28
+  const leftName = fittedName(model.left.name, nameWidth, baseNameSize, 20)
+  const rightName = fittedName(model.right.name, nameWidth, baseNameSize, 20)
+  const nameLines = Math.max(leftName.lines.length, rightName.lines.length, 1)
+  const nameSize = Math.min(leftName.fontSize, rightName.fontSize)
+  const nameLineHeight = Math.round(nameSize * 1.14)
+  const nameY = top + photoH + 48
+  const captionY = nameY + nameLines * nameLineHeight + 8
+  const leftLines = faceOffSideLines(model.left)
+  const rightLines = faceOffSideLines(model.right)
+  const leftPrimary = captionLines(leftLines.primary, nameWidth, 15)
+  const rightPrimary = captionLines(rightLines.primary, nameWidth, 15)
+  const leftSecondary = captionLines(leftLines.secondary, nameWidth, 14)
+  const rightSecondary = captionLines(rightLines.secondary, nameWidth, 14)
+  const primaryCount = Math.max(leftPrimary.length, rightPrimary.length)
+  const secondaryY = captionY + primaryCount * 20
+  const secondaryCount = Math.max(leftSecondary.length, rightSecondary.length)
+  const verdictY = secondaryY + secondaryCount * 18 + (story ? 88 : 76)
   const splitY = verdictY + (story ? 112 : 100)
   const split =
     model.leftPct != null && model.rightPct != null
@@ -172,6 +285,12 @@ function portraitLayout(
           size: "lg",
         })
       : `<text x="${width / 2}" y="${splitY}" font-family="${CARD_FONT_SANS}" font-size="18" fill="rgba(255,255,255,0.4)" text-anchor="middle">actorrating.com/faceoff</text>`
+  const verdictFit = fitWrappedLabel(verdict, {
+    maxWidth: width - 120,
+    baseSize: story ? 48 : 42,
+    minSize: story ? 32 : 28,
+    maxLines: 2,
+  })
 
   return canvas(
     width,
@@ -181,13 +300,13 @@ function portraitLayout(
   ${portraitBlock({ x: 64, y: top, w: photoW, h: photoH, side: model.left, clipId: "fpl" })}
   ${portraitBlock({ x: width - 64 - photoW, y: top, w: photoW, h: photoH, side: model.right, clipId: "fpr" })}
   <text x="${width / 2}" y="${top + photoH / 2 + 8}" font-family="${CARD_FONT_SANS}" font-size="20" font-weight="800" letter-spacing="3" fill="rgba(255,215,0,0.7)" text-anchor="middle">VS</text>
-  <text x="${64 + photoW / 2}" y="${nameY}" font-family="${CARD_FONT_SERIF}" font-size="28" font-weight="700" fill="${model.left.picked ? "#FFFFFF" : "rgba(255,255,255,0.72)"}" text-anchor="middle">${escapeXml(truncate(model.left.name, 18))}</text>
-  <text x="${width - 64 - photoW / 2}" y="${nameY}" font-family="${CARD_FONT_SERIF}" font-size="28" font-weight="700" fill="${model.right.picked ? "#FFFFFF" : "rgba(255,255,255,0.72)"}" text-anchor="middle">${escapeXml(truncate(model.right.name, 18))}</text>
-  <text x="${64 + photoW / 2}" y="${roleY}" font-family="${CARD_FONT_SANS}" font-size="15" fill="rgba(255,255,255,0.42)" text-anchor="middle">${escapeXml(truncate(sideLines(model.left).role || sideCaption(model.left), 26))}</text>
-  <text x="${width - 64 - photoW / 2}" y="${roleY}" font-family="${CARD_FONT_SANS}" font-size="15" fill="rgba(255,255,255,0.42)" text-anchor="middle">${escapeXml(truncate(sideLines(model.right).role || sideCaption(model.right), 26))}</text>
-  <text x="${64 + photoW / 2}" y="${roleY + 22}" font-family="${CARD_FONT_SANS}" font-size="14" fill="rgba(255,255,255,0.32)" text-anchor="middle">${escapeXml(truncate(sideLines(model.left).film, 26))}</text>
-  <text x="${width - 64 - photoW / 2}" y="${roleY + 22}" font-family="${CARD_FONT_SANS}" font-size="14" fill="rgba(255,255,255,0.32)" text-anchor="middle">${escapeXml(truncate(sideLines(model.right).film, 26))}</text>
-  <text x="${width / 2}" y="${verdictY}" font-family="${CARD_FONT_SANS}" font-size="${story ? 48 : 42}" font-weight="800" fill="${CARD_GOLD_LIGHT}" text-anchor="middle">${escapeXml(truncate(verdict, 28))}</text>
+  ${wrappedText({ x: 64 + photoW / 2, y: nameY, lines: leftName.lines, fontSize: leftName.fontSize, fontFamily: CARD_FONT_SERIF, fontWeight: "700", fill: model.left.picked ? "#FFFFFF" : "rgba(255,255,255,0.72)", lineHeight: nameLineHeight })}
+  ${wrappedText({ x: width - 64 - photoW / 2, y: nameY, lines: rightName.lines, fontSize: rightName.fontSize, fontFamily: CARD_FONT_SERIF, fontWeight: "700", fill: model.right.picked ? "#FFFFFF" : "rgba(255,255,255,0.72)", lineHeight: nameLineHeight })}
+  ${leftPrimary.length ? wrappedText({ x: 64 + photoW / 2, y: captionY, lines: leftPrimary, fontSize: 15, fontFamily: CARD_FONT_SANS, fill: "rgba(255,255,255,0.42)", lineHeight: 20 }) : ""}
+  ${rightPrimary.length ? wrappedText({ x: width - 64 - photoW / 2, y: captionY, lines: rightPrimary, fontSize: 15, fontFamily: CARD_FONT_SANS, fill: "rgba(255,255,255,0.42)", lineHeight: 20 }) : ""}
+  ${leftSecondary.length ? wrappedText({ x: 64 + photoW / 2, y: secondaryY, lines: leftSecondary, fontSize: 14, fontFamily: CARD_FONT_SANS, fill: "rgba(255,255,255,0.32)", lineHeight: 18 }) : ""}
+  ${rightSecondary.length ? wrappedText({ x: width - 64 - photoW / 2, y: secondaryY, lines: rightSecondary, fontSize: 14, fontFamily: CARD_FONT_SANS, fill: "rgba(255,255,255,0.32)", lineHeight: 18 }) : ""}
+  ${wrappedText({ x: width / 2, y: verdictY, lines: verdictFit.lines, fontSize: verdictFit.fontSize, fontFamily: CARD_FONT_SANS, fontWeight: "800", fill: CARD_GOLD_LIGHT, lineHeight: Math.round(verdictFit.fontSize * 1.12) })}
   ${split}
   <text x="${width / 2}" y="${height - 40}" font-family="${CARD_FONT_SANS}" font-size="14" font-weight="600" fill="rgba(255,255,255,0.34)" text-anchor="middle">actorrating.com/faceoff</text>`,
   )
@@ -201,6 +320,7 @@ export function buildFallbackFaceOffSvg(size: ShareCardSize = "og"): string {
         roleName: null,
         filmTitle: null,
         year: null,
+        subtitle: null,
         portraitDataUrl: null,
         picked: false,
       },
@@ -209,6 +329,7 @@ export function buildFallbackFaceOffSvg(size: ShareCardSize = "og"): string {
         roleName: null,
         filmTitle: null,
         year: null,
+        subtitle: null,
         portraitDataUrl: null,
         picked: false,
       },
