@@ -5,7 +5,7 @@ import { isRatePageIndexable } from "@/lib/seo/indexable"
 import { measureRatePageEditorialTextChars } from "@/lib/rate-page-seo"
 import { pickCanonicalPerformanceSeoMeta } from "@/lib/rate-page-canonical-perf"
 import { getCommunityStatsForPair } from "@/lib/ratings/community-stats"
-import { siteOgImageMeta } from "@/lib/seo/og-site-url"
+import { scorecardOgImageMeta } from "@/lib/share/cardUrls"
 import { getNomineeAllowlistEntry } from "@/lib/awards/nominee-allowlist"
 
 const movieSelect = {
@@ -113,8 +113,7 @@ export function buildRatePageMetadata(source: RatePageMetadataSource): Metadata 
   const canonMovieSeg = source.movie.slug ?? source.movie.id
   const canonActorSeg = source.actor.slug ?? source.actor.id
   const canonical = `${baseUrl}/rate/${canonMovieSeg}/${canonActorSeg}`
-  const ogImage = siteOgImageMeta(
-    "rate",
+  const ogImage = scorecardOgImageMeta(
     { movie: canonMovieSeg, actor: canonActorSeg },
     `Rate ${source.actor.name} in ${source.movie.title}`,
   )

@@ -5,6 +5,8 @@ import { FixedFillImage } from "@/components/media/FixedFillImage"
 import { DISPLAY } from "@/components/faceoff/states"
 import type { FaceOffChoiceSummary, FaceOffRankSnippet } from "@/lib/faceoff/types"
 import { trackFaceOff } from "@/lib/analytics"
+import { ShareSaveCard } from "@/components/share/ShareSaveCard"
+import { faceoffCardImagePath } from "@/lib/share/cardUrls"
 
 const GOLD = "linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)"
 
@@ -53,6 +55,25 @@ export function ResultsReveal({
       >
         Keep playing
       </button>
+
+      {ordered[0] ? (
+        <div className="mt-5">
+          <ShareSaveCard
+            pngUrl={faceoffCardImagePath({
+              leftId: ordered[0].winner.id,
+              rightId: ordered[0].loser.id,
+              pick: "left",
+              size: "portrait",
+            })}
+            filename="faceoff-verdict.png"
+            pageUrl={typeof window !== "undefined" ? `${window.location.origin}/faceoff` : "/faceoff"}
+            title={`${ordered[0].winner.name} vs ${ordered[0].loser.name}`}
+            text={`I picked ${ordered[0].winner.name} over ${ordered[0].loser.name} on ActorRating Face-Off.`}
+            preview
+            analytics={{ kind: "faceoff", mode: ordered[0].winner.type }}
+          />
+        </div>
+      ) : null}
 
       <ol className="mt-5 space-y-2">
         {ordered.map((choice, index) => (

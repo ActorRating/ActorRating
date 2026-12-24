@@ -20,6 +20,8 @@ import { useGuestRatings } from '@/hooks/useGuestRatings'
 import { usePendingRatingRestore } from '@/hooks/usePendingRatingRestore'
 import { trackPerformanceViewed } from '@/lib/analytics'
 import type { CommunityStatsResult } from '@/lib/ratings/community-stats'
+import { ShareSaveCard } from '@/components/share/ShareSaveCard'
+import { scorecardDownloadName, scorecardImagePath } from '@/lib/share/cardUrls'
 
 type RatePageClientProps = {
   initialMovie?: Movie | null
@@ -514,6 +516,24 @@ export default function RatePageClient({
         movieYear={movie.year}
         isLoggedIn={!!user}
       />
+      {!ratingSubmitted && actor.slug && movie.slug ? (
+        <div className="mx-auto w-full max-w-md px-4 pb-4 pt-16 sm:pt-20">
+          <ShareSaveCard
+            pngUrl={scorecardImagePath({ movie: movie.slug, actor: actor.slug, size: "portrait" })}
+            filename={scorecardDownloadName(actor.slug, movie.slug)}
+            pageUrl={typeof window !== "undefined" ? window.location.href : `/rate/${movie.slug}/${actor.slug}`}
+            title={`${actor.name} in ${movie.title}`}
+            text={`Rate ${actor.name}'s performance in ${movie.title} on ActorRating.`}
+            analytics={{
+              kind: "rating",
+              share_url_kind: "rate_slug",
+              actor_slug: actor.slug,
+              movie_slug: movie.slug,
+              surface: "other",
+            }}
+          />
+        </div>
+      ) : null}
       <RateFormErrorBoundary>
         <PerformanceRatingClientWrapper
           performance={{

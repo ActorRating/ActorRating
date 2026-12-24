@@ -19,7 +19,17 @@ const nextConfig = {
   // Required for Docker / Coolify: produce `.next/standalone` and run `node server.js`
   // there instead of `next start`, so the same traced server handles cookies and auth.
   output: 'standalone',
+  serverExternalPackages: ['@resvg/resvg-js'],
   outputFileTracingRoot: __dirname,
+  outputFileTracingIncludes: {
+    '/lists': ['./content/lists/**/*'],
+    '/lists/[slug]': ['./content/lists/**/*'],
+    '/api/agent-markdown': ['./content/lists/**/*'],
+    '/api/og/scorecard': ['./public/fonts/**/*'],
+    '/api/og/faceoff': ['./public/fonts/**/*'],
+    '/api/og': ['./public/fonts/**/*'],
+    '/api/og/site': ['./public/fonts/**/*'],
+  },
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production' ? {
       exclude: ['error', 'warn'],
@@ -34,13 +44,6 @@ const nextConfig = {
     webpackMemoryOptimizations: true,
     // Serialise static generation workers — parallel page-data collection OOMs the VPS.
     cpus: 1,
-    // Ensure listicle markdown is traced into the standalone output
-    // (HTML list pages + Accept: text/markdown agent route).
-    outputFileTracingIncludes: {
-      '/lists': ['./content/lists/**/*'],
-      '/lists/[slug]': ['./content/lists/**/*'],
-      '/api/agent-markdown': ['./content/lists/**/*'],
-    },
   },
   // Next.js 15.4.8 reads this only at the top level. Under `experimental` it
   // is ignored, and the built-in pattern does not include Googlebot, so async

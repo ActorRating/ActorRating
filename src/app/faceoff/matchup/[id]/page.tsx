@@ -1,8 +1,9 @@
-import { DEFAULT_OG_IMAGE_URL } from "@/lib/seo/social"
+import { TWITTER_CREATOR } from "@/lib/seo/social"
 import type { Metadata } from "next"
 import { FaceOffExperience } from "@/components/faceoff/FaceOffExperience"
 import { isFaceOffEnabled } from "@/lib/faceoff/constants"
 import { getShare } from "@/lib/faceoff/share"
+import { faceoffOgImageMeta } from "@/lib/share/cardUrls"
 
 export const dynamic = "force-dynamic"
 
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const canonical = `https://actorrating.com/faceoff/matchup/${id}`
   let title = "Face-Off matchup"
   let description = "Which performance wins? Make your pick on ActorRating."
-  let image: string = DEFAULT_OG_IMAGE_URL
+  const image = faceoffOgImageMeta(id, title)
   try {
     const share = await getShare(id)
     if (share) {
@@ -23,10 +24,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       description = share.mode === "performance"
         ? `Which performance wins: ${share.left.name}${share.left.filmTitle ? ` in ${share.left.filmTitle}` : ""} or ${share.right.name}${share.right.filmTitle ? ` in ${share.right.filmTitle}` : ""}?`
         : `Who wins: ${share.left.name} or ${share.right.name}?`
-      if (share.left.imageUrl?.startsWith("https://")) image = share.left.imageUrl
+      image.alt = title
     }
   } catch {
-    /* Metadata falls back to the site image. */
+    /* Metadata still points at the branded Face-Off PNG. */
   }
   return {
     title,
@@ -36,7 +37,14 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       title,
       description,
       url: canonical,
-      images: [{ url: image, alt: title }],
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      creator: TWITTER_CREATOR,
+      title,
+      description,
+      images: [image.url],
     },
   }
 }

@@ -615,7 +615,14 @@ export function FaceOffExperience({
                 >
                   Skip
                 </button>
-                <ShareButton leftId={matchup.left.id} rightId={matchup.right.id} disabled={status !== "ready"} />
+                <ShareButton
+                  leftId={matchup.left.id}
+                  rightId={matchup.right.id}
+                  disabled={status !== "ready"}
+                  shareId={shareId}
+                  pick={picked}
+                  mode={matchup.mode}
+                />
                 <Link
                   href="/faceoff/leaderboard"
                   className="flex min-h-11 items-center justify-center rounded-md border border-white/10 bg-white/[0.03] text-xs font-semibold text-zinc-300 hover:border-[#FFD700]/40 hover:text-[#FFD700] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFD700]"

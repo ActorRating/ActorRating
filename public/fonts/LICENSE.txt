@@ -1,0 +1,6 @@
+Liberation Fonts
+Copyright (c) 2012 Red Hat, Inc.
+
+Licensed under the SIL Open Font License, Version 1.1.
+These files are bundled so ActorRating PNG share cards render with consistent
+typography on self-hosted Node.js hosts that may not ship system fonts.

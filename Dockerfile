@@ -122,7 +122,7 @@ FROM node:20-alpine AS runner
 WORKDIR /app
 
 # Prisma engine + some native Node addons expect OpenSSL on Alpine
-RUN apk add --no-cache libc6-compat openssl
+RUN apk add --no-cache libc6-compat openssl fontconfig ttf-liberation
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
