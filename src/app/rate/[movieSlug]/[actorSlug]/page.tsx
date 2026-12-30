@@ -296,8 +296,9 @@ export default async function RatePage({
     ? (JSON.parse(JSON.stringify(communityStats)) as typeof communityStats)
     : null
 
-  // Editorial templates snapshot avg/count at generation; rewrite to live
-  // signed-in stats so raw HTML never contradicts RatePageCrawlShell.
+  // Header and notes share this one live signed-in aggregate. Editorial rows
+  // snapshot numbers at generation time; overlay the live object so counts,
+  // headline averages, and per-criterion breakdowns cannot drift apart.
   const editorialForRender = editorial
     ? syncEditorialCommunityNumbers(editorial, plainCommunityStats)
     : null

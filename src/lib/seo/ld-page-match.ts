@@ -67,7 +67,7 @@ export function parseVisibleCommunityScore(html: string): VisibleCommunityScore 
 
   let count: number | null = null
   const only = text.match(
-    /Only\s+(\d+)\s+community rating(?:s)?\s+have\s+landed/i,
+    /Only\s+(\d+)\s+community ratings?\s+ha(?:s|ve)\s+landed/i,
   )
   if (only) {
     count = Number(only[1])
