@@ -4,14 +4,13 @@ export const revalidate = 60;
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LandingLayout } from "@/components/layout";
-import HomePageClient from "@/components/HomePageClient";
+import HomePageClient, { ClosingStrip } from "@/components/HomePageClient";
 import HomeSeoLinkSections from "@/components/HomeSeoLinkSections";
 import { HomeTopRatedLinksSection } from "@/components/TopRatedPerformancesSection";
 import { HomeEditorialRails } from "@/components/editorial/HomeEditorialRails";
 import { getPerformancesByLookup } from "@/lib/performances-by-lookup";
-import { buildFixedLandingHero, fixedLandingHeroLookupTarget, HOME_PRIMARY_RATE_HREF } from "@/lib/home-featured-performance";
+import { homePerformances, homeSelection } from "@/lib/home-featured-performance";
 import { resolvePerformanceOfTheWeek } from "@/lib/performance-of-the-week/resolve";
-import type { PerformanceOfTheWeekPayload } from "@/lib/performance-of-the-week/types";
 import { loadLandingRails } from "@/lib/landing-daily-rails";
 import {
   loadAllNewsAsync,
@@ -71,33 +70,20 @@ export default async function Home() {
     redirect("/dashboard")
   }
 
-  let initialPopular: Awaited<ReturnType<typeof loadLandingRails>>["popular"] = [];
-  let initialLegendary: Awaited<ReturnType<typeof loadLandingRails>>["legendary"] = [];
-  let initialRecent: Awaited<ReturnType<typeof loadLandingRails>>["recent"] = [];
-  let featuredHero = buildFixedLandingHero(null);
-  let weeklyFeatured: PerformanceOfTheWeekPayload | null = null;
-  try {
-    const [heroRows, potw, rails] = await Promise.all([
-      getPerformancesByLookup([fixedLandingHeroLookupTarget()]),
-      resolvePerformanceOfTheWeek(),
-      loadLandingRails(),
-    ]);
-    initialPopular = rails.popular;
-    initialLegendary = rails.legendary;
-    initialRecent = rails.recent;
-    featuredHero = buildFixedLandingHero(heroRows[0] ?? null);
-    weeklyFeatured = potw;
-  } catch {
-    /* DB/API unavailable during build or deploy — client still fetches */
-  }
-  const primaryRateHref = HOME_PRIMARY_RATE_HREF;
+  // A missing weekly pick or daily rail should not disable the featured ratings.
+  const [heroRows, weeklyFeatured, rails] = await Promise.all([
+    getPerformancesByLookup(homeSelection, { signedInOnly: true }).catch(() => []),
+    resolvePerformanceOfTheWeek().catch(() => null),
+    loadLandingRails().catch(() => ({ popular: [], legendary: [], recent: [] })),
+  ]);
+  const featuredRoles = homePerformances(heroRows);
   const [allStories, allNews] = await Promise.all([
     loadAllStoriesAsync(),
     loadAllNewsAsync(),
   ]);
   const [recentStories, recentNews] = await Promise.all([
-    withEditorialCovers(allStories.slice(0, 7)),
-    withEditorialCovers(allNews.slice(0, 5)),
+    withEditorialCovers(allStories.slice(0, 3)),
+    withEditorialCovers(allNews.slice(0, 4)),
   ]);
   // Publisher entity (brand/knowledge-panel signal). Email-only contactPoint;
   // no invented postal address / phone / legalName.
@@ -213,18 +199,19 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}
       />
-      <LandingLayout primaryRateHref={primaryRateHref}>
+      <LandingLayout customHeader>
         <HomePageClient
-          initialPopular={initialPopular}
-          initialLegendary={initialLegendary}
-          initialRecent={initialRecent}
-          featuredHero={featuredHero}
+          initialPopular={rails.popular}
+          initialLegendary={rails.legendary}
+          initialRecent={rails.recent}
+          featuredRoles={featuredRoles}
           weeklyFeatured={weeklyFeatured}
           faceoffEnabled={isFaceOffEnabled()}
         />
         <HomeEditorialRails stories={recentStories} news={recentNews} />
-        <HomeTopRatedLinksSection />
         <HomeSeoLinkSections />
+        <HomeTopRatedLinksSection />
+        <ClosingStrip />
       </LandingLayout>
     </>
   );

@@ -234,7 +234,7 @@ async function queryAutoCandidates(recentOnly: boolean): Promise<CandidateRow[]>
       WHERE r."userId" IS NOT NULL
         AND NOT m."isFeaturette"
         ${recentOnly
-          ? Prisma.sql`AND r."createdAt" >= (NOW() - make_interval(days => ${AUTO_PICK_RECENT_DAYS}))`
+          ? Prisma.sql`AND r."createdAt" >= (NOW() - make_interval(days => ${AUTO_PICK_RECENT_DAYS}::int))`
           : Prisma.empty}
       GROUP BY r."actorId", r."movieId"
       HAVING COUNT(*) >= ${AUTO_PICK_MIN_RATINGS}

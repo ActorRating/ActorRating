@@ -498,7 +498,7 @@ export function FaceOffExperience({
   }, [matchup])
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-x-clip bg-black text-white">
+    <div className="ar-site ar-arena flex h-[100dvh] flex-col overflow-x-clip text-white">
       {upcoming ? (
         <PortraitWarm
           key={upcoming.id}
@@ -547,7 +547,7 @@ export function FaceOffExperience({
           <EmptyState message={message} onSwitch={() => void onMode("mixed")} />
         ) : null}
         {stageVisible && matchup ? (
-          <div className="flex min-h-0 flex-1 flex-col justify-center px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          <div className="ar-arena-body flex min-h-0 flex-1 flex-col justify-center px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
             <div className="flex items-center justify-center">
                 <motion.div
                   key={matchup.id}
@@ -558,7 +558,7 @@ export function FaceOffExperience({
                 >
                   <div className="pointer-events-none absolute left-1/2 top-8 h-40 w-56 -translate-x-1/2 bg-[radial-gradient(circle,rgba(255,196,60,0.16),transparent_70%)]" aria-hidden />
                   <div
-                    className="relative mx-auto grid w-full max-w-[460px] grid-cols-[minmax(0,1fr)_2.25rem_minmax(0,1fr)] items-start sm:max-w-[520px]"
+                    className="ar-contest relative mx-auto grid w-full max-w-[460px] grid-cols-[minmax(0,1fr)_2.25rem_minmax(0,1fr)] items-start sm:max-w-[520px]"
                     style={{
                       transform: drag ? `translate3d(${drag}px,0,0)` : undefined,
                       transition: `transform ${snapMs}ms cubic-bezier(.2,.8,.2,1)`,
@@ -580,7 +580,7 @@ export function FaceOffExperience({
                       emphasis={picked === "left" ? "chosen" : picked === "right" ? "dim" : "idle"}
                       onChoose={() => onCardChoose("left")}
                     />
-                    <div className="pointer-events-none flex justify-center pt-[min(11dvh,78px)]" aria-hidden>
+                    <div className="ar-vs pointer-events-none flex justify-center pt-[min(11dvh,78px)]" aria-hidden>
                       <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#FFD700]/45 bg-black text-[9px] tracking-[0.16em] text-[#FFD700] shadow-[0_0_18px_rgba(255,184,0,0.28)]">
                         VS
                       </span>
@@ -597,7 +597,7 @@ export function FaceOffExperience({
             </div>
             <div className="pt-3">
               {showHint ? (
-                <p className="mb-1 text-center text-[11px] tracking-wide text-zinc-500">Swipe to choose</p>
+                <p className="mb-1 text-center text-[11px] tracking-wide text-zinc-500">Swipe or tap to choose</p>
               ) : null}
               <SwipeControls
                 leftName={matchup.left.name}
@@ -606,7 +606,7 @@ export function FaceOffExperience({
                 onLeft={() => onCardChoose("left")}
                 onRight={() => onCardChoose("right")}
               />
-              <div className="mx-auto mt-2 grid w-full max-w-[460px] grid-cols-3 gap-2 sm:max-w-[520px]">
+              <div className="ar-duel-tools mx-auto mt-2 grid w-full max-w-[460px] grid-cols-3 gap-2 sm:max-w-[520px]">
                 <button
                   type="button"
                   disabled={status !== "ready"}

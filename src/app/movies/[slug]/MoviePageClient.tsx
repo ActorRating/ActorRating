@@ -1,5 +1,6 @@
 "use client"
 
+import { CatalogArt } from "@/components/cinema/CatalogArt"
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter, useParams, usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -547,7 +548,7 @@ export default function MoviePageClient({
     return (
       <Layout>
         <div className="min-h-screen flex items-center justify-center">
-          <BouncingBallsLoader size="lg" color="#FFD700" />
+          <BouncingBallsLoader size="lg" color="#ffd064" />
         </div>
       </Layout>
     )
@@ -568,7 +569,7 @@ export default function MoviePageClient({
 
   return (
     <Layout>
-      <div className="min-h-screen bg-black">
+      <div className="min-h-screen ar-catalog-page">
         {/* Post-Rating Feedback */}
         <AnimatePresence>
           {showRatingFeedback && ratingFeedbackData && (
@@ -578,13 +579,13 @@ export default function MoviePageClient({
               exit={{ opacity: 0, y: -20 }}
               className="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-full mx-4"
             >
-              <div className="bg-[#141414] border border-white/[0.08] rounded-md p-6">
+              <div className="bg-[#141414] border border-white/[0.08] rounded-xl p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex-1">
                     <h3 className="text-lg font-bold text-white mb-2">Rating saved</h3>
                     <div className="space-y-1">
                       <p className="text-sm text-gray-300">
-                        Your score: <span className="text-[#FFD700] font-semibold">{ratingFeedbackData.userScore.toFixed(1)}/10</span>
+                        Your score: <span className="text-[#ffd064] font-semibold">{ratingFeedbackData.userScore.toFixed(1)}/10</span>
                       </p>
                       {ratingFeedbackData.communityScore !== null && (
                         <p className="text-sm text-gray-400">
@@ -635,9 +636,9 @@ export default function MoviePageClient({
                     }
                   >
                     <button
-                      className="w-full px-4 py-2 rounded-md text-black text-sm font-bold transition-transform duration-200 hover:scale-[1.02]"
+                      className="w-full px-4 py-2 rounded-xl text-black text-sm font-bold transition-transform duration-200 hover:scale-[1.02]"
                       style={{
-                        background: 'linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)',
+                        background: 'linear-gradient(135deg, #ffda75 0%, #ffd064 40%, #FFA500 85%, #FF8C00 100%)',
                       }}
                     >
                       Rate Another Performance
@@ -649,53 +650,34 @@ export default function MoviePageClient({
           )}
         </AnimatePresence>
 
-        {/* Hero Section - extra top padding + safe area so round back button isn't cut off under navbar */}
-        <div
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16"
-          style={{ paddingTop: 'max(5.5rem, calc(5rem + env(safe-area-inset-top, 0px)))' }}
-        >
-          {/* Back Button */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
-            className="mb-6 sm:mb-8"
-          >
-            <Link
-              href={user ? "/dashboard" : "/"}
-              className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-white/10 text-zinc-400 hover:text-white hover:border-white/20 transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Link>
-          </motion.div>
-
-          {/* Movie Info */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.4, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center mb-12"
-          >
-            {/* Movie poster */}
+        <div className="ar-catalog">
+          <div className="ar-profile-head">
+          <CatalogArt movie={movie.title} year={movie.year} src={movie.posterUrl}/>
+          <Link href={user?"/dashboard":"/"} className="ar-circle" aria-label="Back to home"><ArrowLeft size={18}/></Link>
+          <div className="ar-profile-inner">
+                      {/* Movie poster */}
             {movie.posterUrl && (
               <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
+                initial={false}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                className="flex justify-center mb-8"
+
+                className="ar-profile-photo"
               >
-                <div className="ring-1 ring-white/[0.08] rounded-md overflow-hidden">
+                <div className="ring-1 ring-white/[0.08] rounded-xl overflow-hidden">
                   <MoviePoster
                     title={movie.title}
                     posterUrl={movie.posterUrl}
                     size="hero"
                     loading="eager"
-                    rounded="rounded-md"
+                    rounded="rounded-xl"
                   />
                 </div>
               </motion.div>
             )}
-            <h1
+
+          <div className="ar-profile-copy">
+            <p className="ar-label">Film &amp; cast</p>
+                        <h1
               className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 sm:mb-8 text-white tracking-tight leading-[1.15]"
               style={{
                 fontFamily:
@@ -706,7 +688,7 @@ export default function MoviePageClient({
             </h1>
 
             {/* Movie Year and Director */}
-            <div className="flex flex-wrap items-center justify-center gap-4 mb-6">
+            <div className="flex flex-wrap items-center gap-4 mb-6">
               {movie.year && (
                 <span className="text-lg text-gray-400">
                   {movie.year}
@@ -727,10 +709,10 @@ export default function MoviePageClient({
             {/* Movie Overview / Plot Summary */}
             {movie.overview?.trim() && (
               <motion.p
-                initial={{ opacity: 0 }}
+                initial={false}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.55 }}
-                className="max-w-2xl mx-auto text-base sm:text-lg text-gray-400 leading-relaxed mb-8 px-1 text-left sm:text-center"
+
+                className="max-w-2xl  text-base sm:text-lg text-gray-400 leading-relaxed mb-8 px-1  "
               >
                 {movie.overview.trim()}
               </motion.p>
@@ -739,16 +721,16 @@ export default function MoviePageClient({
             {/* Primary CTA - Rate a Performance (scrolls to performance cards) */}
             {dedupedPerformances.length > 0 && (
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.6 }}
+
                 className="mb-8 sm:mb-10"
               >
                 {movieComingSoon ? (
                   <button
                     type="button"
                     disabled
-                    className="px-7 py-3.5 sm:px-8 sm:py-4 rounded-md text-[15px] sm:text-base font-bold flex items-center justify-center gap-2 mx-auto min-h-[44px] cursor-not-allowed text-zinc-400 border border-white/10 bg-white/[0.04]"
+                    className="px-7 py-3.5 sm:px-8 sm:py-4 rounded-xl text-[15px] sm:text-base font-bold flex items-center justify-center gap-2  min-h-[44px] cursor-not-allowed text-zinc-400 border border-white/10 bg-white/[0.04]"
                   >
                     Coming soon
                   </button>
@@ -758,9 +740,9 @@ export default function MoviePageClient({
                     onClick={() => {
                       (document.getElementById('first-performance-card') ?? document.getElementById('performances-section'))?.scrollIntoView({ behavior: 'smooth', block: 'center' })
                     }}
-                    className="px-7 py-3.5 sm:px-8 sm:py-4 rounded-md text-black text-[15px] sm:text-base font-bold transition-transform duration-200 hover:scale-[1.02] flex items-center justify-center gap-2 mx-auto min-h-[44px]"
+                    className="px-7 py-3.5 sm:px-8 sm:py-4 rounded-xl text-black text-[15px] sm:text-base font-bold transition-transform duration-200 hover:scale-[1.02] flex items-center justify-center gap-2  min-h-[44px]"
                     style={{
-                      background: 'linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)',
+                      background: 'var(--button-gold)',
                       color: 'black'
                     }}
                   >
@@ -774,53 +756,58 @@ export default function MoviePageClient({
             <JustWatchWidget title={movie.title} year={movie.year} />
             <BuyOnAmazon url={amazonUrl} />
 
+
+            </div>
+           </div>
+          </div>
+          <motion.div className="ar-profile-data text-center">
             {/* Divider - Minimal */}
             <motion.div
-              initial={{ width: 0, opacity: 0 }}
+              initial={false}
               animate={{ width: "180px", opacity: 1 }}
-              transition={{ duration: 2, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
+
               className="h-[1px] mx-auto mb-8 sm:mb-10 relative"
             >
-              <div 
+              <div
                 className="h-full w-full bg-white/20"
               />
             </motion.div>
 
             {/* Critic Aggregate vs Community Rating — always separate */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.9, ease: 'easeOut' }}
+
               className="mb-8 max-w-2xl mx-auto"
             >
               <div
-                className="rounded-md p-5 sm:p-6 text-left border border-white/[0.08] bg-white/[0.03]"
+                className="rounded-xl p-5 sm:p-6 text-left border border-white/[0.08] bg-white/[0.03]"
               >
-                <p className="text-[10px] font-bold tracking-[0.2em] uppercase mb-4 text-center" style={{ color: '#52525b' }}>
+                <p className="text-[10px] font-bold tracking-[0.2em] uppercase mb-4 text-center" style={{ color: '#a5a6b0' }}>
                   Scores
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
                   {/* Community first — product score */}
                   <div
-                    className={`rounded-md p-4 ${
+                    className={`rounded-xl p-4 ${
                       movieScore != null && communityStats.totalRatings > 0
-                        ? 'border border-[#FFD700]/30 bg-[#FFD700]/10'
+                        ? 'border border-[#ffd064]/30 bg-[#ffd064]/10'
                         : 'border border-white/[0.06] bg-transparent'
                     }`}
                   >
-                    <p className="text-[10px] font-bold tracking-[0.18em] uppercase mb-1.5 text-[#FFD700]/80">
+                    <p className="text-[10px] font-bold tracking-[0.18em] uppercase mb-1.5 text-[#ffd064]/80">
                       Community
                     </p>
                     {movieScore != null && communityStats.totalRatings > 0 ? (
                       <>
                         <div className="flex items-baseline gap-1.5">
                           <span
-                            className="text-4xl sm:text-5xl font-black tabular-nums text-[#FFD700] leading-none"
+                            className="text-4xl sm:text-5xl font-black tabular-nums text-[#ffd064] leading-none"
                             style={{ fontFamily: 'var(--font-geist-sans), sans-serif' }}
                           >
                             {(movieScore / 10).toFixed(1)}
                           </span>
-                          <span className="text-sm font-semibold text-[#FFD700]/50">/10</span>
+                          <span className="text-sm font-semibold text-[#ffd064]/50">/10</span>
                         </div>
                         <p className="text-[11px] mt-2 leading-snug text-zinc-500">
                           From{' '}
@@ -838,7 +825,7 @@ export default function MoviePageClient({
                       </p>
                     )}
                   </div>
-                  <div className="rounded-md p-4 border border-white/[0.06]">
+                  <div className="rounded-xl p-4 border border-white/[0.06]">
                     <p className="text-[10px] font-bold tracking-[0.18em] uppercase mb-1.5 text-zinc-500">
                       TMDB film score
                     </p>
@@ -884,14 +871,14 @@ export default function MoviePageClient({
         {/* Onboarding Card - Rate Your First Performance */}
         {user && !userHasRatedMovie && !movieComingSoon && communityStats.highestRated && (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1.0 }}
+
             className="max-w-md mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16"
           >
             <div className="mb-4">
               <h3 className="text-xl sm:text-2xl font-bold text-white text-center"
-                style={{ 
+                style={{
                   fontFamily: 'var(--font-geist-sans), sans-serif',
                   letterSpacing: '0.02em',
                 }}
@@ -902,16 +889,16 @@ export default function MoviePageClient({
                 Rate the highest-rated performance in {movie.title}
               </p>
             </div>
-            
-            <div className="relative p-5 sm:p-6 rounded-md border border-white/[0.08] bg-[#141414] overflow-hidden">
+
+            <div className="relative p-5 sm:p-6 rounded-xl border border-white/[0.08] bg-[#141414] overflow-hidden">
               <div className="relative z-10 flex flex-col h-full">
                 <div className="flex-1">
                   {/* Top Row: Rating Badge */}
                   <div className="flex items-center justify-between mb-4">
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#FFD700]/10 border border-[#FFD700]/25">
-                      <FaStar className="w-5 h-5 text-[#FFD700]" />
-                      <span 
-                        className="text-2xl sm:text-3xl font-bold text-[#FFD700]"
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#ffd064]/10 border border-[#ffd064]/25">
+                      <FaStar className="w-5 h-5 text-[#ffd064]" />
+                      <span
+                        className="text-2xl sm:text-3xl font-bold text-[#ffd064]"
                         style={{
                           fontFamily: 'var(--font-geist-sans), sans-serif',
                           fontVariantNumeric: 'tabular-nums',
@@ -921,7 +908,7 @@ export default function MoviePageClient({
                       </span>
                     </div>
                   </div>
-                  
+
                   {/* Social Proof - Rating Count */}
                   {(() => {
                     const ratingCount = communityStats.highestRated?.ratingCount || 0
@@ -948,25 +935,25 @@ export default function MoviePageClient({
 
                 {/* Rate Button */}
                 <div className="mt-auto pt-4">
-                  <Link 
+                  <Link
                     href={getRateUrl(
-                      { 
-                        id: communityStats.highestRated.actor.id, 
-                        name: communityStats.highestRated.actor.name, 
-                        slug: communityStats.highestRated.actor.slug || null 
+                      {
+                        id: communityStats.highestRated.actor.id,
+                        name: communityStats.highestRated.actor.name,
+                        slug: communityStats.highestRated.actor.slug || null
                       },
-                      { 
-                        id: communityStats.highestRated.movie.id, 
-                        title: communityStats.highestRated.movie.title, 
-                        year: communityStats.highestRated.movie.year, 
-                        slug: communityStats.highestRated.movie.slug || null 
+                      {
+                        id: communityStats.highestRated.movie.id,
+                        title: communityStats.highestRated.movie.title,
+                        year: communityStats.highestRated.movie.year,
+                        slug: communityStats.highestRated.movie.slug || null
                       }
                     )}
                   >
-                    <button 
-                      className="w-full px-8 py-4 rounded-md text-black text-[15px] font-bold transition-transform duration-200 hover:scale-[1.02] cursor-pointer min-h-[44px]"
+                    <button
+                      className="w-full px-8 py-4 rounded-xl text-black text-[15px] font-bold transition-transform duration-200 hover:scale-[1.02] cursor-pointer min-h-[44px]"
                       style={{
-                        background: 'linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)',
+                        background: 'linear-gradient(135deg, #ffda75 0%, #ffd064 40%, #FFA500 85%, #FF8C00 100%)',
                       }}
                     >
                       <span className="flex items-center justify-center gap-2">
@@ -987,9 +974,9 @@ export default function MoviePageClient({
           <>
             <motion.div
               id="cast"
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
+
               className="mb-10 sm:mb-12"
             >
               {/* Mobile: Stacked layout, Desktop: Same line */}
@@ -997,16 +984,16 @@ export default function MoviePageClient({
                 {/* Left side: Cast heading */}
                 <div className="flex items-center gap-3 sm:gap-4 flex-nowrap justify-center sm:justify-start flex-shrink-0 min-w-0">
                   <User className="w-7 h-7 sm:w-6 sm:h-6 text-gray-400 flex-shrink-0" />
-                  <h2 
+                  <h2
                     className="text-2xl sm:text-3xl font-bold text-white text-center sm:text-left flex-shrink-0 min-w-0 tracking-tight"
-                    style={{ 
+                    style={{
                       fontFamily: 'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif',
                     }}
                   >
                     Performances
                   </h2>
                 </div>
-                
+
                 {/* Right side: Search Bar and Sort */}
                 <div className="flex items-center gap-4 sm:gap-3 w-full sm:w-auto flex-shrink min-w-0">
                   <div className="relative flex-1 sm:w-96 lg:w-[28rem] max-w-full">
@@ -1022,8 +1009,8 @@ export default function MoviePageClient({
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search for actor or character name"
-                        className="w-full pl-12 pr-10 py-4 sm:py-3 rounded-md bg-[#1a1a1a] border border-white/10 text-white placeholder:text-zinc-500 focus:outline-none focus:ring-0 focus:border-white/20 transition-all text-base"
-                        
+                        className="w-full pl-12 pr-10 py-4 sm:py-3 rounded-xl bg-[#1a1a1a] border border-white/10 text-white placeholder:text-zinc-500 focus:outline-none focus:ring-0 focus:border-white/20 transition-all text-base"
+
                       />
                       {searchQuery && (
                         <button
@@ -1037,39 +1024,39 @@ export default function MoviePageClient({
                       )}
                     </div>
                   </div>
-                  
+
                   {/* Sort Button */}
                   <div className="relative">
                     <button
                       onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
-                      className="flex items-center gap-2 px-4 py-4 sm:py-3 rounded-md bg-[#1a1a1a] border border-white/10 text-white hover:border-white/20 transition-all text-sm font-medium whitespace-nowrap"
+                      className="flex items-center gap-2 px-4 py-4 sm:py-3 rounded-xl bg-[#1a1a1a] border border-white/10 text-white hover:border-white/20 transition-all text-sm font-medium whitespace-nowrap"
                     >
                       <span>
                         {sortBy === 'cast' ? 'Cast order' :
-                         sortBy === 'relevance' ? (searchQuery.trim() ? 'Relevance' : 'Cast order') : 
+                         sortBy === 'relevance' ? (searchQuery.trim() ? 'Relevance' : 'Cast order') :
                          sortBy === 'alphabetical' ? 'A-Z' :
                          sortBy === 'most-rated' ? 'Most Rated' :
                          sortBy === 'controversial' ? 'Controversial' : 'Highest Rated'}
                       </span>
                       <ChevronDown className={`w-4 h-4 transition-transform ${sortDropdownOpen ? 'rotate-180' : ''}`} />
                     </button>
-                    
+
                     {/* Sort Dropdown */}
                     {sortDropdownOpen && (
                       <>
-                        <div 
-                          className="fixed inset-0 z-40" 
+                        <div
+                          className="fixed inset-0 z-40"
                           onClick={() => setSortDropdownOpen(false)}
                         />
-                        <div className="absolute right-0 mt-2 z-50 w-64 sm:w-56 rounded-md bg-[#1a1a1a] border border-white/[0.08] overflow-hidden shadow-lg">
+                        <div className="absolute right-0 mt-2 z-50 w-64 sm:w-56 rounded-xl bg-[#1a1a1a] border border-white/[0.08] overflow-hidden shadow-lg">
                           <button
                             onClick={() => {
                               setSortBy('cast')
                               setSortDropdownOpen(false)
                             }}
                             className={`w-full px-5 py-4 sm:px-4 sm:py-3 text-left text-base sm:text-sm transition-colors ${
-                              sortBy === 'cast' 
-                                ? 'text-[#FFD700] bg-[#FFD700]/10' 
+                              sortBy === 'cast'
+                                ? 'text-[#ffd064] bg-[#ffd064]/10'
                                 : 'text-gray-300 hover:text-white hover:bg-white/5'
                             }`}
                           >
@@ -1081,8 +1068,8 @@ export default function MoviePageClient({
                               setSortDropdownOpen(false)
                             }}
                             className={`w-full px-5 py-4 sm:px-4 sm:py-3 text-left text-base sm:text-sm transition-colors ${
-                              sortBy === 'rating' 
-                                ? 'text-[#FFD700] bg-[#FFD700]/10' 
+                              sortBy === 'rating'
+                                ? 'text-[#ffd064] bg-[#ffd064]/10'
                                 : 'text-gray-300 hover:text-white hover:bg-white/5'
                             }`}
                           >
@@ -1094,8 +1081,8 @@ export default function MoviePageClient({
                               setSortDropdownOpen(false)
                             }}
                             className={`w-full px-5 py-4 sm:px-4 sm:py-3 text-left text-base sm:text-sm transition-colors ${
-                              sortBy === 'most-rated' 
-                                ? 'text-[#FFD700] bg-[#FFD700]/10' 
+                              sortBy === 'most-rated'
+                                ? 'text-[#ffd064] bg-[#ffd064]/10'
                                 : 'text-gray-300 hover:text-white hover:bg-white/5'
                             }`}
                           >
@@ -1107,8 +1094,8 @@ export default function MoviePageClient({
                               setSortDropdownOpen(false)
                             }}
                             className={`w-full px-5 py-4 sm:px-4 sm:py-3 text-left text-base sm:text-sm transition-colors ${
-                              sortBy === 'controversial' 
-                                ? 'text-[#FFD700] bg-[#FFD700]/10' 
+                              sortBy === 'controversial'
+                                ? 'text-[#ffd064] bg-[#ffd064]/10'
                                 : 'text-gray-300 hover:text-white hover:bg-white/5'
                             }`}
                           >
@@ -1120,8 +1107,8 @@ export default function MoviePageClient({
                               setSortDropdownOpen(false)
                             }}
                             className={`w-full px-5 py-4 sm:px-4 sm:py-3 text-left text-base sm:text-sm transition-colors ${
-                              sortBy === 'alphabetical' 
-                                ? 'text-[#FFD700] bg-[#FFD700]/10' 
+                              sortBy === 'alphabetical'
+                                ? 'text-[#ffd064] bg-[#ffd064]/10'
                                 : 'text-gray-300 hover:text-white hover:bg-white/5'
                             }`}
                           >
@@ -1137,9 +1124,9 @@ export default function MoviePageClient({
 
             {filteredAndRankedPerformances.length > 0 ? (
               <motion.div
-                initial={{ opacity: 0 }}
+                initial={false}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.5, delay: 0.3 }}
+
                 className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
               >
                 {filteredAndRankedPerformances.map((performance, index) => {
@@ -1161,18 +1148,18 @@ export default function MoviePageClient({
                 return (
                   <motion.div
                     key={performance.id}
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={false}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: 0.3 + index * 0.05, ease: [0.22, 1, 0.36, 1] }}
-                    style={{ willChange: 'transform, opacity' }}
+
+
                     className="group relative"
                     id={index === 0 ? 'first-performance-card' : undefined}
                   >
                     {/* Premium Card - Clean & Cinematic */}
-                    <div 
-                      className={`relative h-full flex flex-col rounded-md border overflow-hidden transition-colors duration-200 ${
+                    <div
+                      className={`relative h-full flex flex-col rounded-xl border overflow-hidden transition-colors duration-200 ${
                         isHighestRated
-                          ? 'bg-[#141414] border-[#FFD700]/35'
+                          ? 'bg-[#141414] border-[#ffd064]/35'
                           : 'bg-[#141414] border-white/[0.08] hover:border-white/20'
                       }`}
                     >
@@ -1186,7 +1173,7 @@ export default function MoviePageClient({
                               imageUrl={upgradeActorImageRes(performance.actor.imageUrl)}
                               size="lg"
                               loading="lazy"
-                              rounded="rounded-md"
+                              rounded="rounded-xl"
                             />
                           </div>
 
@@ -1200,7 +1187,7 @@ export default function MoviePageClient({
                             />
                             {hasUserRated && (
                               <div className="flex flex-col items-end gap-1.5 shrink-0 pt-1">
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase text-[#FFD700]/60 px-2 py-0.5 rounded-full border border-[#FFD700]/20">
+                                <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase text-[#ffd064]/60 px-2 py-0.5 rounded-full border border-[#ffd064]/20">
                                   ✓ Rated
                                 </span>
                               </div>
@@ -1268,16 +1255,16 @@ export default function MoviePageClient({
               </motion.div>
             ) : (
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
                 className="text-center py-16"
               >
-                <div className="inline-block p-8 rounded-md bg-[#141414] border border-white/[0.08]">
+                <div className="inline-block p-8 rounded-xl bg-[#141414] border border-white/[0.08]">
                   <User className="w-16 h-16 text-gray-400 mx-auto mb-4" />
                   <h3 className="text-xl font-semibold text-gray-300 mb-2">No performances found</h3>
                   <p className="text-gray-500">
-                    {searchQuery 
+                    {searchQuery
                       ? `No performances match "${searchQuery}"`
                       : "This movie doesn't have any performances yet."
                     }
@@ -1288,12 +1275,12 @@ export default function MoviePageClient({
           </>
         ) : (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
+
             className="text-center py-16"
           >
-            <div className="relative mx-auto w-fit p-8 sm:p-10 rounded-md border border-white/[0.08] bg-[#141414]">
+            <div className="relative mx-auto w-fit p-8 sm:p-10 rounded-xl border border-white/[0.08] bg-[#141414]">
               <Film className="w-12 h-12 text-zinc-600 mx-auto mb-4" />
               <p className="text-base text-zinc-500">No performances found for this movie yet.</p>
             </div>

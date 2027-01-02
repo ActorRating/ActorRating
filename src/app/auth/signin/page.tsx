@@ -186,8 +186,8 @@ function SignInContent() {
 
   return (
     <AuthLayout
-      heroTitle="Continue with Magic Link"
-      heroSubtitle="Sign in securely with a one-time link sent to your email"
+      heroTitle="Welcome back"
+      heroSubtitle="Sign in with a one-time email link to pick up where you left off."
       heroSubtitleMobile="Sign in with a secure magic link"
       title="Sign In"
       subtitle="For an email that already has an account"
@@ -320,7 +320,7 @@ function SignInContent() {
 
       <div className="mt-5 pt-4 border-t border-white/[0.06] text-center space-y-3">
         <p className="text-sm text-zinc-300">
-          First time here? Creating an account is a different page. You pick a username there.
+          New to ActorRating? Choose a username to get started.
         </p>
         <Link
           href="/auth/register"

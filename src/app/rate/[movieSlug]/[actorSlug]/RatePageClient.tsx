@@ -516,24 +516,6 @@ export default function RatePageClient({
         movieYear={movie.year}
         isLoggedIn={!!user}
       />
-      {!ratingSubmitted && actor.slug && movie.slug ? (
-        <div className="mx-auto w-full max-w-md px-4 pb-4 pt-16 sm:pt-20">
-          <ShareSaveCard
-            pngUrl={scorecardImagePath({ movie: movie.slug, actor: actor.slug, size: "portrait" })}
-            filename={scorecardDownloadName(actor.slug, movie.slug)}
-            pageUrl={typeof window !== "undefined" ? window.location.href : `/rate/${movie.slug}/${actor.slug}`}
-            title={`${actor.name} in ${movie.title}`}
-            text={`Rate ${actor.name}'s performance in ${movie.title} on ActorRating.`}
-            analytics={{
-              kind: "rating",
-              share_url_kind: "rate_slug",
-              actor_slug: actor.slug,
-              movie_slug: movie.slug,
-              surface: "other",
-            }}
-          />
-        </div>
-      ) : null}
       <RateFormErrorBoundary>
         <PerformanceRatingClientWrapper
           performance={{
@@ -575,6 +557,24 @@ export default function RatePageClient({
           onGuestMomentumSignup={openGuestMomentumSignup}
         />
       </RateFormErrorBoundary>
+      {!ratingSubmitted && actor.slug && movie.slug ? (
+        <div className="mx-auto w-full max-w-md px-4 pt-6 pb-12">
+          <ShareSaveCard
+            pngUrl={scorecardImagePath({ movie: movie.slug, actor: actor.slug, size: "portrait" })}
+            filename={scorecardDownloadName(actor.slug, movie.slug)}
+            pageUrl={typeof window !== "undefined" ? window.location.href : `/rate/${movie.slug}/${actor.slug}`}
+            title={`${actor.name} in ${movie.title}`}
+            text={`Rate ${actor.name}'s performance in ${movie.title} on ActorRating.`}
+            analytics={{
+              kind: "rating",
+              share_url_kind: "rate_slug",
+              actor_slug: actor.slug,
+              movie_slug: movie.slug,
+              surface: "other",
+            }}
+          />
+        </div>
+      ) : null}
       {showSignUpModal && pendingRatingData && actor && movie && (
         <SignUpToSaveModal
           isOpen={showSignUpModal}

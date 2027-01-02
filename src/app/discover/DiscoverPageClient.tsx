@@ -5,8 +5,6 @@
  */
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { FaArrowRight } from "react-icons/fa";
 import { HomeLayout } from "@/components/layout";
 import { SignedInLayout } from "@/components/layout/SignedInLayout";
 import { useUser } from "@/components/providers/SessionProvider";
@@ -30,16 +28,6 @@ import {
 } from "@/lib/performances-page-targets";
 import { familiarFacesFallbackActors } from "@/lib/familiar-faces-fallback";
 
-const GOLD =
-  "linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)";
-const DISPLAY: React.CSSProperties = {
-  fontFamily:
-    'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif',
-};
-const SANS: React.CSSProperties = {
-  fontFamily: "var(--font-geist-sans), var(--font-sans), system-ui, sans-serif",
-};
-
 const CACHE_KEY = "performances-page-data";
 const ACTORS_CACHE_KEY = "discover-familiar-faces";
 const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -47,6 +35,7 @@ const FALLBACK_ACTORS = familiarFacesFallbackActors();
 const LANDING_RAILS_MIN = Math.max(6, DAILY_RAIL_COUNT - 2);
 
 interface DiscoverPageClientProps {
+  children?: React.ReactNode;
   initialPopular?: EnrichedPerformance[];
   initialLegendary?: EnrichedPerformance[];
   initialRecent?: EnrichedPerformance[];
@@ -54,6 +43,7 @@ interface DiscoverPageClientProps {
 }
 
 export function DiscoverPageClient({
+  children,
   initialPopular = [],
   initialLegendary = [],
   initialRecent = [],
@@ -65,8 +55,7 @@ export function DiscoverPageClient({
     initialLegendary.length > 0 ||
     initialRecent.length > 0;
 
-  const [popular, setPopular] =
-    useState<EnrichedPerformance[]>(initialPopular);
+  const [popular, setPopular] = useState<EnrichedPerformance[]>(initialPopular);
   const [legendary, setLegendary] =
     useState<EnrichedPerformance[]>(initialLegendary);
   const [recent, setRecent] = useState<EnrichedPerformance[]>(initialRecent);
@@ -80,7 +69,11 @@ export function DiscoverPageClient({
         sessionStorage.setItem(
           CACHE_KEY,
           JSON.stringify({
-            data: { popular, legendary, recent },
+            data: {
+              popular: initialPopular,
+              legendary: initialLegendary,
+              recent: initialRecent,
+            },
             dateKey: utcDateKey(),
             timestamp: Date.now(),
           }),
@@ -150,7 +143,7 @@ export function DiscoverPageClient({
     return () => {
       cancelled = true;
     };
-  }, [hasInitial]);
+  }, [hasInitial, initialPopular, initialLegendary, initialRecent]);
 
   useEffect(() => {
     if (initialActors.length > 0) {
@@ -219,118 +212,59 @@ export function DiscoverPageClient({
     recent.length >= LANDING_RAILS_MIN ? null : recentFavoritesTargets();
 
   const body = (
-    <div className="min-h-screen bg-black w-full" style={SANS}>
-      {/* Compact discover header */}
-      <header className="px-5 sm:px-8 lg:px-10 pt-[6.5rem] sm:pt-[7.5rem] pb-8 sm:pb-10">
-        <div className="max-w-3xl mx-auto text-center">
-          <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#FFD700]/70 mb-3">
-            Discover
-          </p>
-          <h1
-            className="text-3xl sm:text-4xl md:text-[2.75rem] font-bold text-white tracking-tight leading-[1.15]"
-            style={DISPLAY}
-          >
-            Find a performance to rate
-          </h1>
-          <p className="mt-3 text-[15px] sm:text-base text-zinc-500 leading-relaxed max-w-xl mx-auto">
-            Search any actor or film — or browse curated turns below.
-          </p>
-          <div className="mt-7 sm:mt-8 max-w-xl mx-auto text-left relative z-30">
-            {/* Dark shell so SearchBar dropdown suggestions paint correctly */}
-            <div
-              className="relative rounded-[2rem] border border-white/[0.06] bg-[#1a1a1a] overflow-hidden"
-              style={{
-                boxShadow:
-                  "0 20px 50px -18px rgba(0,0,0,0.85), inset 0 1px 0 0 rgba(255,255,255,0.06)",
-              }}
-            >
-              <SearchBar
-                placeholder="Search actors and films…"
-                showClear
-                showSuggestions
-                className="w-full [&_input]:bg-transparent [&_input]:border-0 [&_input]:text-white [&_input]:placeholder:text-[#71717a] [&_input]:focus:ring-0 [&_input]:focus:outline-none [&_input]:py-4 [&_input]:text-base sm:[&_input]:text-lg [&_input]:min-h-[52px]"
-              />
-            </div>
-          </div>
+    <div className="ar-browse">
+      <header className="ar-mast ar-find ">
+        <p className="ar-label">Discover</p>
+        <h1>Find a performance to rate</h1>
+        <div className="ar-search-box">
+          <SearchBar
+            placeholder="Search actors and films…"
+            showClear
+            showSuggestions
+            className="w-full [&_input]:bg-transparent [&_input]:border-0 [&_input]:text-white [&_input]:placeholder:text-[#71717a] [&_input]:focus:ring-0 [&_input]:focus:outline-none [&_input]:py-4 [&_input]:text-base sm:[&_input]:text-lg [&_input]:min-h-[52px]"
+          />
         </div>
       </header>
 
       <div className="pb-6 sm:pb-10">
         {!popularItems ? (
           <PosterRail
-            title="Popular Right Now"
+            title="Popular right now"
             performances={popular}
             characterTargets={POPULAR_RIGHT_NOW_CHARACTER_TARGETS}
           />
         ) : (
-          <StaticPosterRail
-            title="Popular Right Now"
-            items={popularItems}
-          />
+          <StaticPosterRail title="Popular right now" items={popularItems} />
         )}
 
-        <ActorRail
-          title="Familiar Faces"
-          subtitle="Tap a face to open their page"
-          actors={actors}
-        />
+        <ActorRail title="Familiar faces" actors={actors} />
 
         <LastRatedStrip />
 
         {!legendaryItems ? (
           <PosterRail
-            title="Legendary Performances"
+            title="Legendary performances"
             performances={legendary}
             characterTargets={LEGENDARY_PERFORMANCE_TARGETS}
           />
         ) : (
           <StaticPosterRail
-            title="Legendary Performances"
+            title="Legendary performances"
             items={legendaryItems}
           />
         )}
         {!recentItems ? (
           <PosterRail
-            title="Recent Favorites"
+            title="Recent favorites"
             performances={recent}
             characterTargets={RECENT_FAVORITES_POOL}
           />
         ) : (
-          <StaticPosterRail title="Recent Favorites" items={recentItems} />
+          <StaticPosterRail title="Recent favorites" items={recentItems} />
         )}
       </div>
 
-      {/* Simple CTA */}
-      <section className="px-5 sm:px-8 lg:px-10 pb-20 sm:pb-28">
-        <div className="max-w-xl mx-auto text-center border-t border-white/[0.08] pt-10 sm:pt-12">
-          <h2
-            className="text-2xl sm:text-[1.75rem] font-bold text-white tracking-tight"
-            style={DISPLAY}
-          >
-            Know who floored you?
-          </h2>
-          <p className="mt-3 text-zinc-500 text-[15px] leading-relaxed">
-            Search above, or jump straight into rating.
-          </p>
-          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-            <Link href="/search" className="inline-flex">
-              <span
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-md text-black text-[15px] font-bold min-h-[44px] transition-transform hover:scale-[1.02]"
-                style={{ background: GOLD }}
-              >
-                Search everything
-                <FaArrowRight className="w-3.5 h-3.5" />
-              </span>
-            </Link>
-            <Link
-              href="/"
-              className="inline-flex items-center justify-center px-6 py-3.5 rounded-md text-sm font-semibold text-zinc-400 hover:text-white border border-white/10 min-h-[44px] transition-colors"
-            >
-              Back to home
-            </Link>
-          </div>
-        </div>
-      </section>
+      {children}
     </div>
   );
 

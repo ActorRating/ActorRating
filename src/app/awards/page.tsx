@@ -112,9 +112,9 @@ export default async function AwardsIndexPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList) }}
       />
       <HomeLayout>
-        <main className="min-h-screen bg-black text-white">
+        <div className="ar-community ar-awards">
           <article className="mx-auto max-w-5xl px-5 sm:px-8 py-12 sm:py-16">
-            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#FFD700]/70 mb-3">
+            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#ffd064]/70 mb-3">
               Awards season
             </p>
             <h1
@@ -124,9 +124,7 @@ export default async function AwardsIndexPage() {
               2027 acting nominees, rated by the audience
             </h1>
             <p className="text-white/70 leading-relaxed mb-12 max-w-2xl">
-              Official film acting nominees with links into ActorRating performance
-              pages. We show a community average only when a pair has at least three
-              signed-in ratings — never guest numbers, never invented scores.
+              Explore this season’s acting nominees. Community scores appear after three members have rated a performance.
             </p>
 
             <ul className="grid gap-4 sm:grid-cols-2">
@@ -138,14 +136,14 @@ export default async function AwardsIndexPage() {
                   <li key={event.slug}>
                     <Link
                       href={`/awards/${event.slug}`}
-                      className="group flex h-full flex-col rounded-md border border-white/[0.08] bg-[#101010] p-5 transition-colors hover:border-[#FFD700]/35"
+                      className="group flex h-full flex-col rounded-2xl border border-white/[0.08] bg-[#15161a] p-5 transition-colors hover:border-[#ffd064]/35"
                     >
                       <div className="mb-4 flex items-end gap-2">
                         {faces.length > 0 ? (
                           faces.map((face) => (
                             <div
                               key={face.key}
-                              className="relative h-16 w-12 shrink-0 overflow-hidden rounded-sm bg-zinc-900 ring-1 ring-white/10"
+                              className="relative h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-zinc-900 ring-1 ring-white/10"
                             >
                               {face.src ? (
                                 <FixedFillImage
@@ -162,13 +160,13 @@ export default async function AwardsIndexPage() {
                             </div>
                           ))
                         ) : (
-                          <div className="flex h-16 w-full items-center rounded-sm border border-dashed border-white/10 px-3 text-xs text-zinc-500">
+                          <div className="flex h-16 w-full items-center rounded-lg border border-dashed border-white/10 px-3 text-xs text-zinc-500">
                             Official list not published yet
                           </div>
                         )}
                       </div>
                       <h2
-                        className="text-2xl font-semibold text-white group-hover:text-[#FFD700] transition-colors"
+                        className="text-2xl font-semibold text-white group-hover:text-[#ffd064] transition-colors"
                         style={{ fontFamily: DISPLAY }}
                       >
                         {event.shortName}
@@ -192,20 +190,20 @@ export default async function AwardsIndexPage() {
 
             <p className="mt-14 text-sm text-white/40">
               Prefer craft criteria over buzz? Read the{" "}
-              <Link href="/methodology" className="text-[#FFD700]/80 hover:text-[#FFD700]">
+              <Link href="/methodology" className="text-[#ffd064]/80 hover:text-[#ffd064]">
                 methodology
               </Link>{" "}
               or start with{" "}
               <Link
                 href="/movies/the-odyssey-2026/best-performances"
-                className="text-[#FFD700]/80 hover:text-[#FFD700]"
+                className="text-[#ffd064]/80 hover:text-[#ffd064]"
               >
                 The Odyssey performance hub
               </Link>
               .
             </p>
           </article>
-        </main>
+        </div>
       </HomeLayout>
     </>
   )

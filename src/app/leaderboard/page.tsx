@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 const DISPLAY =
   'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif'
 
-const RANK_TONE = ["text-[#FFD700]", "text-zinc-200", "text-[#E0A060]"]
+const RANK_TONE = ["text-[var(--gold)]", "text-zinc-200", "text-[#E0A060]"]
 
 function RankMark({ rank }: { rank: number }) {
   const tone = RANK_TONE[rank - 1] ?? "text-zinc-500"
@@ -78,7 +78,7 @@ function RankTable({
             <Link
               href={`/u/${encodeURIComponent(row.username)}`}
               className={`flex items-center gap-3 py-3 px-1 transition-colors hover:bg-white/[0.03] ${
-                isMe ? "text-[#FFD700]" : "text-white"
+                isMe ? "text-[var(--gold)]" : "text-white"
               }`}
             >
               <RankMark rank={row.rank} />
@@ -87,7 +87,7 @@ function RankTable({
                 <p className="truncate text-sm sm:text-base font-medium">
                   {row.username}
                   {isMe ? (
-                    <span className="ml-2 text-[10px] uppercase tracking-wider text-[#FFD700]/70">
+                    <span className="ml-2 text-[10px] uppercase tracking-wider text-[var(--gold)]/70">
                       you
                     </span>
                   ) : null}
@@ -145,9 +145,9 @@ export default async function WeeklyLeaderboardPage() {
 
   return (
     <LandingLayout>
-      <main className="min-h-[70vh] bg-black text-white">
-        <div className="max-w-3xl mx-auto px-5 sm:px-8 pt-[6.5rem] sm:pt-[7.5rem] pb-16">
-          <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#FFD700]/70 mb-3">
+      <div className="ar-board">
+        <div className="max-w-5xl mx-auto px-5 sm:px-8 pt-32 sm:pt-40 pb-16">
+          <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[var(--gold)]/70 mb-3">
             Community
           </p>
           <h1
@@ -168,19 +168,19 @@ export default async function WeeklyLeaderboardPage() {
           )}
 
           {viewerId ? (
-            <div className="mb-8 rounded-md border border-white/[0.08] bg-[#141414] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="mb-8 rounded-xl border border-white/[0.08] bg-[#141414] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <p className="text-sm text-zinc-400">
                 {board.optedIn
                   ? "Your username is visible on this board."
                   : "You’re not on the board yet — opt in from your profile."}
               </p>
-              <Link href="/profile" className="text-sm text-[#FFD700] hover:underline shrink-0">
+              <Link href="/profile" className="text-sm text-[var(--gold)] hover:underline shrink-0">
                 {board.optedIn ? "Manage in profile" : "Opt in on profile"}
               </Link>
             </div>
           ) : (
             <div className="mb-8 text-sm text-zinc-500">
-              <Link href="/auth/signin" className="text-[#FFD700] hover:underline">
+              <Link href="/auth/signin" className="text-[var(--gold)] hover:underline">
                 Sign in
               </Link>{" "}
               to opt in and see your rank.
@@ -196,7 +196,7 @@ export default async function WeeklyLeaderboardPage() {
                 Ratings
               </span>
             </div>
-            <div className="rounded-md border border-white/[0.08] bg-[#101010] px-3 sm:px-4">
+            <div className="rounded-xl border border-white/[0.08] bg-[#101010] px-3 sm:px-4">
               <RankTable
                 rows={board.thisWeek}
                 spotlights={board.thisWeekSpotlights}
@@ -205,7 +205,7 @@ export default async function WeeklyLeaderboardPage() {
               />
               {meOutsideTop ? (
                 <div className="border-t border-white/[0.06]">
-                  <div className="flex items-center gap-3 py-3 text-[#FFD700]">
+                  <div className="flex items-center gap-3 py-3 text-[var(--gold)]">
                     <RankMark rank={meOutsideTop.rank} />
                     <SpotlightThumb
                       spotlight={board.thisWeekSpotlights[meOutsideTop.userId]}
@@ -214,7 +214,7 @@ export default async function WeeklyLeaderboardPage() {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium">
                         {meOutsideTop.username}
-                        <span className="ml-2 text-[10px] uppercase tracking-wider text-[#FFD700]/70">
+                        <span className="ml-2 text-[10px] uppercase tracking-wider text-[var(--gold)]/70">
                           you
                         </span>
                       </p>
@@ -237,7 +237,7 @@ export default async function WeeklyLeaderboardPage() {
                 Top 10
               </span>
             </div>
-            <div className="rounded-md border border-white/[0.08] bg-[#101010] px-3 sm:px-4">
+            <div className="rounded-xl border border-white/[0.08] bg-[#101010] px-3 sm:px-4">
               <RankTable
                 rows={board.lastWeek}
                 spotlights={board.lastWeekSpotlights}
@@ -246,7 +246,7 @@ export default async function WeeklyLeaderboardPage() {
             </div>
           </section>
         </div>
-      </main>
+      </div>
     </LandingLayout>
   )
 }

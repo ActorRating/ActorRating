@@ -241,52 +241,19 @@ export default function DashboardClient({
             __html: JSON.stringify(howToSchema)
           }}
         />
-        <main className="min-h-screen bg-black">
-          {/* Hero Section */}
-          <header className="max-w-3xl mx-auto px-5 sm:px-8 lg:px-10 pt-[6.5rem] sm:pt-[7.5rem] pb-8 sm:pb-10">
-            <div className="text-center mb-8">
-              <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#FFD700]/70 mb-3">
-                Dashboard
-              </p>
-              <h1
-                className="text-3xl sm:text-4xl md:text-[2.75rem] font-bold text-white tracking-tight leading-[1.15] mb-3"
-                style={{
-                  fontFamily:
-                    'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif',
-                }}
-              >
-                Welcome, {welcomeName}
-              </h1>
-              <p className="text-[15px] sm:text-base text-zinc-500 leading-relaxed max-w-xl mx-auto">
-                Rate performances, discover actors, share your taste.
-              </p>
-              {isFaceOffUiEnabled() ? (
-                <p className="mt-4">
-                  <Link href="/faceoff" className="text-sm text-zinc-400 hover:text-[#FFD700] transition-colors">
-                    Play Face-Off — two performances, one winner.
-                  </Link>
-                </p>
-              ) : null}
-            </div>
-
-            <nav aria-label="Search navigation" className="max-w-xl mx-auto text-left relative z-30">
-              <div
-                className="relative rounded-[2rem] border border-white/[0.06] bg-[#1a1a1a] overflow-hidden"
-                style={{
-                  boxShadow:
-                    "0 20px 50px -18px rgba(0,0,0,0.85), inset 0 1px 0 0 rgba(255,255,255,0.06)",
-                }}
-              >
-                <SearchBar
+        <div className="ar-dashboard">
+ <header className="ar-mast ar-find">
+ <p className="ar-label">Dashboard</p>
+ <h1>Welcome, {welcomeName}</h1>
+ <div className="ar-search-box"><SearchBar
                   placeholder="Search actors and films…"
                   showClear
                   showSuggestions
                   autoFocus={false}
                   className="w-full [&_input]:bg-transparent [&_input]:border-0 [&_input]:text-white [&_input]:placeholder:text-[#71717a] [&_input]:focus:ring-0 [&_input]:focus:outline-none [&_input]:py-4 [&_input]:text-base sm:[&_input]:text-lg [&_input]:min-h-[52px]"
-                />
-              </div>
-            </nav>
-          </header>
+                /></div>
+ {isFaceOffUiEnabled() && <Link href="/faceoff" className="ar-outline mt-5">Play Face-Off <ArrowUpRight size={16}/></Link>}
+ </header>
 
           {/* Brief Loading State on Navigation - Subtle glitch effect */}
           {showBriefLoading && (
@@ -306,13 +273,13 @@ export default function DashboardClient({
           {ratings.length === 0 && <FeaturedPerformancesCarousel />}
 
           {/* Popular Actors */}
-          <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12" aria-labelledby="popular-actors-heading">
+          <section className="ar-block" aria-labelledby="popular-actors-heading">
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
             >
-              <div className="max-w-5xl mx-auto">
+              <div className="ar-heading">
                 <div className="flex items-center gap-3 mb-8 justify-start">
                   <TrendingUp className="w-6 h-6 text-[#FFD700]" />
                   <h2
@@ -323,7 +290,7 @@ export default function DashboardClient({
                         'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif',
                     }}
                   >
-                    Popular Actors
+                    Popular actors
                   </h2>
                 </div>
               </div>
@@ -333,7 +300,7 @@ export default function DashboardClient({
                   <BouncingBallsLoader size="md" color="#FFD700" showText={false} />
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {POPULAR_ACTORS.map((actor, index) => {
                     // Find matching actor from API if available - improved matching
                     const apiActor = popularActors.find(a => {
@@ -360,7 +327,7 @@ export default function DashboardClient({
                           href={getActorUrl({ id: apiActor?.id || actor.id, name: actor.name, slug: apiActor?.slug || actor.id })}
                           className="group block h-full"
                         >
-                            <div className="relative h-full p-5 sm:p-6 rounded-md border border-white/[0.08] bg-[#141414] overflow-hidden transition-colors duration-200 group-hover:border-white/20 cursor-pointer">
+                            <div className="relative h-full p-5 sm:p-6 rounded-xl border border-white/[0.08] bg-[#141414] overflow-hidden transition-colors duration-200 group-hover:border-white/20 cursor-pointer">
 
                             {/* Content */}
                             <div className="relative z-10 flex flex-col h-full">
@@ -370,7 +337,7 @@ export default function DashboardClient({
                                   imageUrl={upgradeActorImageRes(apiActor?.imageUrl)}
                                   size="lg"
                                   loading="lazy"
-                                  rounded="rounded-md"
+                                  rounded="rounded-xl"
                                 />
                               </div>
                               {/* Actor Name */}
@@ -405,7 +372,7 @@ export default function DashboardClient({
                                   <div className="flex-1 min-w-0">
                                     <p className="text-xs text-gray-400 mb-2">Career Score</p>
                                     {apiActor?.careerScore !== null && apiActor?.careerScore !== undefined ? (
-                                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#FFD700]/10 border border-[#FFD700]/25">
+                                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFD700]/10 border border-[#FFD700]/25">
                                         <Star className="w-5 h-5 text-[#FFD700] fill-[#FFD700]" />
                                         <span 
                                           className="text-2xl font-bold text-[#FFD700]"
@@ -418,7 +385,7 @@ export default function DashboardClient({
                                         </span>
                                       </div>
                                     ) : (
-                                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/5 border border-white/10">
+                                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10">
                                         <Star className="w-5 h-5 text-[#666]" />
                                         <span className="text-2xl font-bold text-[#a3a3a3]">N/A</span>
                                       </div>
@@ -426,9 +393,9 @@ export default function DashboardClient({
                                   </div>
                                   {/* Round button with arrow - Mobile accessible */}
                                   <div 
-                                    className="flex-shrink-0 w-11 h-11 rounded-md flex items-center justify-center transition-transform duration-200 active:scale-95 touch-manipulation"
+                                    className="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center transition-transform duration-200 active:scale-95 touch-manipulation"
                                     style={{
-                                      background: 'linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)',
+                                      background: 'var(--button-gold)',
                                     }}
                                   >
                                     <ArrowUpRight className="w-6 h-6 sm:w-5 sm:h-5 text-black transition-transform duration-200 group-hover:rotate-45" />
@@ -447,13 +414,13 @@ export default function DashboardClient({
           </section>
 
           {/* Recent Ratings */}
-          <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12" aria-labelledby="recent-ratings-heading">
+          <section className="ar-block" aria-labelledby="recent-ratings-heading">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
             >
-              <div className="max-w-5xl mx-auto">
+              <div className="ar-heading">
                 <div className="flex items-center gap-3 mb-8 justify-start">
                   <Star className="w-6 h-6 text-[#FFD700]" />
                   <h2
@@ -464,7 +431,7 @@ export default function DashboardClient({
                         'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif',
                     }}
                   >
-                    Recent Ratings
+                    Recent ratings
                   </h2>
                 </div>
               </div>
@@ -475,7 +442,7 @@ export default function DashboardClient({
                 </div>
               ) : ratings.length > 0 ? (
                 <>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {ratings.slice(0, visibleRatingsCount).map((rating, index) => (
                     <motion.div
                       key={rating.id}
@@ -522,9 +489,9 @@ export default function DashboardClient({
                   <div className="flex justify-center mt-8">
                     <button
                       onClick={() => setVisibleRatingsCount(prev => Math.min(prev + 6, ratings.length))}
-                      className="px-7 py-3.5 rounded-md text-black text-[15px] font-bold transition-transform duration-200 hover:scale-[1.02] cursor-pointer min-h-[44px]"
+                      className="px-7 py-3.5 rounded-xl text-black text-[15px] font-bold transition-transform duration-200 hover:scale-[1.02] cursor-pointer min-h-[44px]"
                       style={{
-                        background: 'linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)',
+                        background: 'var(--button-gold)',
                       }}
                     >
                       <span className="flex items-center justify-center gap-3 whitespace-nowrap">
@@ -540,9 +507,9 @@ export default function DashboardClient({
                   <Film className="w-16 h-16 text-gray-600 mx-auto mb-4" />
                   <p className="text-xl text-gray-400 mb-6">You haven't rated any performances yet</p>
                   <Link href="/search" className="inline-block relative">
-                    <button className="group px-8 py-3.5 rounded-md text-black text-[15px] font-bold transition-transform duration-200 hover:scale-[1.02] min-h-[44px] relative overflow-hidden"
+                    <button className="group px-8 py-3.5 rounded-xl text-black text-[15px] font-bold transition-transform duration-200 hover:scale-[1.02] min-h-[44px] relative overflow-hidden"
                       style={{
-                        background: 'linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)',
+                        background: 'var(--button-gold)',
                       }}
                     >
 <span className="flex items-center justify-center gap-3 whitespace-nowrap relative z-10">
@@ -555,7 +522,7 @@ export default function DashboardClient({
               )}
             </motion.div>
           </section>
-        </main>
+        </div>
       </SignedInLayout>
     </AuthGuard>
   )

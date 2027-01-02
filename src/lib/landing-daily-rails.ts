@@ -193,7 +193,7 @@ async function loadCatalogLeads(kind: "popular" | "recent"): Promise<CatalogLead
         m."tmdbRating" AS "tmdbRating",
         m."tmdbVoteCount" AS "tmdbVoteCount",
         COALESCE(heat.cnt, 0)::int AS heat,
-        community.avg_score AS "communityAvg",
+        community.avg_score::float AS "communityAvg",
         COALESCE(community.rating_count, 0)::int AS "ratingCount"
       FROM "Performance" p
       JOIN "Actor" a ON a.id = p."actorId"

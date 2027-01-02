@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Script from "next/script";
-import { Geist, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
+import "@/components/cinema/site.css";
+import { TurnstileSiteKeyProvider } from "@/components/auth/TurnstileWidget";
 import { SessionProvider } from "@/components/providers/SessionProvider";
 import { buildDevNextAuthSession, isDevMode } from "@/lib/devAuth";
 import { CookieConsentProvider } from "@/components/providers/CookieConsentProvider";
@@ -29,21 +30,6 @@ import {
 /** Production GA4 property — override via NEXT_PUBLIC_GA_ID when needed. */
 const GA_MEASUREMENT_ID =
   process.env.NEXT_PUBLIC_GA_ID?.trim() || "G-C3JQQH5F83";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const cormorantGaramond = Cormorant_Garamond({
-  variable: "--font-cormorant-garamond",
-  subsets: ["latin"],
-  // Display headings use 400/600/700; drop unused 300/500 to cut font bytes.
-  weight: ["400", "600", "700"],
-  display: "swap",
-  preload: true,
-});
 
 const FALLBACK_DESCRIPTION =
   "Rate and discover acting performances. Quick single-slider or 5-criteria ratings. Community-driven, growing daily.";
@@ -138,13 +124,14 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Docker supplies the public widget key at runtime, after the client bundle is built.
+  const { NEXT_PUBLIC_TURNSTILE_SITE_KEY } = process.env;
   const session = isDevMode ? buildDevNextAuthSession() : null;
 
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${cormorantGaramond.variable}`}
     >
       <head>
         {/*
@@ -175,6 +162,7 @@ export default async function RootLayout({
       </head>
       <body className="antialiased" suppressHydrationWarning>
         {/* App Providers */}
+        <TurnstileSiteKeyProvider siteKey={NEXT_PUBLIC_TURNSTILE_SITE_KEY}>
         <SessionProvider session={session}>
           <CookieConsentProvider>
             <MixpanelAnalyticsProvider>
@@ -205,6 +193,7 @@ export default async function RootLayout({
             </MixpanelAnalyticsProvider>
           </CookieConsentProvider>
         </SessionProvider>
+        </TurnstileSiteKeyProvider>
       </body>
     </html>
   );

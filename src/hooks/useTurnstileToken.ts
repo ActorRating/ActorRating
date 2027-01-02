@@ -1,26 +1,7 @@
 "use client"
 
+import { useTurnstileSiteKey } from "@/components/auth/TurnstileWidget"
 import { useCallback, useEffect, useRef } from "react"
-
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (
-        container: HTMLElement,
-        options: {
-          sitekey: string
-          callback: (token: string) => void
-          "expired-callback"?: () => void
-          "error-callback"?: () => void
-          theme?: "light" | "dark" | "auto"
-          size?: "normal" | "compact" | "invisible"
-        },
-      ) => string
-      reset: (widgetId?: string) => void
-      remove: (widgetId?: string) => void
-    }
-  }
-}
 
 const SCRIPT_ID = "cf-turnstile-script"
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
@@ -54,7 +35,7 @@ function loadTurnstileScript(): Promise<void> {
  * Returns a function that can be called to get a token when needed.
  */
 export function useTurnstileToken() {
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? ""
+  const siteKey = useTurnstileSiteKey()
   const widgetIdRef = useRef<string | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
 
@@ -88,7 +69,7 @@ export function useTurnstileToken() {
 
   const getTurnstileToken = useCallback(async (): Promise<string> => {
     if (!siteKey) {
-      // Dev / unset — server can skip verification
+      if (process.env.NODE_ENV === "production") throw new Error("Verification is unavailable")
       return "dev-turnstile-bypass"
     }
 
@@ -123,7 +104,7 @@ export function useTurnstileToken() {
           reject(err)
         }
       })
-    } catch (err) {
+    } catch {
       throw new Error("Failed to load Turnstile")
     }
   }, [siteKey])

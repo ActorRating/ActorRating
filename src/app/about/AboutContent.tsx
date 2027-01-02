@@ -5,7 +5,7 @@ import { TmdbAttribution } from "@/components/attribution/TmdbAttribution";
 import { RATING_CRITERIA } from "@/lib/rating";
 
 const GOLD =
-  "linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)";
+  "linear-gradient(135deg, #FFE55C 0%, #ffd064 40%, #FFA500 85%, #FF8C00 100%)";
 const DISPLAY: React.CSSProperties = {
   fontFamily:
     'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif',
@@ -58,7 +58,7 @@ function SectionTitle({
   return (
     <div className="mb-8 sm:mb-10">
       <Tag
-        className="text-xs font-semibold tracking-[0.18em] uppercase text-[#FFD700]"
+        className="text-xs font-semibold tracking-[0.18em] uppercase text-[#ffd064]"
         style={SANS}
       >
         {children}
@@ -117,7 +117,7 @@ function AboutNav({ className }: { className?: string }) {
           <li key={item.id}>
             <a
               href={`#${item.id}`}
-              className="block px-2 py-2 text-sm text-zinc-500 hover:text-[#FFD700] transition-colors rounded-md"
+              className="block px-2 py-2 text-sm text-zinc-500 hover:text-[#ffd064] transition-colors rounded-xl"
             >
               {item.label}
             </a>
@@ -130,8 +130,8 @@ function AboutNav({ className }: { className?: string }) {
 
 export function AboutContent() {
   return (
-    <div className="min-h-screen bg-black w-full" style={SANS}>
-      <div className="max-w-5xl mx-auto px-5 sm:px-8 lg:px-10 pt-28 sm:pt-32 pb-20 sm:pb-28">
+    <div className="ar-reference min-h-screen" style={SANS}>
+      <div className="max-w-5xl mx-auto px-5 sm:px-8 lg:px-10 pt-12 sm:pt-16 pb-20 sm:pb-28">
         <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-14 xl:gap-20 lg:items-start">
           {/* Topic nav — sticky on desktop; stacked list on mobile */}
           <aside className="mb-10 lg:mb-0 lg:sticky lg:top-28 lg:self-start lg:z-20">
@@ -216,7 +216,7 @@ export function AboutContent() {
                   Find an actor&apos;s role in a film — from{" "}
                   <Link
                     href="/discover"
-                    className="text-[#FFD700] hover:underline underline-offset-2"
+                    className="text-[#ffd064] hover:underline underline-offset-2"
                   >
                     Discover
                   </Link>
@@ -320,7 +320,7 @@ export function AboutContent() {
               <div className="mt-6 flex flex-col sm:flex-row gap-3 sm:gap-4">
                 <Link href="/discover" className="inline-flex">
                   <span
-                    className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-md text-black text-[15px] font-bold min-h-[44px] transition-transform hover:scale-[1.02]"
+                    className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-black text-[15px] font-bold min-h-[44px] transition-transform hover:scale-[1.02]"
                     style={{ background: GOLD }}
                   >
                     Start rating
@@ -329,7 +329,7 @@ export function AboutContent() {
                 </Link>
                 <Link
                   href="/auth/signin"
-                  className="inline-flex items-center justify-center px-6 py-3.5 rounded-md text-sm font-semibold text-zinc-400 hover:text-white border border-white/10 min-h-[44px] transition-colors"
+                  className="inline-flex items-center justify-center px-6 py-3.5 rounded-xl text-sm font-semibold text-zinc-400 hover:text-white border border-white/10 min-h-[44px] transition-colors"
                 >
                   Sign in
                 </Link>

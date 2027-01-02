@@ -152,7 +152,7 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
         <div className="min-h-screen bg-black flex items-center justify-center">
           <BouncingBallsLoader 
             size="lg" 
-            color="#FFD700"
+            color="#ffd064"
             showText={true}
             text={isLoadingUser ? "Loading profile..." : "Loading data..."}
           />
@@ -177,11 +177,11 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
 
   return (
     <SignedInLayout>
-      <div className="min-h-screen bg-black relative overflow-hidden">
-        <div className="relative z-10 max-w-3xl mx-auto px-5 sm:px-8 lg:px-10 pt-[6.5rem] sm:pt-[7.5rem] pb-16 sm:pb-20">
+      <div className="ar-account min-h-screen">
+        <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-8 lg:px-10 pt-14 sm:pt-20 pb-16 sm:pb-20">
           {/* Header */}
-          <div className="text-center mb-8 sm:mb-10">
-            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#FFD700]/70 mb-3">
+          <div className="ar-mast">
+            <p className="ar-label">
               Account
             </p>
             <h1
@@ -193,7 +193,7 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
             >
               Your profile
             </h1>
-            <p className="text-[15px] sm:text-base text-zinc-500 leading-relaxed max-w-xl mx-auto mb-8">
+            <p className="text-[15px] sm:text-base text-zinc-500 leading-relaxed max-w-xl mb-8">
               Manage your account settings and data.
             </p>
 
@@ -201,21 +201,21 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
               <UserProgressBar />
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/discover" className="text-sm text-gray-400 hover:text-[#FFD700] transition-colors">
+            <div className="mt-6 flex flex-wrap items-center gap-5">
+              <Link href="/discover" className="text-sm text-gray-400 hover:text-[#ffd064] transition-colors">
                 Discover
               </Link>
-              <Link href="/search" className="text-sm text-gray-400 hover:text-[#FFD700] transition-colors">
+              <Link href="/search" className="text-sm text-gray-400 hover:text-[#ffd064] transition-colors">
                 Search Actors & Movies
               </Link>
-              <Link href="/rate" className="text-sm text-gray-400 hover:text-[#FFD700] transition-colors">
+              <Link href="/rate" className="text-sm text-gray-400 hover:text-[#ffd064] transition-colors">
                 Rate a Performance
               </Link>
-              <Link href="/leaderboard" className="text-sm text-gray-400 hover:text-[#FFD700] transition-colors">
+              <Link href="/leaderboard" className="text-sm text-gray-400 hover:text-[#ffd064] transition-colors">
                 Weekly Leaderboard
               </Link>
               {profile.username ? (
-                <Link href={`/u/${profile.username}`} className="text-sm text-gray-400 hover:text-[#FFD700] transition-colors">
+                <Link href={`/u/${profile.username}`} className="text-sm text-gray-400 hover:text-[#ffd064] transition-colors">
                   View Public Profile
                 </Link>
               ) : null}
@@ -231,12 +231,12 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
               className="relative group"
             >
               <div 
-                className="relative bg-[#141414] rounded-md p-5 sm:p-6 border border-white/[0.08] overflow-hidden"
+                className="relative bg-[#15161a] rounded-xl p-5 sm:p-6 border border-white/[0.08] overflow-hidden"
               >
                 <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6 relative z-10">
                   {/* Avatar */}
                   <div className="flex-shrink-0">
-                    <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-[#FFD700] to-[#FFA500] rounded-md flex items-center justify-center">
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-[#ffd064] to-[#FFA500] rounded-xl flex items-center justify-center">
                       <User className="w-10 h-10 sm:w-12 sm:h-12 text-black" />
                     </div>
                   </div>
@@ -256,7 +256,7 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
                       {profile.email}
                     </p>
                     <div className="flex items-center justify-center sm:justify-start gap-2">
-                      <Shield className="w-4 h-4 text-[#FFD700]" />
+                      <Shield className="w-4 h-4 text-[#ffd064]" />
                       <span className="text-sm text-gray-400">{getAccountType()}</span>
                     </div>
                   </div>
@@ -284,11 +284,11 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
               {/* Download Data Card */}
               <div className="relative group">
                 <div 
-                  className="relative bg-[#141414] p-4 sm:p-5 rounded-md border border-white/[0.08] overflow-hidden h-full flex flex-col"
+                  className="relative bg-[#15161a] p-4 sm:p-5 rounded-xl border border-white/[0.08] overflow-hidden h-full flex flex-col"
                 >
                   <div className="flex items-center gap-3 mb-3 relative z-10">
-                    <div className="w-10 h-10 bg-[#FFD700]/20 rounded-lg flex items-center justify-center">
-                      <Download className="w-5 h-5 text-[#FFD700]" />
+                    <div className="w-10 h-10 bg-[#ffd064]/20 rounded-lg flex items-center justify-center">
+                      <Download className="w-5 h-5 text-[#ffd064]" />
                     </div>
                     <h3 className="font-semibold text-white">Download Data</h3>
                   </div>
@@ -297,7 +297,7 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
                   </p>
                   <button
                     onClick={handleExportData}
-                    className="relative w-full h-12 px-4 rounded-md border border-[#FFD700]/30 bg-[#FFD700]/10 hover:bg-[#FFD700]/20 text-[#FFD700] font-medium transition-colors duration-200 flex items-center justify-center gap-2 relative z-10"
+                    className="relative w-full h-12 px-4 rounded-xl border border-[#ffd064]/30 bg-[#ffd064]/10 hover:bg-[#ffd064]/20 text-[#ffd064] font-medium transition-colors duration-200 flex items-center justify-center gap-2 relative z-10"
                   >
                     <Download className="w-4 h-4" />
                     Download
@@ -308,11 +308,11 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
               {/* Sign Out Card */}
               <div className="relative group">
                 <div 
-                  className="relative bg-[#141414] p-4 sm:p-5 rounded-md border border-white/[0.08] overflow-hidden h-full flex flex-col"
+                  className="relative bg-[#15161a] p-4 sm:p-5 rounded-xl border border-white/[0.08] overflow-hidden h-full flex flex-col"
                 >
                   <div className="flex items-center gap-3 mb-3 relative z-10">
-                    <div className="w-10 h-10 bg-[#FFD700]/20 rounded-lg flex items-center justify-center">
-                      <LogOut className="w-5 h-5 text-[#FFD700]" />
+                    <div className="w-10 h-10 bg-[#ffd064]/20 rounded-lg flex items-center justify-center">
+                      <LogOut className="w-5 h-5 text-[#ffd064]" />
                     </div>
                     <h3 className="font-semibold text-white">Sign Out</h3>
                   </div>
@@ -321,7 +321,7 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
                   </p>
                   <button
                     onClick={() => handleLogout(router)}
-                    className="relative w-full h-12 px-4 rounded-md border border-[#FFD700]/30 bg-[#FFD700]/10 hover:bg-[#FFD700]/20 text-[#FFD700] font-medium transition-colors duration-200 flex items-center justify-center gap-2 relative z-10"
+                    className="relative w-full h-12 px-4 rounded-xl border border-[#ffd064]/30 bg-[#ffd064]/10 hover:bg-[#ffd064]/20 text-[#ffd064] font-medium transition-colors duration-200 flex items-center justify-center gap-2 relative z-10"
                   >
                     <LogOut className="w-4 h-4" />
                     Sign Out
@@ -338,7 +338,7 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
               className="relative group"
             >
               <div 
-                className="relative bg-[#141414] rounded-md p-5 sm:p-6 border border-white/[0.08] overflow-hidden"
+                className="relative bg-[#15161a] rounded-xl p-5 sm:p-6 border border-white/[0.08] overflow-hidden"
               >
                 <div className="flex items-center gap-3 mb-4 relative z-10">
                   <div className="w-10 h-10 bg-gray-500/20 rounded-lg flex items-center justify-center">
@@ -355,7 +355,7 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
                   <div className="flex justify-center sm:justify-start">
                     <button
                       onClick={() => setShowDeleteConfirm(true)}
-                      className="relative px-4 py-3 rounded-md border border-white/10 bg-white/5 hover:bg-white/10 text-zinc-400 font-medium transition-colors duration-200 flex items-center justify-center gap-2 h-12 relative z-10"
+                      className="relative px-4 py-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-zinc-400 font-medium transition-colors duration-200 flex items-center justify-center gap-2 h-12 relative z-10"
                     >
                       <Trash2 className="w-4 h-4" />
                       Delete Account
@@ -363,7 +363,7 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
                   </div>
                 ) : (
                   <div className="space-y-4 relative z-10">
-                    <div className="p-4 bg-white/5 border border-white/10 rounded-md">
+                    <div className="p-4 bg-white/5 border border-white/10 rounded-xl">
                       <h4 className="font-medium text-white mb-2">Confirm Account Deletion</h4>
                       <p className="text-sm text-gray-400 mb-4">
                         This will permanently delete your account, all ratings, and profile data. This action cannot be undone.
@@ -372,13 +372,13 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
                     <div className="flex flex-col sm:flex-row gap-3">
                       <button
                         onClick={handleDeleteAccount}
-                        className="px-4 py-3 bg-zinc-700 hover:bg-zinc-600 text-white font-medium rounded-md transition-colors duration-200 flex-1 h-12 flex items-center justify-center"
+                        className="px-4 py-3 bg-zinc-700 hover:bg-zinc-600 text-white font-medium rounded-xl transition-colors duration-200 flex-1 h-12 flex items-center justify-center"
                       >
                         Yes, Delete My Account
                       </button>
                       <button
                         onClick={() => setShowDeleteConfirm(false)}
-                        className="px-4 py-3 rounded-md border border-[#FFD700]/30 bg-[#FFD700]/10 hover:bg-[#FFD700]/20 text-[#FFD700] font-medium transition-colors duration-200 flex-1 h-12 flex items-center justify-center"
+                        className="px-4 py-3 rounded-xl border border-[#ffd064]/30 bg-[#ffd064]/10 hover:bg-[#ffd064]/20 text-[#ffd064] font-medium transition-colors duration-200 flex-1 h-12 flex items-center justify-center"
                       >
                         Cancel
                       </button>
@@ -392,4 +392,4 @@ export default function ProfileClient({ initialProfile = null }: ProfileClientPr
       </div>
     </SignedInLayout>
   )
-} 
+}

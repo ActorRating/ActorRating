@@ -119,10 +119,10 @@ export default async function AwardsEventPage({ params }: Props) {
         />
       ) : null}
       <HomeLayout>
-        <main className="min-h-screen bg-black text-white">
-          <article className="mx-auto max-w-3xl px-5 sm:px-8 py-12 sm:py-16">
-            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#FFD700]/70 mb-3">
-              <Link href="/awards" className="hover:text-[#FFD700]">
+        <div className="ar-community ar-awards">
+          <article className="mx-auto max-w-5xl px-5 sm:px-8 py-12 sm:py-16">
+            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#ffd064]/70 mb-3">
+              <Link href="/awards" className="hover:text-[#ffd064]">
                 Awards
               </Link>
               <span className="text-white/30"> / </span>
@@ -154,7 +154,7 @@ export default async function AwardsEventPage({ params }: Props) {
                     href={s.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#FFD700]/70 hover:text-[#FFD700] underline-offset-2 hover:underline"
+                    className="text-[#ffd064]/70 hover:text-[#ffd064] underline-offset-2 hover:underline"
                   >
                     {s.label}
                   </a>
@@ -163,7 +163,7 @@ export default async function AwardsEventPage({ params }: Props) {
             </div>
 
             {enrichedCategories.length === 0 ? (
-              <div className="border border-white/10 rounded-sm p-6 text-white/60 text-sm leading-relaxed">
+              <div className="border border-white/10 rounded-lg p-6 text-white/60 text-sm leading-relaxed">
                 Nominations are not published yet. This page will list official film
                 acting nominees with citations after{" "}
                 {event.nominationsDate
@@ -175,7 +175,7 @@ export default async function AwardsEventPage({ params }: Props) {
               <div className="space-y-16">
                 {enrichedCategories.map((cat) => (
                   <section key={cat.id} id={cat.id} className="scroll-mt-24">
-                    <h2 className="text-xl sm:text-2xl font-semibold text-[#FFD700] mb-3">
+                    <h2 className="text-xl sm:text-2xl font-semibold text-[#ffd064] mb-3">
                       {cat.name}
                     </h2>
                     <p className="text-sm text-white/55 mb-6 max-w-2xl leading-relaxed">
@@ -189,7 +189,7 @@ export default async function AwardsEventPage({ params }: Props) {
                             key={`${nom.actorName}-${nom.filmTitle}`}
                             className="py-4 flex gap-4 items-center"
                           >
-                            <div className="relative h-[4.5rem] w-12 shrink-0 overflow-hidden rounded-sm bg-zinc-900 ring-1 ring-white/10">
+                            <div className="relative h-[4.5rem] w-12 shrink-0 overflow-hidden rounded-lg bg-zinc-900 ring-1 ring-white/10">
                               {headshot ? (
                                 <FixedFillImage
                                   src={headshot}
@@ -204,7 +204,7 @@ export default async function AwardsEventPage({ params }: Props) {
                               )}
                             </div>
                             {nom.moviePosterUrl ? (
-                              <div className="relative hidden sm:block h-14 w-10 shrink-0 overflow-hidden rounded-sm bg-zinc-900 ring-1 ring-white/10">
+                              <div className="relative hidden sm:block h-14 w-10 shrink-0 overflow-hidden rounded-lg bg-zinc-900 ring-1 ring-white/10">
                                 <FixedFillImage
                                   src={nom.moviePosterUrl}
                                   alt={nom.filmTitle}
@@ -219,7 +219,7 @@ export default async function AwardsEventPage({ params }: Props) {
                                   {nom.actorPath ? (
                                     <Link
                                       href={nom.actorPath}
-                                      className="hover:text-[#FFD700] transition-colors"
+                                      className="hover:text-[#ffd064] transition-colors"
                                     >
                                       {nom.actorName}
                                     </Link>
@@ -230,7 +230,7 @@ export default async function AwardsEventPage({ params }: Props) {
                                   {nom.moviePath ? (
                                     <Link
                                       href={nom.moviePath}
-                                      className="hover:text-[#FFD700] transition-colors"
+                                      className="hover:text-[#ffd064] transition-colors"
                                     >
                                       {nom.filmTitle}
                                     </Link>
@@ -243,7 +243,7 @@ export default async function AwardsEventPage({ params }: Props) {
                               {nom.ratePath ? (
                                 <Link
                                   href={nom.ratePath}
-                                  className="text-sm text-[#FFD700]/80 hover:text-[#FFD700] whitespace-nowrap"
+                                  className="text-sm text-[#ffd064]/80 hover:text-[#ffd064] whitespace-nowrap"
                                 >
                                   Rate this performance →
                                 </Link>
@@ -276,20 +276,20 @@ export default async function AwardsEventPage({ params }: Props) {
               {odysseyHub ? (
                 <p>
                   Explore cast craft scores on{" "}
-                  <Link href={odysseyHub} className="text-[#FFD700]/80 hover:text-[#FFD700]">
+                  <Link href={odysseyHub} className="text-[#ffd064]/80 hover:text-[#ffd064]">
                     The Odyssey best performances hub
                   </Link>
                   .
                 </p>
               ) : null}
               <p>
-                <Link href="/awards" className="text-white/40 hover:text-[#FFD700]">
+                <Link href="/awards" className="text-white/40 hover:text-[#ffd064]">
                   ← All awards hubs
                 </Link>
               </p>
             </aside>
           </article>
-        </main>
+        </div>
       </HomeLayout>
     </>
   )

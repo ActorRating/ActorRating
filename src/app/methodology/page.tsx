@@ -54,9 +54,9 @@ export default function MethodologyPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }}
       />
       <HomeLayout>
-        <main className="min-h-screen bg-black text-white">
+        <div className="ar-reference min-h-screen">
           <article className="mx-auto max-w-3xl px-5 sm:px-8 py-16 sm:py-24">
-            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#FFD700]/70 mb-3">
+            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#ffd064]/70 mb-3">
               Methodology
             </p>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
@@ -68,7 +68,7 @@ export default function MethodologyPage() {
             </p>
 
             <section className="space-y-4 mb-12">
-              <h2 className="text-xl font-semibold text-[#FFD700]">What is rated</h2>
+              <h2 className="text-xl font-semibold text-[#ffd064]">What is rated</h2>
               <p className="text-white/80 leading-relaxed">
                 ActorRating rates <strong className="text-white">acting performances</strong> —
                 an actor in a specific movie — not overall film quality. A performance page lives
@@ -79,7 +79,7 @@ export default function MethodologyPage() {
             </section>
 
             <section className="space-y-4 mb-12">
-              <h2 className="text-xl font-semibold text-[#FFD700]">Five criteria</h2>
+              <h2 className="text-xl font-semibold text-[#ffd064]">Five criteria</h2>
               <p className="text-white/80 leading-relaxed">
                 Each rating scores these dimensions (labels match the live rating UI). Internally
                 each dimension is stored 0–100 under the field names in parentheses:
@@ -95,7 +95,7 @@ export default function MethodologyPage() {
             </section>
 
             <section className="space-y-4 mb-12">
-              <h2 className="text-xl font-semibold text-[#FFD700]">Community score</h2>
+              <h2 className="text-xl font-semibold text-[#ffd064]">Community score</h2>
               <ul className="list-disc pl-5 space-y-2 text-white/80">
                 <li>
                   For one rating: mean of the five dimension scores (0–100), then shown on a{" "}
@@ -115,7 +115,7 @@ export default function MethodologyPage() {
             </section>
 
             <section className="space-y-4 mb-12">
-              <h2 className="text-xl font-semibold text-[#FFD700]">
+              <h2 className="text-xl font-semibold text-[#ffd064]">
                 Ranking when few ratings exist
               </h2>
               <p className="text-white/80 leading-relaxed">
@@ -125,7 +125,7 @@ export default function MethodologyPage() {
                 film prior so a single extreme score does not dominate. Example:{" "}
                 <Link
                   href="/movies/the-odyssey-2026/best-performances"
-                  className="text-[#FFD700] underline-offset-2 hover:underline"
+                  className="text-[#ffd064] underline-offset-2 hover:underline"
                 >
                   community ranking for The Odyssey (2026)
                 </Link>
@@ -147,7 +147,7 @@ export default function MethodologyPage() {
             </section>
 
             <section className="space-y-4 mb-12">
-              <h2 className="text-xl font-semibold text-[#FFD700]">Indexable rate pages</h2>
+              <h2 className="text-xl font-semibold text-[#ffd064]">Indexable rate pages</h2>
               <p className="text-white/80 leading-relaxed">
                 A <code className="text-sm">/rate/...</code> page is treated as indexable only when
                 the role is not MINOR, the movie is not a malformed/featurette junk title, and the
@@ -161,7 +161,7 @@ export default function MethodologyPage() {
             </section>
 
             <section className="space-y-4 mb-12">
-              <h2 className="text-xl font-semibold text-[#FFD700]">TMDB</h2>
+              <h2 className="text-xl font-semibold text-[#ffd064]">TMDB</h2>
               <p className="text-white/80 leading-relaxed">
                 Cast, posters, and filmography metadata may come from The Movie Database (TMDB).
                 ActorRating community craft scores are separate. See footer TMDB attribution on
@@ -170,7 +170,7 @@ export default function MethodologyPage() {
             </section>
 
             <section className="space-y-4 mb-12">
-              <h2 className="text-xl font-semibold text-[#FFD700]">How often pages refresh</h2>
+              <h2 className="text-xl font-semibold text-[#ffd064]">How often pages refresh</h2>
               <p className="text-white/80 leading-relaxed">
                 Next.js <code className="text-sm">revalidate</code> (ISR) values currently in code:
               </p>
@@ -192,7 +192,7 @@ export default function MethodologyPage() {
             </section>
 
             <section className="space-y-4 mb-12">
-              <h2 className="text-xl font-semibold text-[#FFD700]">FAQ</h2>
+              <h2 className="text-xl font-semibold text-[#ffd064]">FAQ</h2>
               <dl className="space-y-6 text-white/80">
                 <div>
                   <dt className="font-semibold text-white">Do you rate movies?</dt>
@@ -223,21 +223,21 @@ export default function MethodologyPage() {
 
             <p className="text-sm text-white/50">
               Also see{" "}
-              <Link href="/stats" className="text-[#FFD700] hover:underline">
+              <Link href="/stats" className="text-[#ffd064] hover:underline">
                 Stats
               </Link>
               ,{" "}
-              <Link href="/about" className="text-[#FFD700] hover:underline">
+              <Link href="/about" className="text-[#ffd064] hover:underline">
                 About
               </Link>{" "}
               and{" "}
-              <Link href="/llms.txt" className="text-[#FFD700] hover:underline">
+              <Link href="/llms.txt" className="text-[#ffd064] hover:underline">
                 llms.txt
               </Link>
               .
             </p>
           </article>
-        </main>
+        </div>
       </HomeLayout>
     </>
   )

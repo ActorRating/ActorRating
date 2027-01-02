@@ -58,8 +58,8 @@ export function LegalDocument({
   )
 
   return (
-    <div className="min-h-screen bg-black w-full" style={SANS}>
-      <div className="max-w-5xl mx-auto px-5 sm:px-8 lg:px-10 pt-28 sm:pt-32 pb-20 sm:pb-28">
+    <div className="ar-reference min-h-screen" style={SANS}>
+      <div className="max-w-5xl mx-auto px-5 sm:px-8 lg:px-10 pt-12 sm:pt-16 pb-20 sm:pb-28">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-10 sm:mb-12">
           <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-zinc-600">
             Legal
@@ -70,10 +70,10 @@ export function LegalDocument({
                 key={lang}
                 type="button"
                 onClick={() => setLanguage(lang)}
-                className={`px-3 py-1.5 text-xs font-semibold tracking-wider uppercase rounded-md border transition-colors ${
+                className={`px-3 py-1.5 text-xs font-semibold tracking-wider uppercase rounded-xl border transition-colors ${
                   language === lang
-                    ? "bg-[#FFD700] text-black border-[#FFD700]"
-                    : "bg-transparent text-zinc-500 border-white/10 hover:text-[#FFD700] hover:border-[#FFD700]/40"
+                    ? "bg-[#ffd064] text-black border-[#ffd064]"
+                    : "bg-transparent text-zinc-500 border-white/10 hover:text-[#ffd064] hover:border-[#ffd064]/40"
                 }`}
               >
                 {lang}
@@ -108,7 +108,7 @@ export function LegalDocument({
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="text-sm text-zinc-500 hover:text-[#FFD700] transition-colors underline underline-offset-4 decoration-white/15 hover:decoration-[#FFD700]/50"
+                  className="text-sm text-zinc-500 hover:text-[#ffd064] transition-colors underline underline-offset-4 decoration-white/15 hover:decoration-[#ffd064]/50"
                 >
                   {link.label}
                 </Link>
@@ -131,7 +131,7 @@ export function LegalDocument({
                   <li key={item.id}>
                     <a
                       href={`#${item.id}`}
-                      className="block px-2 py-2 text-sm text-zinc-500 hover:text-[#FFD700] transition-colors rounded-md"
+                      className="block px-2 py-2 text-sm text-zinc-500 hover:text-[#ffd064] transition-colors rounded-xl"
                     >
                       {item.label}
                     </a>
@@ -152,7 +152,7 @@ export function LegalDocument({
                 >
                   <div className="mb-5 sm:mb-6">
                     <h2
-                      className="text-xs font-semibold tracking-[0.18em] uppercase text-[#FFD700]"
+                      className="text-xs font-semibold tracking-[0.18em] uppercase text-[#ffd064]"
                       style={SANS}
                     >
                       {section.title}
@@ -172,7 +172,7 @@ export function LegalDocument({
                         {section.list.map((item, itemIndex) => (
                           <li key={itemIndex} className="flex gap-3">
                             <span
-                              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FFD700]/80"
+                              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ffd064]/80"
                               aria-hidden
                             />
                             <span>{item}</span>
@@ -190,7 +190,7 @@ export function LegalDocument({
                 Questions about this document? Email{" "}
                 <a
                   href="mailto:contact@actorrating.com"
-                  className="text-[#FFD700] hover:underline"
+                  className="text-[#ffd064] hover:underline"
                 >
                   contact@actorrating.com
                 </a>

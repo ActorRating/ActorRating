@@ -9,7 +9,8 @@ import { pageSocial } from "@/lib/seo/social";
 export const revalidate = 3600;
 
 const TITLE = "Discover Acting Performances";
-const DESCRIPTION = "Search and browse acting performances to rate. Popular, legendary, and recent favorites — plus familiar faces and the full catalog via search.";
+const DESCRIPTION =
+  "Search and browse acting performances to rate. Popular, legendary, and recent favorites — plus familiar faces and the full catalog via search.";
 const URL = "https://actorrating.com/discover";
 
 export const metadata: Metadata = {
@@ -23,9 +24,13 @@ export const metadata: Metadata = {
 };
 
 export default async function DiscoverPage() {
-  let initialPopular: Awaited<ReturnType<typeof loadLandingRails>>["popular"] = [];
-  let initialLegendary: Awaited<ReturnType<typeof loadLandingRails>>["legendary"] = [];
-  let initialRecent: Awaited<ReturnType<typeof loadLandingRails>>["recent"] = [];
+  let initialPopular: Awaited<ReturnType<typeof loadLandingRails>>["popular"] =
+    [];
+  let initialLegendary: Awaited<
+    ReturnType<typeof loadLandingRails>
+  >["legendary"] = [];
+  let initialRecent: Awaited<ReturnType<typeof loadLandingRails>>["recent"] =
+    [];
   let initialActors: Awaited<ReturnType<typeof getPopularActors>> = [];
   try {
     const rails = await loadLandingRails();
@@ -49,9 +54,9 @@ export default async function DiscoverPage() {
         initialLegendary={initialLegendary}
         initialRecent={initialRecent}
         initialActors={initialActors}
-      />
-      {/* Throws on DB failure rather than rendering an empty top-rated block. */}
-      <DiscoverTopRatedPerformancesSection />
+      >
+        <DiscoverTopRatedPerformancesSection />
+      </DiscoverPageClient>
     </>
   );
 }

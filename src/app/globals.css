@@ -8,10 +8,10 @@
  */
 :root {
   /* Brand Colors */
-  --gold-primary: #D4AF37;
-  --gold-bright: #FFD700;
-  --gold-light: #FFE55C;
-  --gold-deep: #FFA500;
+  --gold-primary: #ffd064;
+  --gold-bright: #ffd064;
+  --gold-light: #ffda75;
+  --gold-deep: #ffc54b;
   --gold-muted: #C9A961;
   --gold-dark: #B8941C;
   --gold-bronze: #8B7355;
@@ -39,33 +39,35 @@
   --info: #3b82f6;
 
   /* Legacy Shadcn Compatibility */
-  --background: #000000;
+  --background: #0a0b0e;
   --foreground: #f5f5f5;
-  --primary: #D4AF37;
+  --primary: #ffd064;
   --primary-foreground: #000000;
   --secondary: #0a0a0a;
   --secondary-foreground: #e5e5e5;
-  --accent: #D4AF37;
+  --accent: #ffd064;
   --accent-foreground: #000000;
   --muted: #1a1a1a;
   --muted-foreground: #a3a3a3;
   --border: #333333;
   --input: #0a0a0a;
-  --ring: #D4AF37;
+  --ring: #ffd064;
   --popover: #0a0a0a;
   --popover-foreground: #f5f5f5;
 
-  /* Typography — display/heading = Cormorant Garamond (loaded as --font-cormorant-garamond) */
+  /* Keep the font variable names used by existing components. */
+  --font-geist-sans: CinemaSans, system-ui, sans-serif;
+  --font-cormorant-garamond: CinemaDisplay, Georgia, serif;
   --font-display: var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif;
   --font-heading: var(--font-display);
-  --font-body: 'Inter', sans-serif;
+  --font-body: var(--font-geist-sans);
   /* Legacy aliases — prefer --font-heading / --font-display in new code */
   --font-cinzel: var(--font-display);
   --font-playfair-display: var(--font-display);
 
   /* Gradients */
-  --gradient-gold-primary: linear-gradient(135deg, #FFE55C 0%, #FFD700 50%, #FFA500 100%);
-  --gradient-gold-button: linear-gradient(135deg, #D4AF37 0%, #C9A961 100%);
+  --gradient-gold-primary: linear-gradient(135deg, #ffda75 0%, #ffd064 50%, #ffc54b 100%);
+  --gradient-gold-button: linear-gradient(135deg, #ffd064 0%, #C9A961 100%);
   --gradient-spotlight: radial-gradient(circle at center, rgba(212, 175, 55, 0.15) 0%, rgba(212, 175, 55, 0.08) 30%, rgba(212, 175, 55, 0.03) 60%, transparent 100%);
   --gradient-fade-up: linear-gradient(to top, #000000 0%, transparent 100%);
   --gradient-fade-down: linear-gradient(to bottom, #000000 0%, transparent 100%);
@@ -108,7 +110,7 @@
 }
 
 body {
-  background: #000000;
+  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
   position: relative;
@@ -121,7 +123,7 @@ body {
 .hero {
   position: relative;
   overflow: visible;
-  background: #000000;
+  background: var(--background);
   z-index: 0;
 }
 
@@ -152,8 +154,8 @@ body {
 /* Legacy button styles (keeping for compatibility) */
 .cta-premium-outline {
   background: rgba(10, 10, 12, 0.8) !important;
-  border: 1.5px solid #D4AF37 !important;
-  color: #D4AF37 !important;
+  border: 1.5px solid #ffd064 !important;
+  color: #ffd064 !important;
   padding: 14px 32px !important;
   border-radius: 8px !important;
   font-family: var(--font-heading), Georgia, serif !important;
@@ -167,7 +169,7 @@ body {
 
 .cta-premium-outline:hover {
   background: rgba(212, 175, 55, 0.1) !important;
-  border-color: #D4AF37 !important;
+  border-color: #ffd064 !important;
   box-shadow: 0 4px 20px rgba(212, 175, 55, 0.35), 0 0 30px rgba(212, 175, 55, 0.15) !important;
   transform: translateY(-1px) !important;
   color: #F5D98F !important;
@@ -189,7 +191,7 @@ main {
 html,
 body {
   height: auto;
-  background: #000000;
+  background: var(--background);
   width: 100%;
   max-width: 100%;
   -webkit-text-size-adjust: 100%;
@@ -267,7 +269,7 @@ main {
 .steps-carousel-dots .steps-dot-active,
 .performance-carousel-dots .performance-dot-active,
 .features-carousel-dots .features-dot-active {
-  background-color: #FFD700 !important;
+  background-color: #ffd064 !important;
   opacity: 1 !important;
   width: 5px !important;
   height: 5px !important;
@@ -402,21 +404,21 @@ section {
   /* Apply safe-area-inset to body globally */
   body {
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    background-color: #000;
+    background-color: var(--background);
     /* Match app background */
   }
 
   /* Ensure main content respects safe area */
   main {
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    background-color: #000;
+    background-color: var(--background);
   }
 
   /* Ensure root container respects safe area */
   #__next {
     min-height: 100dvh;
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    background-color: #000;
+    background-color: var(--background);
   }
 
   /* Ensure fixed bottom elements account for safe area */
@@ -1508,27 +1510,6 @@ nav {
   flex-shrink: 0;
 }
 
-/* Live “Just rated” ticker on home / discover */
-@keyframes last-rated-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.last-rated-marquee-track {
-  animation: last-rated-marquee 60s linear infinite;
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .last-rated-marquee-track {
-    animation: none;
-  }
-}
-
 /* Fade in animation for hero text - GPU-safe, disabled on mobile */
 @keyframes fade-in-hero {
   from {
@@ -1645,7 +1626,7 @@ nav {
   top: 0;
   left: 1.25rem;
   transform: translateY(-50%) scale(0.85);
-  color: #FFD700;
+  color: #ffd064;
   background: rgba(10, 10, 10, 0.95);
   padding: 0 6px;
   margin-left: -6px;

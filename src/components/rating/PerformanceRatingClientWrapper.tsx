@@ -1,5 +1,6 @@
 "use client"
 
+import { CatalogArt } from "@/components/cinema/CatalogArt"
 import React, { useState, useCallback, memo, useMemo, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
@@ -21,14 +22,14 @@ import { fetchGuestSuccessRecommendations, type SuccessCarouselPerf } from '@/li
 import { SuccessRateAnotherCarousel } from '@/components/rating/SuccessRateAnotherCarousel'
 import { COMMENT_MAX_LENGTH } from '@/lib/validation/ratingComment'
 import { PerformanceReviewsSection } from '@/components/rating/PerformanceReviewsSection'
-import { TurnstileWidget } from '@/components/auth/TurnstileWidget'
+import { TurnstileWidget, useTurnstileSiteKey } from '@/components/auth/TurnstileWidget'
 import { LeaderboardOptInPrompt } from '@/components/rating/LeaderboardOptInPrompt'
 import { COMMUNITY_CRITERION_LABELS } from '@/lib/ratings/community-stats'
 import { RATING_CRITERIA } from '@/lib/rating'
 import { ShareSaveCard } from '@/components/share/ShareSaveCard'
 import { scorecardDownloadName, scorecardImagePath } from '@/lib/share/cardUrls'
 
-const GOLD = 'linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)'
+const GOLD = 'var(--button-gold)'
 const DISPLAY = 'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif'
 
 // Lotto-style number roll hook - shows rolling numbers like a slot machine
@@ -553,7 +554,7 @@ const RatingSliderCard = memo(function RatingSliderCard({
             className="absolute top-0 left-0 h-full rounded-full pointer-events-none"
             style={{
               width: localValue === 0 ? '0px' : `calc(16px + ${localValue}% * (100% - 32px) / 100%)`,
-              background: 'linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)',
+              background: 'var(--button-gold)',
               boxShadow: '0 0 20px rgba(255, 215, 0, 0.3)',
             }}
           />
@@ -653,8 +654,8 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
   const [reviewComment, setReviewComment] = useState(initialRating?.comment ?? "")
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
   const [honeypotWebsite, setHoneypotWebsite] = useState("")
-  const turnstileRequired =
-    !user && Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim())
+  const siteKey = useTurnstileSiteKey()
+  const turnstileRequired = !user && (Boolean(siteKey) || process.env.NODE_ENV === "production")
   const [reviewIsSpoiler, setReviewIsSpoiler] = useState(Boolean(initialRating?.isSpoiler))
 
   // Detect iOS Safari to disable animations for critical UI
@@ -1909,14 +1910,15 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
 
   return (
     <div 
-      className="min-h-screen bg-black relative overflow-x-hidden"
+      className="ar-rate-surface min-h-screen relative overflow-x-clip"
       style={{
         contentVisibility: 'visible',
         contain: 'none',
       }}
     >
+      <CatalogArt actor={performance.actor.name} movie={performance.movie.title} year={performance.movie.year} src={performance.actor.imageUrl || performance.movie.posterUrl}/>
       <motion.div
-        className={`relative max-w-[900px] mx-auto px-3 sm:px-6 pb-8 sm:pb-20 md:pb-24 ${
+        className={`ar-rate-body relative max-w-[900px] mx-auto px-3 sm:px-6 pb-8 sm:pb-20 md:pb-24 ${
           user
             ? showInDepthSliders
               ? 'pt-14 sm:pt-20 md:pt-24'
@@ -1929,72 +1931,36 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
           contentVisibility: 'visible',
           contain: 'none',
         }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.7, ease: [0.22, 0.61, 0.36, 1] }}
+        initial={false}
       >
 
             {/* Header Section - Mobile optimized */}
         <div
-          className="text-center mb-3 sm:mb-6 md:mb-8 px-1 sm:px-0"
+          className="ar-rate-heading"
           style={{
             opacity: 1,
             transform: 'none',
             display: submitPhase === 'success' ? 'none' : undefined,
           }}
         >
-          {/* Actor Name - visual hero; document H1 is in RatePageCrawlShell (SSR) */}
-          <div
-            id="actor-name-header"
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-2 sm:mb-4 tracking-tight px-1 text-white leading-tight"
-            style={{
-              fontFamily: DISPLAY,
-            }}
-          >
-            {performance.actor.name}
+          <div>
+            <span className="ar-label">Rate the performance</span>
+            <div id="actor-name-header">{performance.actor.name}</div>
+            <h2>{performance.movie.title} <span>· {performance.movie.year}</span></h2>
           </div>
-          {/* Movie Title - Clean, non-italic styling */}
-          <div className="px-1">
-            <h2
-              className="text-2xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold mb-1 sm:mb-1.5 tracking-tight text-[#FFD700] leading-snug"
-              style={{
-                fontFamily: DISPLAY,
-              }}
-            >
-              {performance.movie.title}
-            </h2>
-            <p
-              className="text-lg sm:text-xl md:text-2xl text-zinc-400 font-medium"
-              style={{
-                fontFamily: 'var(--font-geist-sans), sans-serif',
-              }}
-            >
-              {performance.movie.year}
-            </p>
-            <p
-              className="text-base sm:text-base md:text-lg text-zinc-400 font-medium mt-3 sm:mt-4 px-2 max-w-xl mx-auto leading-snug"
-              style={{
-                fontFamily: 'var(--font-geist-sans), sans-serif',
-              }}
-            >
-              How does your rating compare?
-            </p>
-          </div>
-
-          {/* Actor + movie — same framed tiles as actor/movie pages */}
-          <div className="flex justify-center items-end gap-4 sm:gap-6 mt-5 sm:mt-6">
+          <div className="ar-rate-pair">
             <ActorHeadshot
               name={performance.actor.name}
               imageUrl={upgradeActorImageRes(performance.actor.imageUrl)}
               size="lg"
               loading="eager"
             />
-            <MoviePoster
+            {performance.movie.posterUrl !== performance.actor.imageUrl && <MoviePoster
               title={performance.movie.title}
               posterUrl={performance.movie.posterUrl}
               size="lg"
               loading="eager"
-            />
+            />}
           </div>
 
         </div>
@@ -2074,7 +2040,7 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
             {submitPhase !== 'success' && (
               <div
                 ref={scoreRef}
-                className="relative mx-auto -mb-3 sm:mb-8 z-50 w-[240px] sm:w-[280px] md:w-[300px]"
+                className="ar-rate-score relative mx-auto -mb-3 sm:mb-8 z-50 w-[240px] sm:w-[280px] md:w-[300px]"
                 style={{ 
                   marginTop: '0',
                   opacity: isSticky ? 0 : 1,
@@ -2162,7 +2128,7 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
             {/* Rating Card - Discover surface language */}
             {submitPhase !== 'success' && (
               <div
-                className="relative rounded-md border border-white/[0.08] bg-[#141414] p-4 sm:p-6 md:p-8 lg:p-12 py-4 sm:py-10 md:py-12 space-y-3 sm:space-y-6 md:space-y-8 lg:space-y-10 overflow-visible w-full max-w-full mx-auto"
+                className="ar-rate-card relative rounded-2xl border border-white/[0.08] bg-[#141414] p-4 sm:p-6 md:p-8 lg:p-12 py-4 sm:py-10 md:py-12 space-y-3 sm:space-y-6 md:space-y-8 lg:space-y-10 overflow-visible w-full max-w-full mx-auto"
                 style={{
                   contentVisibility: 'visible',
                   contain: 'none',
@@ -2182,13 +2148,8 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
                         Each criterion is scored individually. Final score is the average of all five.
                       </p>
                     ) : (
-                      <p
-                        className="text-2xl sm:text-2xl md:text-2xl text-white font-semibold tracking-tight px-1 leading-snug"
-                        style={{
-                          fontFamily: DISPLAY,
-                        }}
-                      >
-                        How good was this Performance?
+                      <p className="text-xl sm:text-2xl text-white font-semibold tracking-tight leading-snug">
+                        How would you rate this performance?
                       </p>
                     )}
                   </div>
@@ -2234,8 +2195,8 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
                             hideLabel
                           />
                         </div>
-                        <p className="text-center text-xs sm:text-sm text-[#71717a] font-medium -mt-2 sm:-mt-1 px-1">
-                          Slide to rate — takes 2 seconds
+                        <p className="text-center text-xs sm:text-sm text-zinc-400 font-medium -mt-2 sm:-mt-1 px-1">
+                          Drag the slider to set your score
                         </p>
                         <div className="pt-3 sm:pt-5 flex justify-center w-full max-w-[600px] mx-auto">
                           <button
@@ -3159,7 +3120,7 @@ export const PerformanceRatingClientWrapper = memo(function PerformanceRatingCli
                     disabled={isGeneratingImage}
                     className="inline-flex items-center justify-center sm:justify-center gap-0 sm:gap-2 h-12 w-12 sm:w-auto sm:px-4 sm:py-3 rounded-full sm:rounded-2xl text-[11px] sm:text-xs font-semibold transition-all duration-200 active:scale-95 disabled:opacity-50"
                     style={{
-                      background: 'linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)',
+                      background: 'var(--button-gold)',
                       border: 'none',
                       color: '#000000',
                     }}

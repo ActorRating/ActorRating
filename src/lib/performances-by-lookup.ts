@@ -46,7 +46,8 @@ function computeAverage(ratings: Array<Record<string, unknown>> = []): number {
 }
 
 export async function getPerformancesByLookup(
-  targets: LookupTarget[]
+  targets: LookupTarget[],
+  { signedInOnly = false }: { signedInOnly?: boolean } = {},
 ): Promise<EnrichedPerformance[]> {
   if (isStaticProductionBuild()) return []
   if (!Array.isArray(targets) || targets.length === 0) return []
@@ -103,7 +104,7 @@ export async function getPerformancesByLookup(
 
   const ratingPairs = matched.map((p) => ({ actorId: p.actorId, movieId: p.movieId }))
   const ratings = await prisma.rating.findMany({
-    where: { OR: ratingPairs },
+    where: { OR: ratingPairs, ...(signedInOnly ? { userId: { not: null } } : {}) },
     select: {
       actorId: true,
       movieId: true,

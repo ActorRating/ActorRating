@@ -1,5 +1,6 @@
 "use client"
 
+import { CatalogArt } from "@/components/cinema/CatalogArt"
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter, useParams, usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -146,7 +147,7 @@ function FilmographyPosterBadge({ name, imageUrl }: { name: string; imageUrl?: s
         />
       ) : (
         <div className="flex h-10 min-w-10 items-center justify-center px-2 bg-[#161616]">
-          <span className="text-sm font-bold text-[#FFD700]/75">{name.charAt(0)}</span>
+          <span className="text-sm font-bold text-[#ffd064]/75">{name.charAt(0)}</span>
         </div>
       )}
     </div>
@@ -646,7 +647,7 @@ export default function ActorPageClient({
     return (
       <Layout>
         <div className="min-h-screen flex items-center justify-center">
-          <BouncingBallsLoader size="lg" color="#FFD700" />
+          <BouncingBallsLoader size="lg" color="#ffd064" />
         </div>
       </Layout>
     )
@@ -667,7 +668,7 @@ export default function ActorPageClient({
 
   return (
     <Layout>
-      <div className="min-h-screen bg-black">
+      <div className="min-h-screen ar-catalog-page">
         {/* Post-Rating Feedback */}
         <AnimatePresence>
           {showRatingFeedback && ratingFeedbackData && (
@@ -677,13 +678,13 @@ export default function ActorPageClient({
               exit={{ opacity: 0, y: -20 }}
               className="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-full mx-4"
             >
-              <div className="bg-[#141414] border border-white/[0.08] rounded-md p-6">
+              <div className="bg-[#141414] border border-white/[0.08] rounded-xl p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex-1">
                     <h3 className="text-lg font-bold text-white mb-2">Rating saved</h3>
                     <div className="space-y-1">
                       <p className="text-sm text-gray-300">
-                        Your score: <span className="text-[#FFD700] font-semibold">{ratingFeedbackData.userScore.toFixed(1)}/10</span>
+                        Your score: <span className="text-[#ffd064] font-semibold">{ratingFeedbackData.userScore.toFixed(1)}/10</span>
                       </p>
                       {ratingFeedbackData.communityScore !== null && (
                         <p className="text-sm text-gray-400">
@@ -734,9 +735,9 @@ export default function ActorPageClient({
                     }
                   >
                     <button
-                      className="w-full px-4 py-2 rounded-md text-black text-sm font-bold transition-transform duration-200 hover:scale-[1.02]"
+                      className="w-full px-4 py-2 rounded-xl text-black text-sm font-bold transition-transform duration-200 hover:scale-[1.02]"
                       style={{
-                        background: 'linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)',
+                        background: 'linear-gradient(135deg, #ffda75 0%, #ffd064 40%, #FFA500 85%, #FF8C00 100%)',
                       }}
                     >
                       Rate Another Performance
@@ -748,44 +749,22 @@ export default function ActorPageClient({
           )}
         </AnimatePresence>
 
-        {/* Hero Section - extra top padding + safe area so round back button isn't cut off under navbar */}
-        <div
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16"
-          style={{ paddingTop: 'max(5.5rem, calc(5rem + env(safe-area-inset-top, 0px)))' }}
-        >
-          {/* Back Button — no opacity gate: in-app WebViews may not run Framer enter animations */}
-          <motion.div
-            initial={{ x: -12 }}
-            animate={{ x: 0 }}
-            transition={{ duration: 0.4 }}
-            className="mb-6 sm:mb-8"
-          >
-            <Link
-              href={user ? "/dashboard" : "/"}
-              className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-white/10 text-zinc-400 hover:text-white hover:border-white/20 transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Link>
-          </motion.div>
-
-          {/* Actor Info — visible immediately; transform-only motion (no opacity:0 enter) */}
-          <motion.div
-            initial={{ y: 16 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center mb-12"
-          >
-            {/* Actor headshot */}
+        <div className="ar-catalog">
+          <div className="ar-profile-head">
+          <CatalogArt actor={actor.name} src={actor.imageUrl}/>
+          <Link href={user?"/dashboard":"/"} className="ar-circle" aria-label="Back to home"><ArrowLeft size={18}/></Link>
+          <div className="ar-profile-inner">
+                      {/* Actor headshot */}
             {actor.imageUrl && (
               <motion.div
-                initial={{ scale: 0.96 }}
+                initial={false}
                 animate={{ scale: 1 }}
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="flex justify-center mb-6"
+                className="ar-profile-photo"
               >
                 {/* Portrait crop at 2:3 — matches TMDB photo shape, no aggressive squaring */}
                 <div
-                  className="relative overflow-hidden rounded-md ring-1 ring-white/[0.08]"
+                  className="relative overflow-hidden rounded-xl ring-1 ring-white/[0.08]"
                   style={{
                     width: 'clamp(140px, 30vw, 220px)',
                     aspectRatio: '2/3',
@@ -798,7 +777,10 @@ export default function ActorPageClient({
                 </div>
               </motion.div>
             )}
-            <h1
+
+          <div className="ar-profile-copy">
+            <p className="ar-label">Actor profile</p>
+                        <h1
               className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 sm:mb-8 text-white tracking-tight leading-[1.15]"
               style={{
                 fontFamily:
@@ -811,9 +793,9 @@ export default function ActorPageClient({
             {/* Primary CTA - Rate a Performance (scrolls to performance cards) */}
             {dedupedPerformances.length > 0 && (
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.6 }}
+
                 className="mb-8 sm:mb-10"
               >
                 <button
@@ -821,9 +803,9 @@ export default function ActorPageClient({
                   onClick={() => {
                     (document.getElementById('first-performance-card') ?? document.getElementById('performances-section'))?.scrollIntoView({ behavior: 'smooth', block: 'center' })
                   }}
-                  className="px-7 py-3.5 sm:px-8 sm:py-4 rounded-md text-black text-[15px] sm:text-base font-bold transition-transform duration-200 hover:scale-[1.02] flex items-center justify-center gap-2 mx-auto min-h-[44px]"
+                  className="px-7 py-3.5 sm:px-8 sm:py-4 rounded-xl text-black text-[15px] sm:text-base font-bold transition-transform duration-200 hover:scale-[1.02] flex items-center justify-center gap-2  min-h-[44px]"
                   style={{
-                    background: 'linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)',
+                    background: 'var(--button-gold)',
                     color: 'black'
                   }}
                 >
@@ -845,19 +827,19 @@ export default function ActorPageClient({
               } else if (Array.isArray(actor.awards)) {
                 awardsList = actor.awards
               }
-              
+
               // Only show Oscar badge if we have verified Oscar data (result === 'won' and award name contains oscar)
               const hasVerifiedOscar = awardsList.some(a => {
                 const awardName = (a.award || a.title || '').toLowerCase()
                 const isOscar = awardName.includes('oscar') || awardName.includes('academy award')
                 return isOscar && a.result === 'won'
               })
-              
+
               return hasVerifiedOscar ? (
                 <motion.p
-                  initial={{ opacity: 0 }}
+                  initial={false}
                   animate={{ opacity: 1 }}
-                  transition={{ duration: 0.8, delay: 0.5 }}
+
                   className="text-lg sm:text-xl text-gray-400 mb-6"
                 >
                   Oscar Winner • Known for intense transformations
@@ -867,9 +849,9 @@ export default function ActorPageClient({
 
             {(birthYear || actor.nationality?.trim()) && (
               <motion.p
-                initial={{ opacity: 0 }}
+                initial={false}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.55 }}
+
                 className="text-base sm:text-lg text-gray-400 mb-4"
               >
                 {[birthYear ? `Born ${birthYear}` : null, actor.nationality?.trim() || null]
@@ -883,10 +865,10 @@ export default function ActorPageClient({
               const bioIsLong = bioText.length > 200
               return (
                 <motion.div
-                  initial={{ opacity: 0 }}
+                  initial={false}
                   animate={{ opacity: 1 }}
-                  transition={{ duration: 0.6, delay: 0.6 }}
-                  className="max-w-2xl mx-auto mb-6 sm:mb-8 px-1 text-left sm:text-center"
+
+                  className="max-w-2xl  mb-6 sm:mb-8 px-1  "
                 >
                   <p
                     className={`text-base sm:text-lg text-gray-400 leading-relaxed ${
@@ -899,7 +881,7 @@ export default function ActorPageClient({
                     <button
                       type="button"
                       onClick={() => setBioExpanded((v) => !v)}
-                      className="mt-2 text-sm font-medium text-[#FFD700] hover:text-[#FFE55C] transition-colors"
+                      className="mt-2 text-sm font-medium text-[#ffd064] hover:text-[#ffda75] transition-colors"
                       aria-expanded={bioExpanded}
                     >
                       {bioExpanded ? 'Show less' : 'Read more'}
@@ -908,53 +890,58 @@ export default function ActorPageClient({
                 </motion.div>
               )
             })()}
-              
+
+
+            </div>
+           </div>
+          </div>
+          <motion.div className="ar-profile-data text-center">
             {/* Divider - Minimal */}
             <motion.div
-              initial={{ width: 0, opacity: 0 }}
+              initial={false}
               animate={{ width: "180px", opacity: 1 }}
-              transition={{ duration: 2, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
+
               className="h-[1px] mx-auto mb-8 sm:mb-10 relative"
             >
-              <div 
+              <div
                 className="h-full w-full bg-white/20"
               />
             </motion.div>
 
             {/* Critic Aggregate vs Community Rating — always separate */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.9, ease: 'easeOut' }}
+
               className="mb-8 max-w-2xl mx-auto"
             >
               <div
-                className="rounded-md p-5 sm:p-6 text-left border border-white/[0.08] bg-white/[0.03]"
+                className="rounded-xl p-5 sm:p-6 text-left border border-white/[0.08] bg-white/[0.03]"
               >
-                <p className="text-[10px] font-bold tracking-[0.2em] uppercase mb-4 text-center" style={{ color: '#52525b' }}>
+                <p className="text-[10px] font-bold tracking-[0.2em] uppercase mb-4 text-center" style={{ color: '#a5a6b0' }}>
                   Scores
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
                   <div
-                    className={`rounded-md p-4 ${
+                    className={`rounded-xl p-4 ${
                       careerScore != null && communityStats.totalRatings > 0
-                        ? 'border border-[#FFD700]/30 bg-[#FFD700]/10'
+                        ? 'border border-[#ffd064]/30 bg-[#ffd064]/10'
                         : 'border border-white/[0.06] bg-transparent'
                     }`}
                   >
-                    <p className="text-[10px] font-bold tracking-[0.18em] uppercase mb-1.5 text-[#FFD700]/80">
+                    <p className="text-[10px] font-bold tracking-[0.18em] uppercase mb-1.5 text-[#ffd064]/80">
                       Community
                     </p>
                     {careerScore != null && communityStats.totalRatings > 0 ? (
                       <>
                         <div className="flex items-baseline gap-1.5">
                           <span
-                            className="text-4xl sm:text-5xl font-black tabular-nums text-[#FFD700] leading-none"
+                            className="text-4xl sm:text-5xl font-black tabular-nums text-[#ffd064] leading-none"
                             style={{ fontFamily: 'var(--font-geist-sans), sans-serif' }}
                           >
                             {(careerScore / 10).toFixed(1)}
                           </span>
-                          <span className="text-sm font-semibold text-[#FFD700]/50">/10</span>
+                          <span className="text-sm font-semibold text-[#ffd064]/50">/10</span>
                         </div>
                         <p className="text-[11px] mt-2 leading-snug text-zinc-500">
                           From{' '}
@@ -972,7 +959,7 @@ export default function ActorPageClient({
                       </p>
                     )}
                   </div>
-                  <div className="rounded-md p-4 border border-white/[0.06]">
+                  <div className="rounded-xl p-4 border border-white/[0.06]">
                     <p className="text-[10px] font-bold tracking-[0.18em] uppercase mb-1.5 text-zinc-500">
                       TMDB film score
                     </p>
@@ -1016,9 +1003,9 @@ export default function ActorPageClient({
             {/* Five-criteria career breakdown */}
             {careerCriteriaAverages && (
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 1.0, ease: 'easeOut' }}
+
                 className="mb-8 max-w-3xl mx-auto w-full"
               >
                 {communityStats.ratedPerformancesCount >= 5 ? (
@@ -1033,21 +1020,21 @@ export default function ActorPageClient({
                       How the community rates {actor.name}&apos;s performances
                     </h3>
                     <div className="space-y-3">
-                      {careerCriteriaAverages.map(({ key, label, shortLabel, Icon, avg }, index) => {
+                      {careerCriteriaAverages.map(({ key, label, shortLabel, Icon, avg }) => {
                         const pct = Math.min(100, Math.max(0, avg))
                         const display10 = (avg / 10).toFixed(1)
                         return (
                           <motion.div
                             key={key}
-                            initial={{ opacity: 0, x: -12 }}
+                            initial={false}
                             animate={{ opacity: 1, x: 0 }}
-                            transition={{ duration: 0.4, delay: 1.05 + index * 0.06 }}
-                            className="rounded-md border border-white/[0.08] bg-[#141414] px-4 py-3 sm:px-5 sm:py-4"
+
+                            className="rounded-xl border border-white/[0.08] bg-[#141414] px-4 py-3 sm:px-5 sm:py-4"
                           >
                             <div className="flex items-center justify-between gap-3 mb-2">
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="p-1.5 rounded-md bg-[#FFD700]/10 flex-shrink-0">
-                                  <Icon className="w-4 h-4 text-[#FFD700]" />
+                                <div className="p-1.5 rounded-xl bg-[#ffd064]/10 flex-shrink-0">
+                                  <Icon className="w-4 h-4 text-[#ffd064]" />
                                 </div>
                                 <span className="text-sm sm:text-base font-medium text-gray-200 truncate" title={label}>
                                   <span className="sm:hidden">{shortLabel}</span>
@@ -1055,11 +1042,11 @@ export default function ActorPageClient({
                                 </span>
                               </div>
                               <span
-                                className="text-lg sm:text-xl font-bold text-[#FFD700] tabular-nums flex-shrink-0"
+                                className="text-lg sm:text-xl font-bold text-[#ffd064] tabular-nums flex-shrink-0"
                                 style={{ fontFamily: 'var(--font-geist-sans), sans-serif' }}
                               >
                                 {display10}
-                                <span className="text-sm font-semibold text-[#FFD700]/60">/10</span>
+                                <span className="text-sm font-semibold text-[#ffd064]/60">/10</span>
                               </span>
                             </div>
                             <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
@@ -1067,7 +1054,7 @@ export default function ActorPageClient({
                                 className="h-full rounded-full transition-all duration-500"
                                 style={{
                                   width: `${pct}%`,
-                                  background: 'linear-gradient(90deg, #FFE55C 0%, #FFD700 50%, #FFA500 100%)',
+                                  background: 'linear-gradient(90deg, #ffda75 0%, #ffd064 50%, #FFA500 100%)',
                                 }}
                               />
                             </div>
@@ -1078,7 +1065,7 @@ export default function ActorPageClient({
                   </>
                 ) : (
                   <div
-                    className="p-5 sm:p-6 rounded-md border border-white/[0.08] bg-[#141414] text-center"
+                    className="p-5 sm:p-6 rounded-xl border border-white/[0.08] bg-[#141414] text-center"
                   >
                     <TrendingUp className="w-5 h-5 text-gray-400 mx-auto mb-2" />
                     <p className="text-sm sm:text-base text-gray-400">
@@ -1095,14 +1082,14 @@ export default function ActorPageClient({
         {/* Onboarding Card - Rate Your First Performance - Mini Performance Card Style */}
         {user && !userHasRatedActor && communityStats.highestRated && (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1.0 }}
+
             className="max-w-md mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16"
           >
             <div className="mb-4">
               <h3 className="text-xl sm:text-2xl font-bold text-white text-center"
-                style={{ 
+                style={{
                   fontFamily: 'var(--font-geist-sans), sans-serif',
                   letterSpacing: '0.02em',
                 }}
@@ -1113,17 +1100,17 @@ export default function ActorPageClient({
                 Rate {actor.name}'s most iconic performance
               </p>
             </div>
-            
-            <div className="relative p-5 sm:p-6 rounded-md border border-white/[0.08] bg-[#141414] overflow-hidden">
+
+            <div className="relative p-5 sm:p-6 rounded-xl border border-white/[0.08] bg-[#141414] overflow-hidden">
               <div className="relative z-10 flex flex-col h-full">
                 <div className="flex-1">
                   {/* Top Row: Rating Badge and Year */}
                   <div className="flex items-center justify-between mb-4">
                     {/* Score Pill - Top Left */}
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#FFD700]/10 border border-[#FFD700]/25">
-                      <FaStar className="w-5 h-5 text-[#FFD700]" />
-                      <span 
-                        className="text-2xl sm:text-3xl font-bold text-[#FFD700]"
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#ffd064]/10 border border-[#ffd064]/25">
+                      <FaStar className="w-5 h-5 text-[#ffd064]" />
+                      <span
+                        className="text-2xl sm:text-3xl font-bold text-[#ffd064]"
                         style={{
                           fontFamily: 'var(--font-geist-sans), sans-serif',
                           fontVariantNumeric: 'tabular-nums',
@@ -1132,13 +1119,13 @@ export default function ActorPageClient({
                         {((communityStats.highestRated.averageScore || 0) / 10).toFixed(1)}
                       </span>
                     </div>
-                    
+
                     {/* Movie Year - Top Right */}
                     <div className="text-[#a3a3a3] text-base font-medium">
                       {communityStats.highestRated.movie.year}
                     </div>
                   </div>
-                  
+
                   {/* Social Proof - Rating Count in Bubble */}
                   {(() => {
                     const ratingCount = communityStats.highestRated?.ratingCount || 0
@@ -1165,25 +1152,25 @@ export default function ActorPageClient({
 
                 {/* Rate Button */}
                 <div className="mt-auto pt-4">
-                  <Link 
+                  <Link
                     href={getRateUrl(
-                      { 
-                        id: communityStats.highestRated.actor.id, 
-                        name: communityStats.highestRated.actor.name, 
-                        slug: communityStats.highestRated.actor.slug || null 
+                      {
+                        id: communityStats.highestRated.actor.id,
+                        name: communityStats.highestRated.actor.name,
+                        slug: communityStats.highestRated.actor.slug || null
                       },
-                      { 
-                        id: communityStats.highestRated.movie.id, 
-                        title: communityStats.highestRated.movie.title, 
-                        year: communityStats.highestRated.movie.year, 
-                        slug: communityStats.highestRated.movie.slug || null 
+                      {
+                        id: communityStats.highestRated.movie.id,
+                        title: communityStats.highestRated.movie.title,
+                        year: communityStats.highestRated.movie.year,
+                        slug: communityStats.highestRated.movie.slug || null
                       }
                     )}
                   >
-                    <button 
-                      className="w-full px-8 py-4 rounded-md text-black text-[15px] font-bold transition-transform duration-200 hover:scale-[1.02] cursor-pointer min-h-[44px]"
+                    <button
+                      className="w-full px-8 py-4 rounded-xl text-black text-[15px] font-bold transition-transform duration-200 hover:scale-[1.02] cursor-pointer min-h-[44px]"
                       style={{
-                        background: 'linear-gradient(135deg, #FFE55C 0%, #FFD700 40%, #FFA500 85%, #FF8C00 100%)',
+                        background: 'linear-gradient(135deg, #ffda75 0%, #ffd064 40%, #FFA500 85%, #FF8C00 100%)',
                       }}
                     >
                       <span className="flex items-center justify-center gap-2">
@@ -1215,26 +1202,26 @@ export default function ActorPageClient({
 
           // Only show section if we have verified award data (not empty and has valid award info)
           if (awardsList.length === 0) return null
-          
+
           // Filter to only show awards with verified data
-          const verifiedAwards = awardsList.filter(a => 
+          const verifiedAwards = awardsList.filter(a =>
             (a.award || a.title) && (a.result === 'won' || a.result === 'nominated')
           )
-          
+
           if (verifiedAwards.length === 0) return null
 
           return (
             <motion.div
-              initial={{ opacity: 0, y: 40 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 1.2 }}
+
               className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16"
             >
               <div className="flex items-center gap-3 mb-6">
                 <Award className="w-6 h-6 text-gray-400" />
-                <h2 
+                <h2
                   className="text-2xl sm:text-3xl font-bold text-white tracking-tight"
-                  style={{ 
+                  style={{
                     fontFamily: 'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif',
                   }}
                 >
@@ -1245,24 +1232,24 @@ export default function ActorPageClient({
                 {verifiedAwards.map((award, index) => (
                   <motion.div
                     key={index}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={false}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 1.3 + index * 0.1 }}
-                    className={`p-5 rounded-md border ${
-                      award.result === 'won' 
-                        ? 'bg-[#FFD700]/10 border-[#FFD700]/30' 
+
+                    className={`p-5 rounded-xl border ${
+                      award.result === 'won'
+                        ? 'bg-[#ffd064]/10 border-[#ffd064]/30'
                         : 'bg-[#141414] border-white/[0.08]'
                     }`}
                   >
                     <div className="flex items-start gap-3">
                       <div className={`p-2 rounded-lg ${
-                        award.result === 'won' 
-                          ? 'bg-[#FFD700]/20' 
+                        award.result === 'won'
+                          ? 'bg-[#ffd064]/20'
                           : 'bg-blue-500/20'
                       }`}>
                         <Award className={`w-5 h-5 ${
-                          award.result === 'won' 
-                            ? 'text-[#FFD700]' 
+                          award.result === 'won'
+                            ? 'text-[#ffd064]'
                             : 'text-blue-400'
                         }`} />
                       </div>
@@ -1272,7 +1259,7 @@ export default function ActorPageClient({
                             {award.award || award.title || 'Award'}
                           </h3>
                           {award.result === 'won' && (
-                            <span className="px-2 py-1 text-xs font-bold text-[#FFD700] bg-[#FFD700]/20 rounded-full">
+                            <span className="px-2 py-1 text-xs font-bold text-[#ffd064] bg-[#ffd064]/20 rounded-full">
                               Winner
                             </span>
                           )}
@@ -1289,7 +1276,7 @@ export default function ActorPageClient({
                         )}
                         {award.movie && (
                           <p className="text-sm text-gray-300 italic mb-1">
-                            for <span className="text-[#FFD700]">{award.movie}</span>
+                            for <span className="text-[#ffd064]">{award.movie}</span>
                           </p>
                         )}
                         {award.year && (
@@ -1312,9 +1299,9 @@ export default function ActorPageClient({
           <>
             <motion.div
               id="filmography"
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
+
               className="mb-10 sm:mb-12"
             >
               {/* Mobile: Stacked layout, Desktop: Same line */}
@@ -1322,16 +1309,16 @@ export default function ActorPageClient({
                 {/* Left side: Filmography heading and bubble */}
                 <div className="flex items-center gap-3 sm:gap-4 flex-nowrap justify-center sm:justify-start flex-shrink-0 min-w-0">
                   <Film className="w-7 h-7 sm:w-6 sm:h-6 text-gray-400 flex-shrink-0" />
-                  <h2 
+                  <h2
                     className="text-2xl sm:text-3xl font-bold text-white text-center sm:text-left flex-shrink-0 min-w-0 tracking-tight"
-                    style={{ 
+                    style={{
                       fontFamily: 'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif',
                     }}
                   >
                     Filmography
                   </h2>
                 </div>
-                
+
                 {/* Right side: Search Bar and Sort */}
                 <div className="flex items-center gap-4 sm:gap-3 w-full sm:w-auto flex-shrink min-w-0">
                   <div className="relative flex-1 sm:w-96 lg:w-[28rem] max-w-full">
@@ -1347,8 +1334,8 @@ export default function ActorPageClient({
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search for movie name"
-                        className="w-full pl-12 pr-10 py-4 sm:py-3 rounded-md bg-[#1a1a1a] border border-white/10 text-white placeholder:text-zinc-500 focus:outline-none focus:ring-0 focus:border-white/20 transition-all text-base"
-                        
+                        className="w-full pl-12 pr-10 py-4 sm:py-3 rounded-xl bg-[#1a1a1a] border border-white/10 text-white placeholder:text-zinc-500 focus:outline-none focus:ring-0 focus:border-white/20 transition-all text-base"
+
                       />
                       {searchQuery && (
                         <button
@@ -1362,39 +1349,39 @@ export default function ActorPageClient({
                       )}
                     </div>
                   </div>
-                  
+
                   {/* Sort Button */}
                   <div className="relative">
                     <button
                       onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
-                      className="flex items-center gap-2 px-4 py-4 sm:py-3 rounded-md bg-[#1a1a1a] border border-white/10 text-white hover:border-white/20 transition-all text-sm font-medium whitespace-nowrap"
+                      className="flex items-center gap-2 px-4 py-4 sm:py-3 rounded-xl bg-[#1a1a1a] border border-white/10 text-white hover:border-white/20 transition-all text-sm font-medium whitespace-nowrap"
                     >
                       <span>
-                        {sortBy === 'relevance' ? (searchQuery.trim() ? 'Relevance' : 'Year') : 
+                        {sortBy === 'relevance' ? (searchQuery.trim() ? 'Relevance' : 'Year') :
                          sortBy === 'alphabetical' ? 'A-Z' :
-                         sortBy === 'year' ? 'Year' : 
+                         sortBy === 'year' ? 'Year' :
                          sortBy === 'most-rated' ? 'Most Rated' :
                          sortBy === 'controversial' ? 'Controversial' : 'Highest Rated'}
                       </span>
                       <ChevronDown className={`w-4 h-4 transition-transform ${sortDropdownOpen ? 'rotate-180' : ''}`} />
                     </button>
-                    
+
                     {/* Sort Dropdown */}
                     {sortDropdownOpen && (
                       <>
-                        <div 
-                          className="fixed inset-0 z-40" 
+                        <div
+                          className="fixed inset-0 z-40"
                           onClick={() => setSortDropdownOpen(false)}
                         />
-                        <div className="absolute right-0 mt-2 z-50 w-64 sm:w-56 rounded-md bg-[#1a1a1a] border border-white/[0.08] overflow-hidden shadow-lg">
+                        <div className="absolute right-0 mt-2 z-50 w-64 sm:w-56 rounded-xl bg-[#1a1a1a] border border-white/[0.08] overflow-hidden shadow-lg">
                           <button
                             onClick={() => {
                               setSortBy('rating')
                               setSortDropdownOpen(false)
                             }}
                             className={`w-full px-5 py-4 sm:px-4 sm:py-3 text-left text-base sm:text-sm transition-colors ${
-                              sortBy === 'rating' 
-                                ? 'text-[#FFD700] bg-[#FFD700]/10' 
+                              sortBy === 'rating'
+                                ? 'text-[#ffd064] bg-[#ffd064]/10'
                                 : 'text-gray-300 hover:text-white hover:bg-white/5'
                             }`}
                           >
@@ -1406,8 +1393,8 @@ export default function ActorPageClient({
                               setSortDropdownOpen(false)
                             }}
                             className={`w-full px-5 py-4 sm:px-4 sm:py-3 text-left text-base sm:text-sm transition-colors ${
-                              sortBy === 'most-rated' 
-                                ? 'text-[#FFD700] bg-[#FFD700]/10' 
+                              sortBy === 'most-rated'
+                                ? 'text-[#ffd064] bg-[#ffd064]/10'
                                 : 'text-gray-300 hover:text-white hover:bg-white/5'
                             }`}
                           >
@@ -1419,8 +1406,8 @@ export default function ActorPageClient({
                               setSortDropdownOpen(false)
                             }}
                             className={`w-full px-5 py-4 sm:px-4 sm:py-3 text-left text-base sm:text-sm transition-colors ${
-                              sortBy === 'controversial' 
-                                ? 'text-[#FFD700] bg-[#FFD700]/10' 
+                              sortBy === 'controversial'
+                                ? 'text-[#ffd064] bg-[#ffd064]/10'
                                 : 'text-gray-300 hover:text-white hover:bg-white/5'
                             }`}
                           >
@@ -1432,8 +1419,8 @@ export default function ActorPageClient({
                               setSortDropdownOpen(false)
                             }}
                             className={`w-full px-5 py-4 sm:px-4 sm:py-3 text-left text-base sm:text-sm transition-colors ${
-                              sortBy === 'year' 
-                                ? 'text-[#FFD700] bg-[#FFD700]/10' 
+                              sortBy === 'year'
+                                ? 'text-[#ffd064] bg-[#ffd064]/10'
                                 : 'text-gray-300 hover:text-white hover:bg-white/5'
                             }`}
                           >
@@ -1445,8 +1432,8 @@ export default function ActorPageClient({
                               setSortDropdownOpen(false)
                             }}
                             className={`w-full px-5 py-4 sm:px-4 sm:py-3 text-left text-base sm:text-sm transition-colors ${
-                              sortBy === 'alphabetical' 
-                                ? 'text-[#FFD700] bg-[#FFD700]/10' 
+                              sortBy === 'alphabetical'
+                                ? 'text-[#ffd064] bg-[#ffd064]/10'
                                 : 'text-gray-300 hover:text-white hover:bg-white/5'
                             }`}
                           >
@@ -1462,9 +1449,9 @@ export default function ActorPageClient({
 
             {filteredAndRankedPerformances.length > 0 ? (
               <motion.div
-                initial={{ opacity: 0 }}
+                initial={false}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.5, delay: 0.3 }}
+
                 className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
               >
                 {filteredAndRankedPerformances.map((performance, index) => {
@@ -1486,19 +1473,19 @@ export default function ActorPageClient({
                 return (
                   <motion.div
                     key={performance.id}
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={false}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: 0.3 + index * 0.05, ease: [0.22, 1, 0.36, 1] }}
-                    style={{ willChange: 'transform, opacity' }}
+
+
                     className="group relative"
                     id={index === 0 ? 'first-performance-card' : undefined}
                   >
                     {/* Premium Card - Clean & Cinematic - Matching performances page */}
                     {/* Highest Rated Card - Subtle distinction */}
-                    <div 
-                      className={`relative h-full p-5 sm:p-6 rounded-md border overflow-hidden transition-colors duration-200 ${
+                    <div
+                      className={`relative h-full p-5 sm:p-6 rounded-xl border overflow-hidden transition-colors duration-200 ${
                         isHighestRated
-                          ? 'bg-[#141414] border-[#FFD700]/35'
+                          ? 'bg-[#141414] border-[#ffd064]/35'
                           : 'bg-[#141414] border-white/[0.08] hover:border-white/20'
                       }`}
                     >
@@ -1512,7 +1499,7 @@ export default function ActorPageClient({
                               posterUrl={(performance.movie as any).posterUrl}
                               size="lg"
                               loading="lazy"
-                              rounded="rounded-md"
+                              rounded="rounded-xl"
                             />
                             <div className="absolute -bottom-3 -right-3 z-10 pointer-events-none">
                               <FilmographyPosterBadge name={actor.name} imageUrl={actor.imageUrl} />
@@ -1530,7 +1517,7 @@ export default function ActorPageClient({
                             <div className="flex flex-col items-end gap-1.5 shrink-0 pt-1">
                               <span className="text-[#a3a3a3] text-base font-medium">{performance.movie.year}</span>
                               {hasUserRated && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase text-[#FFD700]/60 px-2 py-0.5 rounded-full border border-[#FFD700]/20">
+                                <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase text-[#ffd064]/60 px-2 py-0.5 rounded-full border border-[#ffd064]/20">
                                   ✓ Rated
                                 </span>
                               )}
@@ -1604,16 +1591,16 @@ export default function ActorPageClient({
               </motion.div>
             ) : (
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
                 className="text-center py-16"
               >
-                <div className="inline-block p-8 rounded-md bg-[#141414] border border-white/[0.08]">
+                <div className="inline-block p-8 rounded-xl bg-[#141414] border border-white/[0.08]">
                   <Film className="w-16 h-16 text-gray-400 mx-auto mb-4" />
                   <h3 className="text-xl font-semibold text-gray-300 mb-2">No performances found</h3>
                   <p className="text-gray-500">
-                    {searchQuery 
+                    {searchQuery
                       ? `No performances match "${searchQuery}"`
                       : "This actor doesn't have any performances yet."
                     }
@@ -1624,12 +1611,12 @@ export default function ActorPageClient({
           </>
         ) : (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
+
             className="text-center py-16"
           >
-            <div className="relative mx-auto w-fit p-8 sm:p-10 rounded-md border border-white/[0.08] bg-[#141414]">
+            <div className="relative mx-auto w-fit p-8 sm:p-10 rounded-xl border border-white/[0.08] bg-[#141414]">
               <Film className="w-12 h-12 text-zinc-600 mx-auto mb-4" />
               <p className="text-base text-zinc-500">No performances found for this actor yet.</p>
             </div>

@@ -62,9 +62,9 @@ export default function ContactPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }}
       />
       <HomeLayout>
-        <main className="min-h-screen bg-black text-white">
+        <div className="ar-reference min-h-screen">
           <article className="mx-auto max-w-3xl px-5 sm:px-8 py-16 sm:py-24">
-            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#FFD700]/70 mb-3">
+            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#ffd064]/70 mb-3">
               Contact
             </p>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
@@ -81,12 +81,12 @@ export default function ContactPage() {
               Email{" "}
               <a
                 href={`mailto:${ORGANIZATION_CONTACT_EMAIL}`}
-                className="text-[#FFD700] hover:underline"
+                className="text-[#ffd064] hover:underline"
               >
                 {ORGANIZATION_CONTACT_EMAIL}
               </a>
               . That is the same address listed in{" "}
-              <Link href="/llms.txt" className="text-[#FFD700] hover:underline">
+              <Link href="/llms.txt" className="text-[#ffd064] hover:underline">
                 llms.txt
               </Link>
               , privacy, and terms. Please use a clear subject line and include relevant
@@ -94,7 +94,7 @@ export default function ContactPage() {
             </p>
 
             <section className="space-y-8 mb-12">
-              <h2 className="text-xl font-semibold text-[#FFD700]">What to send</h2>
+              <h2 className="text-xl font-semibold text-[#ffd064]">What to send</h2>
               {TOPICS.map((topic) => (
                 <div key={topic.title} className="space-y-2">
                   <h3 className="text-lg font-semibold text-white">{topic.title}</h3>
@@ -104,18 +104,18 @@ export default function ContactPage() {
             </section>
 
             <section className="space-y-4 mb-12">
-              <h2 className="text-xl font-semibold text-[#FFD700]">Before you write</h2>
+              <h2 className="text-xl font-semibold text-[#ffd064]">Before you write</h2>
               <p className="text-white/80 leading-relaxed">
                 For how scores are calculated, start with{" "}
-                <Link href="/methodology" className="text-[#FFD700] hover:underline">
+                <Link href="/methodology" className="text-[#ffd064] hover:underline">
                   Methodology
                 </Link>
                 . For product background, see{" "}
-                <Link href="/about" className="text-[#FFD700] hover:underline">
+                <Link href="/about" className="text-[#ffd064] hover:underline">
                   About
                 </Link>
                 . Privacy and account requests are covered in the{" "}
-                <Link href="/privacy" className="text-[#FFD700] hover:underline">
+                <Link href="/privacy" className="text-[#ffd064] hover:underline">
                   Privacy Policy
                 </Link>
                 . Community averages on public pages come from signed-in ratings only; we
@@ -128,7 +128,7 @@ export default function ContactPage() {
               </p>
             </section>
           </article>
-        </main>
+        </div>
       </HomeLayout>
     </>
   )

@@ -57,25 +57,24 @@ export default async function ForumIndexPage() {
 
   return (
     <HomeLayout>
-      <main className="min-h-screen bg-black text-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+      <div className="ar-community ar-forum">
+        <div className="max-w-5xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
             <div>
               <p
                 className="text-[10px] font-bold tracking-[0.22em] uppercase mb-3"
-                style={{ color: "#FFD700" }}
+                style={{ color: "#ffd064" }}
               >
                 Community
               </p>
               <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-4">Debate Forum</h1>
               <p className="text-base sm:text-lg leading-relaxed text-zinc-400 max-w-2xl">
-                Argue the takes that matter — showdowns, snubs, craft, and everything in between.
+                Compare performances, revisit awards snubs and talk about the craft of acting.
               </p>
             </div>
             <Link
               href="/forum/new"
-              className="inline-flex items-center justify-center rounded-sm px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-black"
-              style={{ background: "linear-gradient(90deg, #FFD700, #FFA500)" }}
+              className="ar-gold"
             >
               New thread
             </Link>
@@ -93,7 +92,7 @@ export default async function ForumIndexPage() {
                     className="group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-5 transition-colors hover:bg-white/[0.02]"
                   >
                     <div>
-                      <div className="text-lg font-semibold group-hover:text-[#FFD700] transition-colors">
+                      <div className="text-lg font-semibold group-hover:text-[#ffd064] transition-colors">
                         {cat.name}
                       </div>
                       {cat.description ? (
@@ -138,7 +137,7 @@ export default async function ForumIndexPage() {
             )}
           </section>
         </div>
-      </main>
+      </div>
     </HomeLayout>
   )
 }

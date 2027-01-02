@@ -233,7 +233,7 @@ export default function RegisterPage() {
   return (
     <AuthLayout
       heroTitle="Join ActorRating"
-      heroSubtitle="Pick a username and start rating performances"
+      heroSubtitle="Keep your ratings, revisit favorite roles and see how your scores compare."
       heroSubtitleMobile="Create your account in seconds"
       title="Create Account"
       subtitle="Pick a username, then create your account"

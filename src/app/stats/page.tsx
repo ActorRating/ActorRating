@@ -209,9 +209,9 @@ export default async function StatsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(dataset) }}
       />
       <HomeLayout>
-        <main className="min-h-screen bg-black text-white">
+        <div className="ar-reference min-h-screen">
           <article className="mx-auto max-w-3xl px-5 sm:px-8 py-16 sm:py-24">
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FFD700]/70">
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#ffd064]/70">
               Stats
             </p>
             <h1 className="mb-4 text-3xl font-bold tracking-tight sm:text-4xl">
@@ -223,11 +223,11 @@ export default async function StatsPage() {
             <p className="mb-10 text-sm italic text-white/55">
               As of {asOfLabel} (Istanbul time). Signed-in community ratings only.
               Method:{" "}
-              <Link href="/methodology" className="text-[#FFD700] hover:underline">
+              <Link href="/methodology" className="text-[#ffd064] hover:underline">
                 /methodology
               </Link>
               . Raw numbers:{" "}
-              <Link href="/api/stats" className="text-[#FFD700] hover:underline">
+              <Link href="/api/stats" className="text-[#ffd064] hover:underline">
                 /api/stats
               </Link>
               .
@@ -259,7 +259,7 @@ export default async function StatsPage() {
             <section className="mb-12 space-y-4" aria-labelledby="stats-numbers-heading">
               <h2
                 id="stats-numbers-heading"
-                className="text-xl font-semibold text-[#FFD700]"
+                className="text-xl font-semibold text-[#ffd064]"
               >
                 The numbers
               </h2>
@@ -326,7 +326,7 @@ export default async function StatsPage() {
             >
               <h2
                 id="stats-top-rated-heading"
-                className="text-xl font-semibold text-[#FFD700]"
+                className="text-xl font-semibold text-[#ffd064]"
               >
                 Top-rated performances (minimum 3 signed-in ratings)
               </h2>
@@ -337,7 +337,7 @@ export default async function StatsPage() {
                 used on{" "}
                 <Link
                   href="/movies/the-odyssey-2026/best-performances"
-                  className="text-[#FFD700] hover:underline"
+                  className="text-[#ffd064] hover:underline"
                 >
                   film hubs
                 </Link>
@@ -374,7 +374,7 @@ export default async function StatsPage() {
                             {href ? (
                               <Link
                                 href={href}
-                                className="text-[#FFD700] hover:underline"
+                                className="text-[#ffd064] hover:underline"
                               >
                                 {label}
                               </Link>
@@ -420,7 +420,7 @@ export default async function StatsPage() {
             >
               <h2
                 id="stats-most-rated-heading"
-                className="text-xl font-semibold text-[#FFD700]"
+                className="text-xl font-semibold text-[#ffd064]"
               >
                 Most-rated performances
               </h2>
@@ -458,7 +458,7 @@ export default async function StatsPage() {
                             {href ? (
                               <Link
                                 href={href}
-                                className="text-[#FFD700] hover:underline"
+                                className="text-[#ffd064] hover:underline"
                               >
                                 {label}
                               </Link>
@@ -482,7 +482,7 @@ export default async function StatsPage() {
                 The only film with an enabled performance hub,{" "}
                 <Link
                   href="/movies/the-odyssey-2026/best-performances"
-                  className="text-[#FFD700] hover:underline"
+                  className="text-[#ffd064] hover:underline"
                 >
                   <em>The Odyssey</em> (2026)
                 </Link>
@@ -497,7 +497,7 @@ export default async function StatsPage() {
             >
               <h2
                 id="stats-criteria-heading"
-                className="text-xl font-semibold text-[#FFD700]"
+                className="text-xl font-semibold text-[#ffd064]"
               >
                 Criteria averages, all signed-in ratings
               </h2>
@@ -536,7 +536,7 @@ export default async function StatsPage() {
                   ? "The five averages sit within 0.1 of each other. Because the site-wide average is about 8, a score of 8 is typical on ActorRating, not exceptional."
                   : "Because the site-wide average is about 8, a score of 8 is typical on ActorRating, not exceptional."}{" "}
                 The criteria are defined on{" "}
-                <Link href="/methodology" className="text-[#FFD700] hover:underline">
+                <Link href="/methodology" className="text-[#ffd064] hover:underline">
                   /methodology
                 </Link>
                 .
@@ -546,7 +546,7 @@ export default async function StatsPage() {
             <section className="mb-12 space-y-4" aria-labelledby="stats-method-heading">
               <h2
                 id="stats-method-heading"
-                className="text-xl font-semibold text-[#FFD700]"
+                className="text-xl font-semibold text-[#ffd064]"
               >
                 Method
               </h2>
@@ -563,7 +563,7 @@ export default async function StatsPage() {
                   <strong className="text-white">Who counts.</strong> Only ratings from
                   signed-in accounts. Guest ratings are stored but excluded from every
                   number here. See{" "}
-                  <Link href="/methodology" className="text-[#FFD700] hover:underline">
+                  <Link href="/methodology" className="text-[#ffd064] hover:underline">
                     /methodology
                   </Link>
                   .
@@ -587,7 +587,7 @@ export default async function StatsPage() {
                 <li>
                   <strong className="text-white">Source.</strong> The public aggregates
                   endpoint{" "}
-                  <Link href="/api/stats" className="text-[#FFD700] hover:underline">
+                  <Link href="/api/stats" className="text-[#ffd064] hover:underline">
                     /api/stats
                   </Link>
                   , which is cached for about five minutes. This page refreshes from
@@ -609,7 +609,7 @@ export default async function StatsPage() {
             >
               <h2
                 id="stats-unavailable-heading"
-                className="text-xl font-semibold text-[#FFD700]"
+                className="text-xl font-semibold text-[#ffd064]"
               >
                 Not available yet
               </h2>
@@ -626,33 +626,33 @@ export default async function StatsPage() {
             <section className="mb-12 space-y-3" aria-labelledby="stats-cite-heading">
               <h2
                 id="stats-cite-heading"
-                className="text-xl font-semibold text-[#FFD700]"
+                className="text-xl font-semibold text-[#ffd064]"
               >
                 Cite this page
               </h2>
-              <blockquote className="border-l-2 border-[#FFD700]/40 pl-4 text-sm italic text-white/70">
+              <blockquote className="border-l-2 border-[#ffd064]/40 pl-4 text-sm italic text-white/70">
                 ActorRating, &quot;State of ActorRating ratings — December 2026&quot;,
                 updated {asOfLabel}, https://actorrating.com/stats
               </blockquote>
               <p className="text-sm text-white/50">
                 <Link
                   href="/movies/the-odyssey-2026/best-performances"
-                  className="text-[#FFD700] hover:underline"
+                  className="text-[#ffd064] hover:underline"
                 >
                   Odyssey hub
                 </Link>
                 {" · "}
-                <Link href="/methodology" className="text-[#FFD700] hover:underline">
+                <Link href="/methodology" className="text-[#ffd064] hover:underline">
                   Methodology
                 </Link>
                 {" · "}
-                <Link href="/lists" className="text-[#FFD700] hover:underline">
+                <Link href="/lists" className="text-[#ffd064] hover:underline">
                   All lists
                 </Link>
               </p>
             </section>
           </article>
-        </main>
+        </div>
       </HomeLayout>
     </>
   )

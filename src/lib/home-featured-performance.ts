@@ -1,130 +1,113 @@
-import type { EnrichedPerformance } from '@/lib/performances-by-lookup'
-import { getRateUrl } from '@/lib/slugHelper'
-import { createActorSlug, createMovieSlug } from '@/lib/createSlug'
+import type { EnrichedPerformance } from "@/lib/performances-by-lookup";
+import { createActorSlug, createMovieSlug } from "@/lib/createSlug";
+import { getRateUrl } from "@/lib/slugHelper";
+import { MIN_SIGNED_IN_RATINGS_FOR_PUBLIC_SCORE } from "@/lib/ratings/community-stats";
 
-/** Serializable props for hero + conversion CTAs (server or client). */
-export type FeaturedHeroPayload = {
-  rateHref: string
-  actorName: string
-  movieTitle: string
-  year: string
-  communityScore: string | null
-  actorImageUrl?: string | null
-  moviePosterUrl?: string | null
-  headline: string
-  subline: string
+function still(
+  actor: string,
+  movie: string,
+  year: number,
+  role: string,
+  image: string,
+  focus: number,
+  movieSlug = createMovieSlug(movie, year),
+) {
+  return { actor, movie, year, role, image, focus, movieSlug };
 }
 
-/** Guest-first homepage primary CTA — Odyssey best-performances hub. */
-export const HOME_PRIMARY_RATE_HREF = "/movies/the-odyssey-2026/best-performances"
+// Editorial selection and crop positions. Ratings and identifiers always come from the catalog.
+export const homeSelection = [
+  still(
+    "Cillian Murphy",
+    "Oppenheimer",
+    2023,
+    "J. Robert Oppenheimer",
+    "atom",
+    50,
+  ),
+  still(
+    "Timothée Chalamet",
+    "Dune: Part Two",
+    2024,
+    "Paul Atreides",
+    "paul2",
+    48,
+  ),
+  still("Emma Stone", "Poor Things", 2023, "Bella Baxter", "stone", 90),
+  still("Joaquin Phoenix", "Joker", 2019, "Arthur Fleck", "phoenix", 79),
+  still("Zendaya", "Dune: Part Two", 2024, "Chani", "paul", 34),
+  still(
+    "Leonardo DiCaprio",
+    "The Wolf of Wall Street",
+    2013,
+    "Jordan Belfort",
+    "leo",
+    50,
+  ),
+  still("Ana de Armas", "Blade Runner 2049", 2017, "Joi", "joi", 48),
+  still("Heath Ledger", "The Dark Knight", 2008, "The Joker", "ledger", 67),
+  still(
+    "Margot Robbie",
+    "The Wolf of Wall Street",
+    2013,
+    "Naomi Lapaglia",
+    "margot",
+    33,
+  ),
+  still(
+    "Michelle Yeoh",
+    "Everything Everywhere All at Once",
+    2022,
+    "Evelyn Wang",
+    "yeoh",
+    48,
+    "everything-everywhere-all-at-once",
+  ),
+  still("J.K. Simmons", "Whiplash", 2014, "Terence Fletcher", "fletcher", 30),
+  still(
+    "Florence Pugh",
+    "Dune: Part Two",
+    2024,
+    "Princess Irulan",
+    "princess",
+    38,
+  ),
+  still(
+    "Daniel Day-Lewis",
+    "There Will Be Blood",
+    2007,
+    "Daniel Plainview",
+    "plainview",
+    55,
+  ),
+];
+export const homeSpotlights = ["atom", "stone", "ledger", "yeoh", "plainview"];
+export const HOME_PRIMARY_RATE_HREF = "/discover";
 
-/** Fixed landing hero — change this when you want a new featured still. */
-export const FIXED_LANDING_HERO = {
-  actor: 'Matt Damon',
-  movie: 'The Odyssey',
-  year: 2026,
-  headline: 'How do you rate Matt Damon in The Odyssey?',
-  subline:
-    'One quick score—or five Oscar-inspired dimensions: emotional range, believability, technical skill, screen presence, and chemistry.',
-  /** Full forest still — Damon with the army (pre-sized WebP; AVIF via <picture>) */
-  backdropUrl: '/hero/odyssey-damon-forest.webp',
-} as const
-
-export function fixedLandingHeroLookupTarget(): {
-  actor: string
-  movie: string
-  year: number
-} {
-  return {
-    actor: FIXED_LANDING_HERO.actor,
-    movie: FIXED_LANDING_HERO.movie,
-    year: FIXED_LANDING_HERO.year,
-  }
+export function homePerformances(rows: EnrichedPerformance[]) {
+  return homeSelection.map((item) => {
+    const row = rows.find(
+      (p) =>
+        p.actor.name === item.actor &&
+        p.movie.title === item.movie &&
+        p.movie.year === item.year,
+    );
+    const count = row?.ratingCount ?? 0;
+    const average = row?.averageRating;
+    return {
+      ...item,
+      ids: row ? { actorId: row.actorId, movieId: row.movieId } : null,
+      href: row
+        ? getRateUrl(row.actor, row.movie)
+        : `/rate/${item.movieSlug}/${createActorSlug(item.actor)}`,
+      score:
+        count >= MIN_SIGNED_IN_RATINGS_FOR_PUBLIC_SCORE &&
+        average != null &&
+        average > 0
+          ? (average / 10).toFixed(1)
+          : null,
+      count,
+    };
+  });
 }
-
-export function enrichedToFeaturedPayload(
-  p: EnrichedPerformance,
-  copy?: Pick<FeaturedHeroPayload, 'headline' | 'subline'>,
-): FeaturedHeroPayload | null {
-  if (!p?.actor || !p?.movie) return null
-  const avg = p.averageRating
-  const cnt = p.ratingCount ?? 0
-  const communityScore = avg != null && avg > 0 && cnt > 0 ? (avg / 10).toFixed(1) : null
-  const actorName = p.actor.name
-  const movieTitle = p.movie.title
-  return {
-    rateHref: getRateUrl(
-      { id: p.actorId, name: p.actor.name, slug: p.actor.slug },
-      { id: p.movieId, title: p.movie.title, year: p.movie.year, slug: p.movie.slug },
-    ),
-    actorName,
-    movieTitle,
-    year: String(p.movie.year),
-    communityScore,
-    actorImageUrl: p.actor.imageUrl,
-    moviePosterUrl: p.movie.posterUrl,
-    headline: copy?.headline ?? `How do you rate ${actorName} in ${movieTitle}?`,
-    subline:
-      copy?.subline ??
-      'One quick score—or five Oscar-inspired dimensions: emotional range, believability, technical skill, screen presence, and chemistry.',
-  }
-}
-
-/** Fixed Odyssey landing hero (not weekly rotation). */
-export function buildFixedLandingHero(
-  perf: EnrichedPerformance | null | undefined,
-): FeaturedHeroPayload {
-  const copy = {
-    headline: FIXED_LANDING_HERO.headline,
-    subline: FIXED_LANDING_HERO.subline,
-  }
-  const base = perf ? enrichedToFeaturedPayload(perf, copy) : null
-  if (base) {
-    return { ...base, moviePosterUrl: FIXED_LANDING_HERO.backdropUrl }
-  }
-  return {
-    rateHref: getRateUrl(
-      {
-        id: createActorSlug(FIXED_LANDING_HERO.actor),
-        name: FIXED_LANDING_HERO.actor,
-        slug: createActorSlug(FIXED_LANDING_HERO.actor),
-      },
-      {
-        id: createMovieSlug(FIXED_LANDING_HERO.movie, FIXED_LANDING_HERO.year),
-        title: FIXED_LANDING_HERO.movie,
-        year: FIXED_LANDING_HERO.year,
-        slug: createMovieSlug(FIXED_LANDING_HERO.movie, FIXED_LANDING_HERO.year),
-      },
-    ),
-    actorName: FIXED_LANDING_HERO.actor,
-    movieTitle: FIXED_LANDING_HERO.movie,
-    year: String(FIXED_LANDING_HERO.year),
-    communityScore: null,
-    actorImageUrl: null,
-    moviePosterUrl: FIXED_LANDING_HERO.backdropUrl,
-    headline: FIXED_LANDING_HERO.headline,
-    subline: FIXED_LANDING_HERO.subline,
-  }
-}
-
-/** @deprecated Use buildFixedLandingHero — kept for older call sites */
-export function buildWeeklyFeaturedHero(
-  _config: { actor: string; movie: string; year: string; headline: string; subline: string },
-  perf: EnrichedPerformance | null | undefined,
-): FeaturedHeroPayload {
-  return buildFixedLandingHero(perf)
-}
-
-/** Pick highest community-rated performance from lookup results (legacy fallback). */
-export function featuredHeroFromPerformances(perfs: EnrichedPerformance[]): FeaturedHeroPayload | null {
-  if (!perfs.length) return null
-  const sorted = [...perfs].sort((a, b) => (Number(b.averageRating) || 0) - (Number(a.averageRating) || 0))
-  const base = enrichedToFeaturedPayload(sorted[0])
-  if (!base) return null
-  return {
-    ...base,
-    headline: `How do you rate ${base.actorName} in ${base.movieTitle}?`,
-    subline:
-      'One quick score—or five Oscar-inspired dimensions: emotional range, believability, technical skill, screen presence, and chemistry.',
-  }
-}
+export type HomeRole = ReturnType<typeof homePerformances>[number];

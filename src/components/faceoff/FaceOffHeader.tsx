@@ -16,9 +16,9 @@ export function FaceOffHeader({
   onMode: (mode: FaceOffModeName) => void
 }) {
   return (
-    <div className="shrink-0 border-b border-white/[0.06] bg-black">
+    <div className="ar-arena-bar shrink-0">
       <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 py-1.5 sm:px-4">
-        <ProgressIndicator choiceCount={choiceCount} />
+        <h2>Face-Off</h2><ProgressIndicator choiceCount={choiceCount} />
         <ModeSelector mode={mode} disabled={disabled} onChange={onMode} />
       </div>
     </div>
