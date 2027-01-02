@@ -1,0 +1,273 @@
+.ar-medal {
+  --metal: #ffca52;
+  --shade: #734018;
+  --shine: #fff6ce;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 20deg,
+    var(--shade),
+    var(--shine) 14%,
+    var(--metal) 25%,
+    var(--shade) 39%,
+    var(--metal) 50%,
+    var(--shine) 68%,
+    var(--shade) 82%,
+    var(--metal) 94%,
+    var(--shade)
+  );
+  box-shadow:
+    0 0.045em 0.025em var(--shade),
+    0 0.09em 0.2em #0007,
+    inset 0 0 0 1px #fff5;
+  transform: rotate(-8deg);
+  transition: transform 0.44s cubic-bezier(0.2, 0.85, 0.3, 1.2);
+}
+.ar-medal[data-metal="viewer"] {
+  --metal: #a1c0dc;
+  --shade: #354967;
+  --shine: #f4fbff;
+}
+.ar-medal[data-metal="critic"] {
+  --metal: #c0a0fd;
+  --shade: #523276;
+  --shine: #ffeaff;
+}
+.ar-medal[data-metal="senior-critic"] {
+  --metal: #f1a871;
+  --shade: #742e20;
+  --shine: #ffead7;
+}
+.ar-medal[data-locked="true"] {
+  filter: grayscale(1);
+  opacity: 0.44;
+}
+.ar-medal:before,
+.ar-medal > span {
+  content: "";
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    #fff6 0 2deg,
+    #0004 2deg 4deg,
+    transparent 4deg 7deg
+  );
+}
+.ar-medal > span {
+  inset: 12%;
+  color: var(--shine);
+  box-shadow:
+    inset 0 0.035em 0.055em #13080e9e,
+    0 0.012em 0.02em var(--shine);
+  background: linear-gradient(
+    130deg,
+    var(--metal),
+    var(--shade) 56%,
+    var(--metal) 145%
+  );
+}
+.ar-medal > span svg {
+  width: 58%;
+  height: 58%;
+  color: inherit;
+  filter: drop-shadow(0 0.018em 0.012em #12010be6);
+}
+.ar-badge {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  font:
+    650 14px CinemaSans,
+    sans-serif;
+  color: #fbf4de;
+  background: #17181ee0;
+  border: 1px solid #ffffff24;
+  border-radius: 32px;
+  padding: 5px 13px 5px 6px;
+}
+.ar-badge .ar-medal {
+  font-size: 28px;
+}
+.ar-progress {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  width: 100%;
+  gap: 20px;
+  min-height: 168px;
+  padding: clamp(18px, 2vw, 32px);
+  border: 1px solid #ffe0aa40;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 0 0, #b27a282c, transparent 70%),
+    linear-gradient(132deg, #211d1bfa, #131419f7 78%);
+  text-align: left;
+  color: white;
+  font-family: CinemaSans, sans-serif;
+  box-shadow: 0 12px 45px #0003;
+  transition: border-color 0.25s;
+}
+.ar-progress-wait {
+  display: grid;
+  place-content: center;
+  color: var(--quiet);
+}
+.ar-progress:hover {
+  border-color: #ffd064aa;
+}
+.ar-progress > .ar-medal {
+  font-size: clamp(70px, 7vw, 108px);
+}
+.ar-progress-info {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+.ar-progress-info strong {
+  font: 600 clamp(22px, 2vw, 34px) / 1.1 CinemaSans;
+  letter-spacing: -0.035em;
+}
+.ar-progress-info small {
+  font-size: 14px;
+  color: #d7d5d3;
+}
+.ar-progress-meter {
+  display: block;
+  border-radius: 6px;
+  height: 6px;
+  background: #ffffff20;
+  margin-top: 6px;
+  overflow: hidden;
+}
+.ar-progress-meter span {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: var(--button-gold);
+}
+.ar-special {
+  flex-wrap: wrap;
+  grid-column: 1/-1;
+  display: flex;
+  gap: 8px;
+}
+.ar-medal-case {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(94vw, 510px);
+  max-height: 91dvh;
+  background: var(--canvas);
+  color: #fff;
+  border: 1px solid #ffffff20;
+  border-radius: 26px;
+  overscroll-behavior: contain;
+  padding: 0;
+  text-align: left;
+  font:
+    400 15px/1.5 CinemaSans,
+    sans-serif;
+}
+.ar-medal-case::backdrop {
+  background: #030306cd;
+  backdrop-filter: blur(6px);
+}
+.ar-medal-case > div {
+  padding: clamp(20px, 4vw, 36px);
+}
+.ar-medal-case .ar-circle {
+  float: right;
+  width: 44px;
+  height: 44px;
+}
+.ar-medal-case h2 {
+  font:
+    400 46px/1.1 CinemaDisplay,
+    serif;
+  color: white;
+  letter-spacing: -0.03em;
+  margin: 8px 0;
+}
+.ar-medal-case p:not(.ar-label) {
+  color: var(--quiet);
+}
+.ar-medal-case ol {
+  display: grid;
+  list-style: none;
+  margin: 22px 0;
+  padding: 0;
+  gap: 6px;
+}
+.ar-medal-case li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 13px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+}
+.ar-medal-case li[data-current="true"] {
+  border-color: #ffd06442;
+  background: #ffd0640a;
+}
+.ar-medal-case .ar-medal {
+  font-size: 54px;
+}
+.ar-medal-case li strong {
+  font-size: 17px;
+  color: #fff;
+}
+.ar-medal-case li small {
+  display: block;
+  font-size: 14px;
+  color: var(--quiet);
+}
+.ar-medal-case li > span:last-child {
+  display: flex;
+  font-size: 13px;
+  gap: 5px;
+  align-items: center;
+  color: var(--quiet);
+  margin-left: auto;
+}
+.ar-medal-case li[data-current="true"] > span:last-child {
+  color: var(--gold);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ar-progress:hover > .ar-medal,
+  .ar-medal-case li:hover .ar-medal {
+    transform: perspective(300px) rotateY(18deg) rotateZ(9deg) scale(1.055);
+  }
+}
+@media (max-width: 500px) {
+  .ar-progress {
+    min-height: 135px;
+    gap: 14px;
+    border-radius: 19px;
+  }
+  .ar-progress-info small {
+    font-size: 13px;
+  }
+  .ar-medal-case .ar-medal {
+    font-size: 42px;
+  }
+  .ar-medal-case li {
+    padding: 10px;
+    gap: 10px;
+  }
+  .ar-medal-case li strong {
+    font-size: 15px;
+  }
+  .ar-medal-case li > span:last-child {
+    font-size: 12px;
+  }
+}

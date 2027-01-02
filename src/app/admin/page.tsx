@@ -1,93 +1,102 @@
-import Link from "next/link"
-import { Suspense } from "react"
-import { Prisma } from "@prisma/client"
-import { Button } from "@/components/ui/Button"
-import StatCard from "@/components/admin/StatCard"
-import RecentRatings from "@/components/admin/RecentRatings"
-import GrowthChart from "@/components/admin/GrowthChart"
-import PageViewAnalyticsSection from "@/components/admin/PageViewAnalyticsSection"
-import { RealTrafficSection } from "@/components/admin/RealTrafficSection"
-import { TrafficDiagnosticsSection } from "@/components/admin/TrafficDiagnosticsSection"
-import { PaidAttributionFunnel } from "@/components/admin/PaidAttributionFunnel"
-import { getPaidAttributionFunnel } from "@/lib/admin/getPaidAttributionFunnel"
-import XTrafficSection from "@/components/admin/XTrafficSection"
-import InviteAnalyticsSection from "@/components/admin/InviteAnalyticsSection"
-import ActivationStatsSection from "@/components/admin/ActivationStatsSection"
-import ModerationQueue from "@/components/admin/ModerationQueue"
-import CommentedRatingsPanel from "@/components/admin/CommentedRatingsPanel"
-import Cohort1RecentlyIndexablePanel from "@/components/admin/Cohort1RecentlyIndexablePanel"
-import WaitlistPanel from "@/components/admin/WaitlistPanel"
-import AdminTabs from "@/components/admin/AdminTabs"
-import { parseAdminTab, type AdminTabId } from "@/lib/admin/tabs"
-import { getAdminData } from "@/lib/admin/getAdminData"
-import { getRatingDistribution } from "@/lib/admin/rating-distribution"
-import RatingDistributionPanel from "@/components/admin/RatingDistributionPanel"
-import { getCommentedRatings } from "@/lib/admin/getCommentedRatings"
-import { getCohort1RecentlyCrossedIndexable } from "@/lib/admin/getCohort1RecentlyIndexable"
-import { getUsersWithStats } from "@/lib/admin/getUsersWithStats"
+import {
+  RefreshCw,
+  Star,
+  UsersRound,
+  UserCheck,
+  Activity,
+  Clapperboard,
+  CalendarDays,
+} from "lucide-react";
+import Link from "next/link";
+import { Suspense } from "react";
+import { Prisma } from "@prisma/client";
+import { Button } from "@/components/ui/Button";
+import StatCard from "@/components/admin/StatCard";
+import RecentRatings from "@/components/admin/RecentRatings";
+import GrowthChart from "@/components/admin/GrowthChart";
+import PageViewAnalyticsSection from "@/components/admin/PageViewAnalyticsSection";
+import { RealTrafficSection } from "@/components/admin/RealTrafficSection";
+import { TrafficDiagnosticsSection } from "@/components/admin/TrafficDiagnosticsSection";
+import { PaidAttributionFunnel } from "@/components/admin/PaidAttributionFunnel";
+import { getPaidAttributionFunnel } from "@/lib/admin/getPaidAttributionFunnel";
+import XTrafficSection from "@/components/admin/XTrafficSection";
+import InviteAnalyticsSection from "@/components/admin/InviteAnalyticsSection";
+import ActivationStatsSection from "@/components/admin/ActivationStatsSection";
+import ModerationQueue from "@/components/admin/ModerationQueue";
+import CommentedRatingsPanel from "@/components/admin/CommentedRatingsPanel";
+import Cohort1RecentlyIndexablePanel from "@/components/admin/Cohort1RecentlyIndexablePanel";
+import WaitlistPanel from "@/components/admin/WaitlistPanel";
+import AdminTabs from "@/components/admin/AdminTabs";
+import { parseAdminTab, type AdminTabId } from "@/lib/admin/tabs";
+import { getAdminData } from "@/lib/admin/getAdminData";
+import { getRatingDistribution } from "@/lib/admin/rating-distribution";
+import RatingDistributionPanel from "@/components/admin/RatingDistributionPanel";
+import { getCommentedRatings } from "@/lib/admin/getCommentedRatings";
+import { getCohort1RecentlyCrossedIndexable } from "@/lib/admin/getCohort1RecentlyIndexable";
+import { getUsersWithStats } from "@/lib/admin/getUsersWithStats";
 import {
   getPageViewAnalytics,
   parseAnalyticsDays,
-} from "@/lib/admin/getPageViewAnalytics"
-import { getQualifiedTrafficMetrics } from "@/lib/admin/getQualifiedTrafficMetrics"
-import { getTrafficTrustMetrics } from "@/lib/admin/getTrafficTrustMetrics"
-import { TrafficTrustSection } from "@/components/admin/TrafficTrustSection"
-import { getValuableRaterMetrics } from "@/lib/admin/getValuableRaterMetrics"
-import { getAiTrafficMetrics } from "@/lib/admin/getAiTrafficMetrics"
-import { QualifiedTrafficSection } from "@/components/admin/QualifiedTrafficSection"
-import { AiTrafficSection } from "@/components/admin/AiTrafficSection"
-import { getXTrafficAnalytics } from "@/lib/admin/getXTrafficAnalytics"
-import { getInviteAnalytics } from "@/lib/admin/getInviteAnalytics"
+} from "@/lib/admin/getPageViewAnalytics";
+import { getQualifiedTrafficMetrics } from "@/lib/admin/getQualifiedTrafficMetrics";
+import { getTrafficTrustMetrics } from "@/lib/admin/getTrafficTrustMetrics";
+import { TrafficTrustSection } from "@/components/admin/TrafficTrustSection";
+import { getValuableRaterMetrics } from "@/lib/admin/getValuableRaterMetrics";
+import { getAiTrafficMetrics } from "@/lib/admin/getAiTrafficMetrics";
+import { QualifiedTrafficSection } from "@/components/admin/QualifiedTrafficSection";
+import { AiTrafficSection } from "@/components/admin/AiTrafficSection";
+import { getXTrafficAnalytics } from "@/lib/admin/getXTrafficAnalytics";
+import { getInviteAnalytics } from "@/lib/admin/getInviteAnalytics";
 import {
   getActivationStats,
   parseActivationLookbackDays,
-} from "@/lib/admin/getActivationStats"
-import { formatAdminDateTime, formatRelativeTime } from "@/lib/admin/time"
-import { prisma } from "@/lib/prisma"
-import { getCache, setCache } from "@/lib/admin/cache"
+} from "@/lib/admin/getActivationStats";
+import { formatAdminDateTime, formatRelativeTime } from "@/lib/admin/time";
+import { prisma } from "@/lib/prisma";
+import { getCache, setCache } from "@/lib/admin/cache";
 
-export const dynamic = "force-dynamic"
+export const dynamic = "force-dynamic";
 
 type AdminSearchParams = {
-  tab?: string
-  usersQ?: string
-  usersPage?: string
-  ratingsQ?: string
-  user?: string
-  actor?: string
-  movie?: string
-  page?: string
+  tab?: string;
+  usersQ?: string;
+  usersPage?: string;
+  ratingsQ?: string;
+  user?: string;
+  actor?: string;
+  movie?: string;
+  page?: string;
   /** Pageview / X analytics window: 1|24|7|30 */
-  pv?: string
+  pv?: string;
   /** Activation stats lookback days (default 30) */
-  actDays?: string
+  actDays?: string;
   /** Ratings list filter: all | signed | guest */
-  auth?: string
-}
+  auth?: string;
+};
 
-const RATINGS_PAGE_SIZE = 50
+const RATINGS_PAGE_SIZE = 50;
 
 type GlobalRatingRow = {
-  id: string
-  weightedScore: number
-  createdAt: Date
-  userId: string | null
-  user: { id: string; username: string | null } | null
-  actor: { name: string }
-  movie: { title: string }
-}
+  id: string;
+  weightedScore: number;
+  createdAt: Date;
+  userId: string | null;
+  user: { id: string; username: string | null } | null;
+  actor: { name: string };
+  movie: { title: string };
+};
 
 async function getGlobalRatings(searchParams: AdminSearchParams) {
-  const page = Number(searchParams.page ?? "0")
-  const safePage = Number.isFinite(page) && page >= 0 ? page : 0
-  const user = searchParams.user?.trim()
-  const actor = searchParams.actor?.trim()
-  const movie = searchParams.movie?.trim()
-  const ratingsQ = searchParams.ratingsQ?.trim()
+  const page = Number(searchParams.page ?? "0");
+  const safePage = Number.isFinite(page) && page >= 0 ? page : 0;
+  const user = searchParams.user?.trim();
+  const actor = searchParams.actor?.trim();
+  const movie = searchParams.movie?.trim();
+  const ratingsQ = searchParams.ratingsQ?.trim();
   const authFilter =
     searchParams.auth === "signed" || searchParams.auth === "guest"
       ? searchParams.auth
-      : "all"
+      : "all";
 
   const where: Prisma.RatingWhereInput = {
     AND: [
@@ -96,30 +105,38 @@ async function getGlobalRatings(searchParams: AdminSearchParams) {
         : authFilter === "guest"
           ? { userId: null }
           : {},
-      user ? { user: { username: { contains: user, mode: "insensitive" } } } : {},
-      actor ? { actor: { name: { contains: actor, mode: "insensitive" } } } : {},
-      movie ? { movie: { title: { contains: movie, mode: "insensitive" } } } : {},
+      user
+        ? { user: { username: { contains: user, mode: "insensitive" } } }
+        : {},
+      actor
+        ? { actor: { name: { contains: actor, mode: "insensitive" } } }
+        : {},
+      movie
+        ? { movie: { title: { contains: movie, mode: "insensitive" } } }
+        : {},
       ratingsQ
         ? {
             OR: [
-              { user: { username: { contains: ratingsQ, mode: "insensitive" } } },
+              {
+                user: { username: { contains: ratingsQ, mode: "insensitive" } },
+              },
               { actor: { name: { contains: ratingsQ, mode: "insensitive" } } },
             ],
           }
         : {},
     ],
-  }
+  };
 
-  const cacheKey = `admin:ratings:${safePage}:${authFilter}:${user ?? "all"}:${actor ?? "all"}:${movie ?? "all"}:${ratingsQ ?? "all"}`
+  const cacheKey = `admin:ratings:${safePage}:${authFilter}:${user ?? "all"}:${actor ?? "all"}:${movie ?? "all"}:${ratingsQ ?? "all"}`;
   if (safePage === 0) {
     const cached = getCache<{
-      ratings: GlobalRatingRow[]
-      page: number
-      totalCount: number
-      hasNext: boolean
-      authFilter: string
-    }>(cacheKey)
-    if (cached) return cached
+      ratings: GlobalRatingRow[];
+      page: number;
+      totalCount: number;
+      hasNext: boolean;
+      authFilter: string;
+    }>(cacheKey);
+    if (cached) return cached;
   }
 
   try {
@@ -140,7 +157,7 @@ async function getGlobalRatings(searchParams: AdminSearchParams) {
           movie: { select: { title: true } },
         },
       }),
-    ])
+    ]);
 
     const result = {
       ratings: ratings as GlobalRatingRow[],
@@ -148,20 +165,20 @@ async function getGlobalRatings(searchParams: AdminSearchParams) {
       totalCount,
       hasNext: (safePage + 1) * RATINGS_PAGE_SIZE < totalCount,
       authFilter,
-    }
+    };
     if (safePage === 0) {
-      setCache(cacheKey, result, 60_000)
+      setCache(cacheKey, result, 60_000);
     }
-    return result
+    return result;
   } catch (error) {
-    console.error("Admin query failed getGlobalRatings", error)
+    console.error("Admin query failed getGlobalRatings", error);
     return {
       ratings: [] as GlobalRatingRow[],
       page: safePage,
       totalCount: 0,
       hasNext: false,
       authFilter,
-    }
+    };
   }
 }
 
@@ -169,15 +186,15 @@ function createQueryString(
   searchParams: AdminSearchParams,
   patch: Record<string, string | undefined>,
 ) {
-  const params = new URLSearchParams()
+  const params = new URLSearchParams();
   for (const [key, value] of Object.entries(searchParams)) {
-    if (value && value.length > 0) params.set(key, value)
+    if (value && value.length > 0) params.set(key, value);
   }
   for (const [key, value] of Object.entries(patch)) {
-    if (!value) params.delete(key)
-    else params.set(key, value)
+    if (!value) params.delete(key);
+    else params.set(key, value);
   }
-  return `?${params.toString()}`
+  return `?${params.toString()}`;
 }
 
 async function loadWaitlist() {
@@ -189,51 +206,55 @@ async function loadWaitlist() {
         take: 200,
         select: { id: true, email: true, source: true, createdAt: true },
       }),
-    ])
-    return { totalCount, entries }
+    ]);
+    return { totalCount, entries };
   } catch (error) {
-    console.error("Admin query failed waitlist", error)
+    console.error("Admin query failed waitlist", error);
     return {
       totalCount: 0,
       entries: [] as Array<{
-        id: string
-        email: string
-        source: string | null
-        createdAt: Date
+        id: string;
+        email: string;
+        source: string | null;
+        createdAt: Date;
       }>,
-    }
+    };
   }
 }
 
 export default async function AdminDashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<AdminSearchParams>
+  searchParams: Promise<AdminSearchParams>;
 }) {
-  const resolvedSearchParams = await searchParams
-  const tab: AdminTabId = parseAdminTab(resolvedSearchParams.tab)
-  const usersPage = Number(resolvedSearchParams.usersPage ?? "0")
-  const safeUsersPage = Number.isFinite(usersPage) && usersPage >= 0 ? usersPage : 0
-  const pvDays = parseAnalyticsDays(resolvedSearchParams.pv)
+  const resolvedSearchParams = await searchParams;
+  const tab: AdminTabId = parseAdminTab(resolvedSearchParams.tab);
+  const usersPage = Number(resolvedSearchParams.usersPage ?? "0");
+  const safeUsersPage =
+    Number.isFinite(usersPage) && usersPage >= 0 ? usersPage : 0;
+  const pvDays = parseAnalyticsDays(resolvedSearchParams.pv);
 
-  const refreshHref = createQueryString(resolvedSearchParams, {})
+  const refreshHref = createQueryString(resolvedSearchParams, {});
 
+  const titles = {
+    overview: "Site overview",
+    users: "Members",
+    ratings: "Rating activity",
+    traffic: "Site traffic",
+    x: "X analytics",
+  };
   return (
-    <div className="mx-auto max-w-7xl p-6 sm:p-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div className="ar-reports">
+      <div className="ar-report-head">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Dashboard
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Business metrics and first-party traffic.
-          </p>
+          <p className="ar-label">Dashboard</p>
+          <h1>{titles[tab]}</h1>
         </div>
-        <Button variant="outline" asChild>
-          <Link href={refreshHref || "/admin"}>Refresh</Link>
-        </Button>
+        <a className="ar-outline" href={refreshHref}>
+          <RefreshCw size={16} />
+          Refresh
+        </a>
       </div>
-
       <div className="mb-8">
         <Suspense
           fallback={
@@ -246,10 +267,7 @@ export default async function AdminDashboardPage({
 
       {tab === "overview" ? <OverviewTab /> : null}
       {tab === "traffic" ? (
-        <TrafficTab
-          searchParams={resolvedSearchParams}
-          pvDays={pvDays}
-        />
+        <TrafficTab searchParams={resolvedSearchParams} pvDays={pvDays} />
       ) : null}
       {tab === "x" ? (
         <XTab searchParams={resolvedSearchParams} pvDays={pvDays} />
@@ -265,7 +283,7 @@ export default async function AdminDashboardPage({
         <RatingsTab searchParams={resolvedSearchParams} pvDays={pvDays} />
       ) : null}
     </div>
-  )
+  );
 }
 
 async function OverviewTab() {
@@ -273,51 +291,72 @@ async function OverviewTab() {
     getAdminData(),
     getQualifiedTrafficMetrics(7),
     getRatingDistribution(),
-  ])
+  ]);
 
   return (
     <div className="space-y-6">
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard title="Total Users" value={data.totalUsers} />
-        <StatCard title="Ratings Today" value={data.ratingsToday} />
+      <section className="ar-metrics" aria-label="Key metrics">
         <StatCard
-          title="Conversion Rate"
-          value={`${data.conversionRate.toFixed(1)}%`}
-          subtitle="users who rated"
-        />
-        <StatCard
-          title="Engaged humans (7d)"
-          value={qualifiedTraffic.engagedHumans}
-          subtitle={`${qualifiedTraffic.qualifiedVisits.toLocaleString()} qualified visits · not dwell-only “proven visitors”`}
-        />
-        <StatCard
-          title="Total Ratings"
+          icon={<Star />}
+          title="Total ratings"
           value={data.totalRatings}
-          subtitle={`${data.signedInRatings} signed-in · ${data.guestRatings} guest`}
+          href="?tab=ratings"
+          subtitle={`${data.signedInRatings.toLocaleString()} signed in · ${data.guestRatings.toLocaleString()} guest`}
         />
         <StatCard
-          title="Top Actor Today"
-          value={data.topActorToday?.name ?? "N/A"}
+          icon={<UsersRound />}
+          title="Members"
+          value={data.totalUsers}
+          href="?tab=users"
+          subtitle={`${data.usersToday.toLocaleString()} joined today`}
+        />
+        <StatCard
+          icon={<UserCheck />}
+          title="Member conversion"
+          value={`${data.conversionRate.toFixed(1)}%`}
+          href="?tab=users"
+          subtitle={`${data.usersWithRatings.toLocaleString()} members have rated`}
+        />
+        <StatCard
+          icon={<CalendarDays />}
+          title="Ratings today"
+          value={data.ratingsToday}
+          href="?tab=ratings"
+          subtitle={`${data.signedInRatingsToday.toLocaleString()} signed in · ${data.guestRatingsToday.toLocaleString()} guest`}
+        />
+        <StatCard
+          icon={<Clapperboard />}
+          title="Top actor today"
+          value={data.topActorToday?.name ?? "—"}
           subtitle={
             data.topActorToday
-              ? `${data.topActorToday.count} ratings today`
+              ? `${data.topActorToday.count} ${data.topActorToday.count === 1 ? "rating" : "ratings"} today`
               : "No ratings yet today"
           }
         />
+        <StatCard
+          icon={<Activity />}
+          title="Engaged visitors · 7 days"
+          value={qualifiedTraffic.engagedHumans}
+          href="?tab=traffic"
+          subtitle={`${qualifiedTraffic.qualifiedVisits.toLocaleString()} qualified visits`}
+        />
       </section>
-
-      <GrowthChart data={data.growthLast7Days} title="Ratings growth — last 7 days" />
+      <GrowthChart
+        data={data.growthLast7Days}
+        title="Ratings in the last 7 days"
+      />
       <RatingDistributionPanel report={ratingDistribution} />
     </div>
-  )
+  );
 }
 
 async function TrafficTab({
   searchParams,
   pvDays,
 }: {
-  searchParams: AdminSearchParams
-  pvDays: ReturnType<typeof parseAnalyticsDays>
+  searchParams: AdminSearchParams;
+  pvDays: ReturnType<typeof parseAnalyticsDays>;
 }) {
   const [
     pageViewAnalytics,
@@ -333,12 +372,12 @@ async function TrafficTab({
     getValuableRaterMetrics(pvDays),
     getAiTrafficMetrics(pvDays),
     getPaidAttributionFunnel(pvDays === 1 ? 1 : pvDays),
-  ])
+  ]);
   const hrefForDays = (days: ReturnType<typeof parseAnalyticsDays>) =>
     createQueryString(searchParams, {
       tab: "traffic",
       pv: String(days === 1 ? 24 : days),
-    })
+    });
 
   return (
     <div className="space-y-8">
@@ -365,17 +404,17 @@ async function TrafficTab({
         />
       </TrafficDiagnosticsSection>
     </div>
-  )
+  );
 }
 
 async function XTab({
   searchParams,
   pvDays,
 }: {
-  searchParams: AdminSearchParams
-  pvDays: ReturnType<typeof parseAnalyticsDays>
+  searchParams: AdminSearchParams;
+  pvDays: ReturnType<typeof parseAnalyticsDays>;
 }) {
-  const xAnalytics = await getXTrafficAnalytics(pvDays)
+  const xAnalytics = await getXTrafficAnalytics(pvDays);
   return (
     <XTrafficSection
       data={xAnalytics}
@@ -386,7 +425,7 @@ async function XTab({
         })
       }
     />
-  )
+  );
 }
 
 async function UsersTab({
@@ -394,11 +433,11 @@ async function UsersTab({
   safeUsersPage,
   pvDays,
 }: {
-  searchParams: AdminSearchParams
-  safeUsersPage: number
-  pvDays: number
+  searchParams: AdminSearchParams;
+  safeUsersPage: number;
+  pvDays: number;
 }) {
-  const actDays = parseActivationLookbackDays(searchParams.actDays)
+  const actDays = parseActivationLookbackDays(searchParams.actDays);
   const [data, users, waitlist, inviteAnalytics, activationStats] =
     await Promise.all([
       getAdminData(),
@@ -410,7 +449,7 @@ async function UsersTab({
       loadWaitlist(),
       getInviteAnalytics(pvDays as 1 | 7 | 30),
       getActivationStats(actDays),
-    ])
+    ]);
 
   return (
     <div className="space-y-6">
@@ -434,20 +473,27 @@ async function UsersTab({
         }
       />
 
-      <WaitlistPanel entries={waitlist.entries} totalCount={waitlist.totalCount} />
+      <WaitlistPanel
+        entries={waitlist.entries}
+        totalCount={waitlist.totalCount}
+      />
 
       <section className="rounded-2xl border border-border/70 bg-secondary/30 p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-foreground">Acquisition</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          First-touch traffic channel at signup (tagged utm/src, or organic Google / Bing / X
-          referrer). Not the same as OAuth provider.
+          First-touch traffic channel at signup (tagged utm/src, or organic
+          Google / Bing / X referrer). Not the same as OAuth provider.
         </p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[640px] border-separate border-spacing-0 text-left">
             <thead>
               <tr className="text-xs uppercase tracking-wide text-muted-foreground">
-                <th className="border-b border-border px-3 py-3 font-medium">Source</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Users</th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Source
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Users
+                </th>
                 <th className="border-b border-border px-3 py-3 font-medium">
                   Users Who Rated
                 </th>
@@ -462,7 +508,9 @@ async function UsersTab({
                   <td className="border-b border-border/60 px-3 py-3 font-medium">
                     {row.source}
                   </td>
-                  <td className="border-b border-border/60 px-3 py-3">{row.users}</td>
+                  <td className="border-b border-border/60 px-3 py-3">
+                    {row.users}
+                  </td>
                   <td className="border-b border-border/60 px-3 py-3">
                     {row.usersWithRatings}
                   </td>
@@ -489,7 +537,11 @@ async function UsersTab({
               className="h-10 w-64 rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
             />
             <input type="hidden" name="usersPage" value="0" />
-            <input type="hidden" name="pv" value={searchParams.pv ?? String(pvDays)} />
+            <input
+              type="hidden"
+              name="pv"
+              value={searchParams.pv ?? String(pvDays)}
+            />
             <Button type="submit" variant="outline">
               Search
             </Button>
@@ -500,15 +552,33 @@ async function UsersTab({
           <table className="w-full min-w-[980px] border-separate border-spacing-0 text-left">
             <thead>
               <tr className="text-xs uppercase tracking-wide text-muted-foreground">
-                <th className="border-b border-border px-3 py-3 font-medium">Username</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Name</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Email</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Auth</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Traffic</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Ratings</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Avg Rating</th>
-                <th className="border-b border-border px-3 py-3 font-medium">First Active</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Last Active</th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Username
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Name
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Email
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Auth
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Traffic
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Ratings
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Avg Rating
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  First Active
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Last Active
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -525,7 +595,9 @@ async function UsersTab({
                   <td className="border-b border-border/60 px-3 py-3">
                     {user.name ?? "—"}
                   </td>
-                  <td className="border-b border-border/60 px-3 py-3">{user.email}</td>
+                  <td className="border-b border-border/60 px-3 py-3">
+                    {user.email}
+                  </td>
                   <td className="border-b border-border/60 px-3 py-3">
                     {user.signupProvider ?? "—"}
                   </td>
@@ -585,22 +657,22 @@ async function UsersTab({
         </div>
       </section>
     </div>
-  )
+  );
 }
 
 async function RatingsTab({
   searchParams,
   pvDays,
 }: {
-  searchParams: AdminSearchParams
-  pvDays: number
+  searchParams: AdminSearchParams;
+  pvDays: number;
 }) {
   const [data, globalRatings, commented, cohort1Crossed] = await Promise.all([
     getAdminData(),
     getGlobalRatings(searchParams),
     getCommentedRatings({ limit: 100 }),
     getCohort1RecentlyCrossedIndexable({ lookbackDays: 14, limit: 75 }),
-  ])
+  ]);
 
   return (
     <div className="space-y-6">
@@ -624,7 +696,10 @@ async function RatingsTab({
         threshold={cohort1Crossed.threshold}
       />
 
-      <CommentedRatingsPanel rows={commented.rows} totalCount={commented.totalCount} />
+      <CommentedRatingsPanel
+        rows={commented.rows}
+        totalCount={commented.totalCount}
+      />
 
       <RecentRatings ratings={data.recentRatings} title="Recent Ratings" />
       <RecentRatings
@@ -695,11 +770,17 @@ async function RatingsTab({
             className="h-10 w-40 rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
           />
           <input type="hidden" name="page" value="0" />
-          <input type="hidden" name="pv" value={searchParams.pv ?? String(pvDays)} />
+          <input
+            type="hidden"
+            name="pv"
+            value={searchParams.pv ?? String(pvDays)}
+          />
           <input
             type="hidden"
             name="auth"
-            value={globalRatings.authFilter === "all" ? "" : globalRatings.authFilter}
+            value={
+              globalRatings.authFilter === "all" ? "" : globalRatings.authFilter
+            }
           />
           <Button type="submit" variant="outline">
             Apply
@@ -710,11 +791,21 @@ async function RatingsTab({
           <table className="w-full min-w-[980px] border-separate border-spacing-0 text-left">
             <thead>
               <tr className="text-xs uppercase tracking-wide text-muted-foreground">
-                <th className="border-b border-border px-3 py-3 font-medium">User</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Actor</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Movie</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Score</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Created At</th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  User
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Actor
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Movie
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Score
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Created At
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -743,7 +834,9 @@ async function RatingsTab({
                   </td>
                   <td className="border-b border-border/60 px-3 py-3 text-muted-foreground">
                     <div>{formatAdminDateTime(rating.createdAt)}</div>
-                    <div className="text-xs">{formatRelativeTime(rating.createdAt)}</div>
+                    <div className="text-xs">
+                      {formatRelativeTime(rating.createdAt)}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -787,5 +880,5 @@ async function RatingsTab({
         </div>
       </section>
     </div>
-  )
+  );
 }

@@ -1,529 +1,249 @@
-"use client"
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, Pencil, Search, Star } from "lucide-react";
+import { useSession } from "@/components/providers/SessionProvider";
+import { SignedInLayout } from "@/components/layout";
+import { MemberHeader } from "@/components/cinema/MemberHeader";
+import { FixedFillImage } from "@/components/media/FixedFillImage";
+import { getActorUrl, getRateUrl } from "@/lib/slugHelper";
+import { ratingOutOfTen } from "@/lib/rating-display";
+import { homePerformances } from "@/lib/home-featured-performance";
+import type { DashboardActor, DashboardRating } from "@/lib/dashboardData";
+import { isFaceOffUiEnabled } from "@/lib/faceoff/constants";
 
-import { useSession } from "@/components/providers/SessionProvider"
-import { useRouter, usePathname } from "next/navigation"
-import React, { useState, useEffect, useRef } from "react"
-import { SignedInLayout } from "@/components/layout"
-import { AuthGuard } from "@/components/auth/AuthGuard"
-import { SearchBar } from "@/components/SearchBar"
-import { motion } from "framer-motion"
-import { fadeInUp } from "@/lib/animations"
-import { Star, TrendingUp, Film, ArrowUpRight } from "lucide-react"
-import Link from "next/link"
-import { getActorUrl, getRateUrl } from "@/lib/slugHelper"
-import { PerformanceCard } from "@/components/performance/PerformanceCard"
-import { ActorHeadshot } from "@/components/ui/ActorHeadshot"
-import { upgradeActorImageRes } from "@/lib/tmdb"
-import { FeaturedPerformancesCarousel } from "@/components/dashboard/FeaturedPerformancesCarousel"
-import { UserBadges } from "@/components/dashboard/UserBadges"
-import { UserProgressBar } from "@/components/dashboard/UserProgressBar"
-import { BouncingBallsLoader } from "@/components/ui/BouncingBallsLoader"
-import type { DashboardRating, DashboardActor } from "@/lib/dashboardData"
-import { isFaceOffUiEnabled } from "@/lib/faceoff/constants"
-
-interface Actor {
-  id: string
-  name: string
-  imageUrl?: string | null
-  slug?: string | null
-  performanceCount?: number
-  careerScore?: number | null
-}
-
-interface Rating {
-  id: string
-  actorId: string
-  movieId: string
-  emotionalRangeDepth: number
-  characterBelievability: number
-  technicalSkill: number
-  screenPresence: number
-  chemistryInteraction: number
-  weightedScore: number | null
-  comment: string | null
-  createdAt: string
-  actor: {
-    id: string
-    name: string
-    slug?: string | null
-    imageUrl: string | null
-  }
-  movie: {
-    id: string
-    title: string
-    year: number
-    director: string | null
-    slug?: string | null
-    posterUrl?: string | null
-  }
-}
-
-// Popular actors - hardcoded list
-const POPULAR_ACTORS = [
-  { name: "Cillian Murphy", id: "cillian-murphy" },
-  { name: "Leonardo DiCaprio", id: "leonardo-dicaprio" },
-  { name: "Florence Pugh", id: "florence-pugh" },
-  { name: "Robert De Niro", id: "robert-de-niro" },
-  { name: "Zendaya", id: "zendaya" },
-  { name: "Christian Bale", id: "christian-bale" }
-]
-
-type DashboardClientProps = {
-  initialRatings?: DashboardRating[] | null
-  initialPopularActors?: DashboardActor[] | null
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const roles = homePerformances([]);
+function Thumbnail({ source, name }: { source?: string | null; name: string }) {
+  return (
+    <span className="ar-mini-art" aria-hidden>
+      {name[0]}
+      {source && (
+        <FixedFillImage
+          src={source}
+          alt=""
+          width={68}
+          height={90}
+          onError={(e) => {
+            e.currentTarget.hidden = true;
+          }}
+        />
+      )}
+    </span>
+  );
 }
 
 export default function DashboardClient({
-  initialRatings = null,
-  initialPopularActors = null,
-}: DashboardClientProps) {
-  const { user, session, loading: sessionLoading, isInitialized } = useSession()
-  const router = useRouter()
-  const pathname = usePathname()
-  const hasInitialData = initialRatings != null && initialPopularActors != null
-  const [ratings, setRatings] = useState<Rating[]>(initialRatings ?? [])
-  const [isLoadingData, setIsLoadingData] = useState(!hasInitialData)
-  const [showBriefLoading, setShowBriefLoading] = useState(false)
-  const [popularActors, setPopularActors] = useState<Actor[]>(initialPopularActors ?? [])
-  const [visibleRatingsCount, setVisibleRatingsCount] = useState(6)
-  const prevPathnameRef = useRef<string | null>(null)
-  const normalizedName = user?.name?.trim()
-  const safeName = normalizedName && normalizedName.toLowerCase() !== "user" ? normalizedName : ""
-  const welcomeName = safeName || user?.email?.split('@')[0] || 'there'
-
-  const fetchUserData = async () => {
-    try {
-      setIsLoadingData(true)
-      
-      // Fetch user ratings
-      const ratingsRes = await fetch('/api/ratings/me', { cache: 'no-store' })
-      if (ratingsRes.ok) {
-        const ratingsData = await ratingsRes.json()
-        setRatings(ratingsData)
-      }
-
-      // Fetch popular actors by specific names - always fresh (no cache)
-      const actorNames = POPULAR_ACTORS.map(a => a.name).join(',')
-      const actorsRes = await fetch(`/api/actors/popular?names=${encodeURIComponent(actorNames)}`, { 
-        cache: 'no-store',
-        next: { revalidate: 0 } // Always fetch fresh data
-      })
-      if (actorsRes.ok) {
-        const actorsData = await actorsRes.json()
-        setPopularActors(actorsData)
-      }
-    } catch (error) {
-      console.error('Failed to fetch dashboard data:', error)
-    } finally {
-      setIsLoadingData(false)
-    }
-  }
-
-  // Detect route changes and show brief loading state
-  useEffect(() => {
-    // Only show loading if coming from a different page (not initial load)
-    if (prevPathnameRef.current && 
-        prevPathnameRef.current !== pathname && 
-        pathname === '/dashboard' && 
-        prevPathnameRef.current !== '/dashboard' &&
-        prevPathnameRef.current !== null) {
-      // User navigated back to dashboard from another page
-      setShowBriefLoading(true)
-      const timer = setTimeout(() => {
-        setShowBriefLoading(false)
-      }, 150) // Brief 150ms loading state
-      return () => clearTimeout(timer)
-    }
-    // Update previous pathname
-    if (prevPathnameRef.current === null && pathname === '/dashboard') {
-      // Initial mount - set after a delay to avoid triggering on first render
-      const timer = setTimeout(() => {
-        prevPathnameRef.current = pathname
-      }, 50)
-      return () => clearTimeout(timer)
-    } else if (pathname) {
-      prevPathnameRef.current = pathname
-    }
-  }, [pathname])
-
-  useEffect(() => {
-    if (hasInitialData) return
-    if (user && isInitialized) {
-      fetchUserData()
-    } else if (isInitialized && !sessionLoading) {
-      setIsLoadingData(false)
-    }
-  }, [user, sessionLoading, isInitialized, router, hasInitialData])
-
-  const calculateAverage = (rating: Rating) => {
-    // Ratings are stored as 0-100, so divide by 10 to get 0-10 scale
-    return (
-      (rating.emotionalRangeDepth +
-        rating.characterBelievability +
-        rating.technicalSkill +
-        rating.screenPresence +
-        rating.chemistryInteraction) / 5 / 10
-    ).toFixed(1)
-  }
-
-  // JSON-LD Schemas for Dashboard
-  const webPageSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: "Dashboard - ActorRating",
-    url: "https://actorrating.com/dashboard",
-    description: "Your personal dashboard for rating and tracking acting performances",
-    isPartOf: {
-      "@type": "WebSite",
-      name: "ActorRating",
-      url: "https://actorrating.com"
-    }
-  };
-
-  const howToSchema = {
-    "@context": "https://schema.org",
-    "@type": "HowTo",
-    name: "How to Use Your ActorRating Dashboard",
-    description: "Learn how to navigate and use your personal dashboard to rate and track acting performances",
-    step: [
-      {
-        "@type": "HowToStep",
-        name: "Search for Actors",
-        text: "Use the search bar to find actors you want to rate",
-        position: 1
-      },
-      {
-        "@type": "HowToStep",
-        name: "Browse Popular Actors",
-        text: "Explore popular actors and their performances",
-        position: 2
-      },
-      {
-        "@type": "HowToStep",
-        name: "View Your Ratings",
-        text: "See all your past ratings and performance scores",
-        position: 3
-      }
-    ]
-  };
-
-  // Show loading spinner while data is being fetched
-  if (isLoadingData && isInitialized) {
-    return (
-      <AuthGuard>
-        <SignedInLayout>
-          <div className="min-h-screen bg-black flex items-center justify-center">
-            <BouncingBallsLoader 
-              size="lg" 
-              color="#FFD700"
-              showText={true}
-              text="Loading dashboard..."
-            />
-          </div>
-        </SignedInLayout>
-      </AuthGuard>
+  initialRatings: ratings,
+  initialPopularActors: actors,
+}: {
+  initialRatings: DashboardRating[];
+  initialPopularActors: DashboardActor[];
+}) {
+  const { user } = useSession();
+  const [sort, setSort] = useState("newest");
+  const [filter, setFilter] = useState("");
+  const [limit, setLimit] = useState(6);
+  const first = user?.name?.trim().split(/\s+/)[0];
+  const term = filter.trim().toLowerCase();
+  const matches = ratings.filter((r) =>
+    [r.actor.name, r.movie.title, String(r.movie.year)].some((t) =>
+      t.toLowerCase().includes(term),
+    ),
+  );
+  if (sort !== "newest")
+    matches.sort(
+      (a, b) =>
+        (ratingOutOfTen(b) - ratingOutOfTen(a)) * (sort === "high" ? 1 : -1),
+    );
+  const films = new Set(ratings.map((r) => r.movieId)).size;
+  const suggested = roles
+    .filter(
+      (role) =>
+        !ratings.some(
+          (r) =>
+            r.actor.name === role.actor &&
+            r.movie.title === role.movie &&
+            r.movie.year === role.year,
+        ),
     )
-  }
-
+    .slice(0, 4);
   return (
-    <AuthGuard>
-      <SignedInLayout>
-        {/* JSON-LD Schemas for Dashboard */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(webPageSchema)
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(howToSchema)
-          }}
-        />
-        <div className="ar-dashboard">
- <header className="ar-mast ar-find">
- <p className="ar-label">Dashboard</p>
- <h1>Welcome, {welcomeName}</h1>
- <div className="ar-search-box"><SearchBar
-                  placeholder="Search actors and films…"
-                  showClear
-                  showSuggestions
-                  autoFocus={false}
-                  className="w-full [&_input]:bg-transparent [&_input]:border-0 [&_input]:text-white [&_input]:placeholder:text-[#71717a] [&_input]:focus:ring-0 [&_input]:focus:outline-none [&_input]:py-4 [&_input]:text-base sm:[&_input]:text-lg [&_input]:min-h-[52px]"
-                /></div>
- {isFaceOffUiEnabled() && <Link href="/faceoff" className="ar-outline mt-5">Play Face-Off <ArrowUpRight size={16}/></Link>}
- </header>
-
-          {/* Brief Loading State on Navigation - Subtle glitch effect */}
-          {showBriefLoading && (
-            <div className="fixed inset-0 bg-black/30 backdrop-blur-[1px] z-50 flex items-center justify-center pointer-events-none">
-              <BouncingBallsLoader 
-                size="sm" 
-                color="#FFD700"
-                showText={false}
-              />
-            </div>
+    <SignedInLayout>
+      <div className="ar-member">
+        <MemberHeader
+          page="Dashboard"
+          title={first ? `Welcome, ${first}` : "Welcome back"}
+        >
+          <Link className="ar-gold" href="/search">
+            <Search size={18} />
+            Find a performance
+          </Link>
+          {isFaceOffUiEnabled() && (
+            <Link href="/faceoff" className="ar-outline">
+              Play Face-Off <ArrowUpRight size={16} />
+            </Link>
           )}
+        </MemberHeader>
 
-          {/* Progress Bar */}
-          <UserProgressBar />
-
-          {/* Featured Performances Carousel - Only show if user hasn't rated yet */}
-          {ratings.length === 0 && <FeaturedPerformancesCarousel />}
-
-          {/* Popular Actors */}
-          <section className="ar-block" aria-labelledby="popular-actors-heading">
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-              <div className="ar-heading">
-                <div className="flex items-center gap-3 mb-8 justify-start">
-                  <TrendingUp className="w-6 h-6 text-[#FFD700]" />
-                  <h2
-                    id="popular-actors-heading"
-                    className="text-2xl sm:text-3xl font-bold text-white tracking-tight text-center sm:text-left"
-                    style={{
-                      fontFamily:
-                        'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif',
-                    }}
-                  >
-                    Popular actors
-                  </h2>
-                </div>
+        {ratings.length > 0 && (
+          <section className="ar-member-section">
+            <div className="ar-library-head">
+              <div>
+                <h2>Recent ratings</h2>
+                <p>
+                  {ratings.length === 50
+                    ? "Last 50 ratings"
+                    : ratings.length +
+                      (ratings.length === 1 ? " rating" : " ratings")}{" "}
+                  ·{" "}
+                  {(
+                    ratings.reduce((sum, r) => sum + ratingOutOfTen(r), 0) /
+                    ratings.length
+                  ).toFixed(1)}{" "}
+                  average · {films} {films === 1 ? "film" : "films"}
+                </p>
               </div>
-
-              {isLoadingData ? (
-                <div className="flex justify-center py-16">
-                  <BouncingBallsLoader size="md" color="#FFD700" showText={false} />
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {POPULAR_ACTORS.map((actor, index) => {
-                    // Find matching actor from API if available - improved matching
-                    const apiActor = popularActors.find(a => {
-                      const apiName = a.name.toLowerCase().trim()
-                      const hardcodedName = actor.name.toLowerCase().trim()
-                      // Exact match
-                      if (apiName === hardcodedName) return true
-                      // Slug match
-                      if (a.slug === actor.id) return true
-                      // Partial match (handles variations like "Cillian Murphy" vs "Cillian Murphy")
-                      if (apiName.includes(hardcodedName) || hardcodedName.includes(apiName)) return true
-                      return false
-                    })
-                    
-                    return (
-                      <motion.div
-                        key={actor.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.4, delay: 0.2 + index * 0.05 }}
-                        whileHover={{ y: -2, transition: { duration: 0.2, ease: 'easeOut' } }}
-                      >
-                        <Link
-                          href={getActorUrl({ id: apiActor?.id || actor.id, name: actor.name, slug: apiActor?.slug || actor.id })}
-                          className="group block h-full"
-                        >
-                            <div className="relative h-full p-5 sm:p-6 rounded-xl border border-white/[0.08] bg-[#141414] overflow-hidden transition-colors duration-200 group-hover:border-white/20 cursor-pointer">
-
-                            {/* Content */}
-                            <div className="relative z-10 flex flex-col h-full">
-                              <div className="flex justify-center mb-5">
-                                <ActorHeadshot
-                                  name={actor.name}
-                                  imageUrl={upgradeActorImageRes(apiActor?.imageUrl)}
-                                  size="lg"
-                                  loading="lazy"
-                                  rounded="rounded-xl"
-                                />
-                              </div>
-                              {/* Actor Name */}
-                              <div className="mb-6">
-                                <h3
-                                  className="font-bold text-white text-xl sm:text-2xl mb-3 tracking-tight transition-colors duration-200"
-                                  style={{
-                                    fontFamily:
-                                      'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif',
-                                  }}
-                                >
-                                  {actor.name}
-                                </h3>
-                                {/* Performance Count - Always visible */}
-                                <div className="flex items-center gap-2">
-                                  <Film className="w-4 h-4 text-[#FFD700]" />
-                                  <p className="text-sm text-[#FFD700]">
-                                    {isLoadingData 
-                                      ? 'Loading...'
-                                      : apiActor?.performanceCount !== undefined && apiActor.performanceCount > 0
-                                        ? `${apiActor.performanceCount} ${apiActor.performanceCount === 1 ? 'performance' : 'performances'}`
-                                        : apiActor?.performanceCount === 0
-                                        ? '0 performances'
-                                        : 'No data'}
-                                  </p>
-                                </div>
-                              </div>
-
-                              {/* Stats - Always show section */}
-                              <div className="mt-auto pt-6 border-t border-white/10 transition-colors duration-200">
-                                <div className="flex items-center justify-between gap-4">
-                                  <div className="flex-1 min-w-0">
-                                    <p className="text-xs text-gray-400 mb-2">Career Score</p>
-                                    {apiActor?.careerScore !== null && apiActor?.careerScore !== undefined ? (
-                                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFD700]/10 border border-[#FFD700]/25">
-                                        <Star className="w-5 h-5 text-[#FFD700] fill-[#FFD700]" />
-                                        <span 
-                                          className="text-2xl font-bold text-[#FFD700]"
-                                          style={{
-                                            fontFamily: 'var(--font-geist-sans), sans-serif',
-                                            fontVariantNumeric: 'tabular-nums',
-                                          }}
-                                        >
-                                          {(apiActor.careerScore / 10).toFixed(1)}
-                                        </span>
-                                      </div>
-                                    ) : (
-                                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10">
-                                        <Star className="w-5 h-5 text-[#666]" />
-                                        <span className="text-2xl font-bold text-[#a3a3a3]">N/A</span>
-                                      </div>
-                                    )}
-                                  </div>
-                                  {/* Round button with arrow - Mobile accessible */}
-                                  <div 
-                                    className="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center transition-transform duration-200 active:scale-95 touch-manipulation"
-                                    style={{
-                                      background: 'var(--button-gold)',
-                                    }}
-                                  >
-                                    <ArrowUpRight className="w-6 h-6 sm:w-5 sm:h-5 text-black transition-transform duration-200 group-hover:rotate-45" />
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </Link>
-                      </motion.div>
-                    )
-                  })}
-                </div>
-              )}
-            </motion.div>
-          </section>
-
-          {/* Recent Ratings */}
-          <section className="ar-block" aria-labelledby="recent-ratings-heading">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-            >
-              <div className="ar-heading">
-                <div className="flex items-center gap-3 mb-8 justify-start">
-                  <Star className="w-6 h-6 text-[#FFD700]" />
-                  <h2
-                    id="recent-ratings-heading"
-                    className="text-2xl sm:text-3xl font-bold text-white tracking-tight text-center sm:text-left"
-                    style={{
-                      fontFamily:
-                        'var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif',
+              <div className="ar-library-tools">
+                <label>
+                  <Search size={17} />
+                  <input
+                    type="search"
+                    aria-label="Filter recent ratings"
+                    placeholder="Actor, film or year"
+                    value={filter}
+                    onChange={(e) => {
+                      setFilter(e.target.value);
+                      setLimit(6);
                     }}
-                  >
-                    Recent ratings
-                  </h2>
-                </div>
+                  />
+                </label>
+                <select
+                  aria-label="Sort ratings"
+                  value={sort}
+                  onChange={(e) => {
+                    setSort(e.target.value);
+                    setLimit(6);
+                  }}
+                >
+                  <option value="newest">Latest first</option>
+                  <option value="high">Highest first</option>
+                  <option value="low">Lowest first</option>
+                </select>
               </div>
-
-              {isLoadingData ? (
-                <div className="flex justify-center py-16">
-                  <BouncingBallsLoader size="md" color="#FFD700" showText={false} />
-                </div>
-              ) : ratings.length > 0 ? (
-                <>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {ratings.slice(0, visibleRatingsCount).map((rating, index) => (
-                    <motion.div
-                      key={rating.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.4, delay: 0.3 + index * 0.05 }}
-                    >
-                      <PerformanceCard
-                        performance={{
-                          id: rating.id,
-                          actorId: rating.actorId,
-                          movieId: rating.movieId,
-                          actor: {
-                            name: rating.actor.name,
-                            imageUrl: rating.actor.imageUrl ?? undefined,
-                          },
-                          movie: {
-                            ...rating.movie,
-                            director: rating.movie.director ?? undefined,
-                            posterUrl: rating.movie.posterUrl ?? undefined,
-                          },
-                          userId: user?.id || '',
-                          emotionalRangeDepth: rating.emotionalRangeDepth,
-                          characterBelievability: rating.characterBelievability,
-                          technicalSkill: rating.technicalSkill,
-                          screenPresence: rating.screenPresence,
-                          chemistryInteraction: rating.chemistryInteraction,
-                          comment: rating.comment ?? undefined,
-                          character: rating.comment ?? undefined,
-                          createdAt: rating.createdAt,
-                          updatedAt: rating.createdAt,
-                        }}
-                        averageRating={parseFloat(calculateAverage(rating))}
-                        variant="default"
-                        className="h-full"
-                        ratingId={rating.id}
-                        showEditButton={true}
-                        imageMode="split"
-                      />
-                    </motion.div>
-                  ))}
-                </div>
-                {ratings.length > 6 && visibleRatingsCount < ratings.length && (
-                  <div className="flex justify-center mt-8">
-                    <button
-                      onClick={() => setVisibleRatingsCount(prev => Math.min(prev + 6, ratings.length))}
-                      className="px-7 py-3.5 rounded-xl text-black text-[15px] font-bold transition-transform duration-200 hover:scale-[1.02] cursor-pointer min-h-[44px]"
-                      style={{
-                        background: 'var(--button-gold)',
-                      }}
-                    >
-                      <span className="flex items-center justify-center gap-3 whitespace-nowrap">
-                        Show More
-                        <ArrowUpRight className="w-5 h-5 transition-transform duration-200 group-hover:rotate-45" />
-                      </span>
-                    </button>
-                  </div>
-                )}
-                </>
-              ) : (
-                <div className="text-center py-16">
-                  <Film className="w-16 h-16 text-gray-600 mx-auto mb-4" />
-                  <p className="text-xl text-gray-400 mb-6">You haven't rated any performances yet</p>
-                  <Link href="/search" className="inline-block relative">
-                    <button className="group px-8 py-3.5 rounded-xl text-black text-[15px] font-bold transition-transform duration-200 hover:scale-[1.02] min-h-[44px] relative overflow-hidden"
-                      style={{
-                        background: 'var(--button-gold)',
-                      }}
-                    >
-<span className="flex items-center justify-center gap-3 whitespace-nowrap relative z-10">
-                        Start Rating
-                        <Star className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
-                      </span>
-                    </button>
+            </div>
+            <ul className="ar-rating-list">
+              {matches.slice(0, limit).map((r) => (
+                <li key={r.id}>
+                  <Link
+                    className="ar-rating-title"
+                    href={getRateUrl(r.actor, r.movie)}
+                  >
+                    <Thumbnail
+                      source={r.actor.imageUrl || r.movie.posterUrl}
+                      name={r.actor.name}
+                    />
+                    <span>
+                      <strong>{r.actor.name}</strong>
+                      <small>
+                        {r.movie.title} · {r.movie.year}
+                      </small>
+                    </span>
                   </Link>
-                </div>
-              )}
-            </motion.div>
+                  <time dateTime={r.createdAt}>
+                    {dateFormat.format(new Date(r.createdAt))}
+                  </time>
+                  <span className="ar-my-score">
+                    <Star size={15} fill="currentColor" />
+                    {ratingOutOfTen(r).toFixed(1)}
+                  </span>
+                  <Link
+                    className="ar-edit-score"
+                    aria-label={`Edit ${r.actor.name} in ${r.movie.title}`}
+                    href={`/rate?actor=${r.actorId}&movie=${r.movieId}&rating=${r.id}`}
+                  >
+                    <Pencil size={15} />
+                    <span>Edit</span>
+                  </Link>
+                  {r.comment && (
+                    <details>
+                      <summary>My review</summary>
+                      <p>{r.comment}</p>
+                    </details>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {!matches.length && (
+              <div className="ar-actions" role="status">
+                No recent ratings match your filter.
+                <button className="ar-outline" onClick={() => setFilter("")}>
+                  Clear filter
+                </button>
+              </div>
+            )}
+            {limit < matches.length && (
+              <button
+                type="button"
+                className="ar-outline mt-5"
+                onClick={() => setLimit((n) => n + 6)}
+              >
+                Show more ({matches.length - limit})
+              </button>
+            )}
           </section>
-        </div>
-      </SignedInLayout>
-    </AuthGuard>
-  )
+        )}
+        {suggested.length > 0 && (
+          <section className="ar-member-section">
+            <div className="ar-heading">
+              <h2>{ratings.length ? "Rate next" : "Your first rating"}</h2>
+              <Link href="/discover">
+                Explore <ArrowUpRight size={17} />
+              </Link>
+            </div>
+            <div className="ar-role-grid">
+              {suggested.map((r) => (
+                <Link href={r.href} key={r.href}>
+                  <FixedFillImage
+                    src={`/cinema/${r.image}.webp`}
+                    alt=""
+                    width={400}
+                    height={260}
+                    className="object-cover"
+                  />
+                  <span>
+                    <strong>{r.actor}</strong>
+                    <small>{r.movie}</small>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+        {actors.length > 0 && (
+          <section className="ar-member-section">
+            <div className="ar-heading">
+              <h2>Popular actors</h2>
+              <Link href="/discover">
+                Explore <ArrowUpRight size={17} />
+              </Link>
+            </div>
+            <div className="ar-member-actors">
+              {actors.map((a) => (
+                <Link href={getActorUrl(a)} key={a.id}>
+                  <Thumbnail source={a.imageUrl} name={a.name} />
+                  {a.name}
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </SignedInLayout>
+  );
 }

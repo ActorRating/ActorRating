@@ -1,54 +1,57 @@
-import Link from "next/link"
-import StatCard from "@/components/admin/StatCard"
+import Link from "next/link";
+import StatCard from "@/components/admin/StatCard";
 import {
   analyticsWindowLabel,
   type PageViewAnalyticsDays,
-} from "@/lib/admin/getPageViewAnalytics"
+} from "@/lib/admin/getPageViewAnalytics";
 import {
   pinPreferredTrafficChannels,
   type QualifiedTrafficMetrics,
-} from "@/lib/admin/getQualifiedTrafficMetrics"
-import type { ValuableRaterMetrics } from "@/lib/admin/valuable-raters"
+} from "@/lib/admin/getQualifiedTrafficMetrics";
+import type { ValuableRaterMetrics } from "@/lib/admin/valuable-raters";
 
 function formatCount(value: number): string {
-  return value.toLocaleString()
+  return value.toLocaleString();
 }
 
 function formatRatio(value: number | null): string {
-  if (value == null || !Number.isFinite(value)) return "n/a"
+  if (value == null || !Number.isFinite(value)) return "n/a";
   return value.toLocaleString(undefined, {
     maximumFractionDigits: 2,
     minimumFractionDigits: 0,
-  })
+  });
 }
 
 type Props = {
-  data: QualifiedTrafficMetrics
-  valuableRaters: ValuableRaterMetrics
-  hrefForDays: (days: PageViewAnalyticsDays) => string
-}
+  data: QualifiedTrafficMetrics;
+  valuableRaters: ValuableRaterMetrics;
+  hrefForDays: (days: PageViewAnalyticsDays) => string;
+};
 
-export function RealTrafficSection({ data, valuableRaters, hrefForDays }: Props) {
-  const windowLabel = analyticsWindowLabel(data.days as PageViewAnalyticsDays)
-  const bySource = pinPreferredTrafficChannels(data.bySource)
+export function RealTrafficSection({
+  data,
+  valuableRaters,
+  hrefForDays,
+}: Props) {
+  const windowLabel = analyticsWindowLabel(data.days as PageViewAnalyticsDays);
+  const bySource = pinPreferredTrafficChannels(data.bySource);
 
   const windows: Array<{ days: PageViewAnalyticsDays; label: string }> = [
     { days: 1, label: "24h" },
     { days: 7, label: "7 days" },
     { days: 30, label: "30 days" },
-  ]
+  ];
 
   return (
     <section className="space-y-6 rounded-2xl border border-border/70 bg-secondary/30 p-6 shadow-sm">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-xl font-semibold text-foreground">
-            Real traffic (use these)
+            Qualified traffic
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Decision metrics for {windowLabel}. Engaged humans = distinct IPs with a
-            server-gated <code className="text-xs">qualified_visit</code>. Prefer these
-            over raw pageviews or “distinct humans” (dwell-only proof can inflate that).
+            Each IP with a verified visit counts once in the {windowLabel}{" "}
+            window. Repeat visits count toward the visit total.
           </p>
         </div>
         <div className="flex gap-2 text-sm">
@@ -70,19 +73,19 @@ export function RealTrafficSection({ data, valuableRaters, hrefForDays }: Props)
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
-          title="Engaged humans"
+          title="Engaged visitors"
           value={formatCount(data.engagedHumans)}
-          subtitle="Distinct IPs with qualified_visit"
+          subtitle="Unique IPs with a qualified visit"
         />
         <StatCard
           title="Qualified visits"
           value={formatCount(data.qualifiedVisits)}
-          subtitle="Non-bot qualified_visit events"
+          subtitle="Verified visits, including repeat visits"
         />
         <StatCard
-          title="New raters"
+          title="Active raters"
           value={formatCount(valuableRaters.newRaters)}
-          subtitle="Distinct raters with ≥1 rating in window"
+          subtitle="People who rated during this period"
         />
         <StatCard
           title="Ratings"
@@ -104,20 +107,37 @@ export function RealTrafficSection({ data, valuableRaters, hrefForDays }: Props)
       <div>
         <h3 className="text-sm font-semibold text-foreground">By source</h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          First-touch utm_source / source. Preferred channels always listed (zeros when empty).
+          First-touch utm_source / source. Preferred channels always listed
+          (zeros when empty).
         </p>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[880px] border-separate border-spacing-0 text-left">
             <thead>
               <tr className="text-xs uppercase tracking-wide text-muted-foreground">
-                <th className="border-b border-border px-3 py-3 font-medium">Source</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Engaged</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Qualified</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Ratings</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Distinct raters</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Ratings / rater</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Signups</th>
-                <th className="border-b border-border px-3 py-3 font-medium">Repeat raters</th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Source
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Engaged
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Qualified
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Ratings
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Distinct raters
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Ratings / rater
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Signups
+                </th>
+                <th className="border-b border-border px-3 py-3 font-medium">
+                  Repeat raters
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -154,5 +174,5 @@ export function RealTrafficSection({ data, valuableRaters, hrefForDays }: Props)
         </div>
       </div>
     </section>
-  )
+  );
 }

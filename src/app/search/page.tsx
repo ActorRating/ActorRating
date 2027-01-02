@@ -11,29 +11,11 @@ import { CleanPosterLink } from "@/components/poster/PosterRails";
 import { Film, UsersRound } from "lucide-react";
 import { useUser } from "@/components/providers/SessionProvider";
 import { SignedInLayout, HomeLayout } from "@/components/layout";
-import { SearchBar } from "@/components/SearchBar";
+import { useCatalogSearch } from "@/components/cinema/CatalogSearch";
+import { Search } from "lucide-react";
 import { BouncingBallsLoader } from "@/components/ui/BouncingBallsLoader";
 import { getActorUrl, getMovieUrl } from "@/lib/slugHelper";
 import { trackSearchUsed } from "@/lib/analytics";
-
-interface SearchResult {
-  id: string;
-  name?: string;
-  title?: string;
-  imageUrl?: string | null;
-  posterUrl?: string | null;
-  slug?: string | null;
-  year?: number;
-  type: "actor" | "movie";
-}
-
-function upgradeThumb(url?: string | null): string | null {
-  if (!url) return null;
-  return url
-    .replace("/t/p/w45/", "/t/p/w185/")
-    .replace("/t/p/w92/", "/t/p/w185/")
-    .replace("/t/p/w185/", "/t/p/w342/");
-}
 
 function ResultSection({
   title,
@@ -58,137 +40,137 @@ function ResultSection({
 function SearchPageContent() {
   const searchParams = useSearchParams();
   const user = useUser();
-  const query = searchParams?.get("q") || "";
 
-  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
-  const [searching, setSearching] = useState(false);
-
+  const initial = searchParams?.get("q")?.trim() || "";
+  const [value, setValue] = useState(initial);
+  const [filter, setFilter] = useState("All");
+  const query = value.trim();
   useEffect(() => {
-    if (query) {
-      performSearch(query);
-    } else {
-      setSearchResults([]);
-      setSearching(false);
-    }
-  }, [query]);
-
-  const performSearch = async (searchQuery: string) => {
-    if (!searchQuery.trim()) {
-      setSearchResults([]);
-      return;
-    }
-
-    setSearching(true);
-    try {
-      const response = await fetch(
-        `/api/search?q=${encodeURIComponent(searchQuery)}`,
-      );
-      if (response.ok) {
-        const data = await response.json();
-        const actors = (data.actors || []).map((actor: SearchResult) => ({
-          ...actor,
-          name: actor.name,
-          type: "actor" as const,
-        }));
-        const movies = (data.movies || []).map((movie: SearchResult) => ({
-          ...movie,
-          title: movie.title,
-          type: "movie" as const,
-        }));
-        setSearchResults([...actors, ...movies]);
-        trackSearchUsed({
-          query: searchQuery.trim(),
-          surface: "search_results",
-          result_count: actors.length + movies.length,
-        });
-      }
-    } catch (error) {
-      console.error("Search failed:", error);
-    } finally {
-      setSearching(false);
-    }
-  };
-
-  const actors = searchResults.filter((r) => r.type === "actor");
-  const movies = searchResults.filter((r) => r.type === "movie");
+    setValue(initial);
+    setFilter("All");
+  }, [initial]);
+  const { actors, movies, error, searching, retry } = useCatalogSearch(query);
+  const total = actors.length + movies.length;
+  useEffect(() => {
+    if (
+      initial &&
+      initial === query &&
+      !searching &&
+      !error &&
+      query.length >= 2
+    )
+      trackSearchUsed({
+        query,
+        surface: "search_results",
+        result_count: total,
+      });
+  }, [initial, query, searching, error, total]);
   const Layout = user ? SignedInLayout : HomeLayout;
-
   const body = (
     <div className="ar-browse">
       <header className="ar-mast ar-find ar-search">
         <p className="ar-label">Search</p>
         <h1>Find actors &amp; films</h1>
-        <div className="ar-search-box">
-          <SearchBar
+        <form
+          className="ar-search-box ar-live-search"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (query.length < 2) return;
+            window.history.pushState(
+              null,
+              "",
+              "/search?q=" + encodeURIComponent(query),
+            );
+            trackSearchUsed({ query, surface: "search_page" });
+          }}
+        >
+          <input
+            type="search"
+            name="q"
+            maxLength={100}
+            aria-label="Search actors and films"
             placeholder="Search actors and films…"
-            showClear
-            showSuggestions={false}
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value);
+              setFilter("All");
+            }}
             autoFocus
-            disableAutoScrollOnFocus
-            initialValue={query}
-            analyticsSurface="search_page"
-            className="w-full [&_input]:bg-transparent [&_input]:border-0 [&_input]:text-white [&_input]:placeholder:text-[#71717a] [&_input]:focus:ring-0 [&_input]:focus:outline-none [&_input]:py-4 [&_input]:text-base sm:[&_input]:text-lg [&_input]:min-h-[52px]"
+            autoComplete="off"
           />
-        </div>
+          <button type="submit" aria-label="Search" disabled={query.length < 2}>
+            <Search size={20} />
+          </button>
+        </form>
       </header>
-
       {query ? (
         <div className="ar-search-results">
-          <div className="w-full">
-            {searching ? (
-              <div className="flex justify-center py-16">
-                <BouncingBallsLoader
-                  size="md"
-                  color="#FFD700"
-                  showText={false}
-                />
+          {query.length < 2 ? (
+            <p className="ar-search-status">Type at least two characters.</p>
+          ) : searching ? (
+            <p className="ar-search-status" role="status">
+              Searching…
+            </p>
+          ) : error ? (
+            <div className="ar-search-status" role="alert">
+              Unable to load results.{" "}
+              <button className="ar-outline" onClick={retry}>
+                Retry
+              </button>
+            </div>
+          ) : !total ? (
+            <p className="ar-search-status">
+              No matches for “{query}”. Try part of a name or title.
+            </p>
+          ) : (
+            <>
+              <div
+                className="ar-query-filter"
+                role="group"
+                aria-label="Search results"
+              >
+                {["All", "Actors", "Films"].map((name, i) => (
+                  <button
+                    key={name}
+                    disabled={![total, actors.length, movies.length][i]}
+                    aria-pressed={filter === name}
+                    onClick={() => setFilter(name)}
+                  >
+                    {name}{" "}
+                    <span>{[total, actors.length, movies.length][i]}</span>
+                  </button>
+                ))}
               </div>
-            ) : searchResults.length === 0 ? (
-              <p className="text-center text-zinc-500 text-[15px] py-16">
-                No results for &ldquo;{query}&rdquo;
-              </p>
-            ) : (
-              <>
-                {actors.length > 0 ? (
-                  <ResultSection title="Actors">
-                    {actors.map((result) => (
-                      <CleanPosterLink
-                        key={result.id}
-                        actorName={result.name || "Actor"}
-                        poster={upgradeThumb(result.imageUrl)}
-                        href={getActorUrl({
-                          id: result.id,
-                          name: result.name || "",
-                          slug: result.slug || null,
-                        })}
-                      />
-                    ))}
-                  </ResultSection>
-                ) : null}
-
-                {movies.length > 0 ? (
-                  <ResultSection title="Films">
-                    {movies.map((result) => (
-                      <CleanPosterLink
-                        key={result.id}
-                        actorName={result.title || "Film"}
-                        movieTitle={
-                          result.year ? String(result.year) : undefined
-                        }
-                        poster={upgradeThumb(result.posterUrl)}
-                        href={getMovieUrl({
-                          id: result.id,
-                          title: result.title || "",
-                          year: result.year || 0,
-                          slug: result.slug || null,
-                        })}
-                      />
-                    ))}
-                  </ResultSection>
-                ) : null}
-              </>
-            )}
-          </div>
+              {filter !== "Films" && !!actors.length && (
+                <ResultSection title="Actors">
+                  {actors.map((actor, i) => (
+                    <CleanPosterLink
+                      key={actor.id}
+                      actorName={actor.name}
+                      poster={actor.imageUrl ?? null}
+                      href={getActorUrl(actor)}
+                      priority={i < 3}
+                    />
+                  ))}
+                </ResultSection>
+              )}
+              {filter !== "Actors" && !!movies.length && (
+                <ResultSection title="Films">
+                  {movies.map((movie, i) => (
+                    <CleanPosterLink
+                      key={movie.id}
+                      actorName={movie.title}
+                      movieTitle={String(movie.year)}
+                      poster={movie.posterUrl ?? null}
+                      href={getMovieUrl(movie)}
+                      priority={i < 3 && (!actors.length || filter === "Films")}
+                    />
+                  ))}
+                </ResultSection>
+              )}
+            </>
+          )}
         </div>
       ) : (
         <ResultSection title="Try a performance">

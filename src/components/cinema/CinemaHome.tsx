@@ -205,14 +205,60 @@ export function CinemaHome({
     p.ids &&
     status === "unauthenticated" &&
     (guest.count < GUEST_RATING_LIMIT || existing(p));
-  const change = (by: number) =>
-    setIndex((i) => (i + by + slides.length) % slides.length);
+  const target = useRef(0);
+  const [previous, setPrevious] = useState<number | null>(null);
+  function change(by: number) {
+    const dest = (target.current + by + slides.length) % slides.length;
+    target.current = dest;
+    const commit = () => {
+      if (target.current !== dest || dest === index) return;
+      setPrevious(index);
+      setIndex(dest);
+    };
+    if (!dest) {
+      commit();
+      return;
+    }
+    const img = new window.Image();
+    img.src = "/cinema/" + slides[dest] + "-wide.webp";
+    if (!img.decode) {
+      commit();
+      return;
+    }
+    img.decode().then(commit, () => {
+      if (img.naturalWidth) commit();
+      else if (target.current === dest) target.current = index;
+    });
+  }
+  useEffect(() => {
+    const conn = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      }
+    ).connection;
+    if (conn?.saveData || conn?.effectiveType?.includes("2g")) return;
+    const timer = window.setTimeout(() => {
+      for (const delta of [1, -1]) {
+        const name = slides[(index + delta + slides.length) % slides.length];
+        if (name === "atom") continue;
+        const img = new window.Image();
+        img.fetchPriority = "low";
+        img.src = "/cinema/" + name + "-wide.webp";
+      }
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [index]);
+  useEffect(() => {
+    if (previous === null) return;
+    const timer = window.setTimeout(() => setPrevious(null), 650);
+    return () => window.clearTimeout(timer);
+  }, [previous, index]);
   const goRate = (p: HomeRole) => {
     if (canRate(p)) setPanel(p);
     else window.location.assign(p.href);
   };
   useEffect(() => {
-    if (!panel) return animateSpotlight(hero.current!, index);
+    if (!panel) return animateSpotlight(hero.current!, slides[index]);
   }, [index, panel]);
   function intercept(e: MouseEvent<HTMLAnchorElement>, p: HomeRole) {
     if (
@@ -294,8 +340,44 @@ export function CinemaHome({
         }}
       >
         <div id="scene" aria-hidden>
+          {previous !== null && (
+            <div
+              className={"picture outgoing frame" + previous}
+              key={"last-" + previous}
+            >
+              {previous === 0 ? (
+                <>
+                  <Image
+                    className="smoke"
+                    unoptimized
+                    src="/cinema/cloud-wide.webp"
+                    width={1920}
+                    height={1080}
+                    alt=""
+                  />
+                  <Image
+                    unoptimized
+                    className="lead"
+                    src="/cinema/portrait-wide.webp"
+                    width={1920}
+                    height={1080}
+                    alt=""
+                  />
+                </>
+              ) : (
+                <Image
+                  className="backdrop"
+                  unoptimized
+                  width={1920}
+                  height={1080}
+                  alt=""
+                  src={"/cinema/" + slides[previous] + "-wide.webp"}
+                />
+              )}
+            </div>
+          )}
           {index === 0 ? (
-            <div className="picture">
+            <div key="atom" className="picture">
               <Image
                 className="smoke"
                 unoptimized

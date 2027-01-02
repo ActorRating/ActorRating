@@ -1,5 +1,5 @@
-import Image, { type ImageProps } from "next/image"
-import { tmdbImageForCssPx } from "@/lib/tmdb-image-size"
+import Image, { type ImageProps } from "next/image";
+import { tmdbImageForCssPx } from "@/lib/tmdb-image-size";
 
 /**
  * Portrait/poster that fills a sized box.
@@ -19,20 +19,25 @@ export function FixedFillImage({
   onLoad,
   onError,
 }: {
-  src: string
-  alt: string
+  src: string;
+  alt: string;
   /** Max CSS width of the box, in pixels. */
-  width: number
-  height: number
-  className?: string
-  priority?: boolean
-  onLoad?: ImageProps["onLoad"]
-  onError?: ImageProps["onError"]
+  width: number;
+  height: number;
+  className?: string;
+  priority?: boolean;
+  onLoad?: ImageProps["onLoad"];
+  onError?: ImageProps["onError"];
 }) {
-  const sized = tmdbImageForCssPx(src, width) ?? src
+  const sized = tmdbImageForCssPx(src, width) ?? src;
   return (
     <Image
       src={sized}
+      // These sources are already sized by the CDN or encoded for display locally.
+      unoptimized={
+        sized.startsWith("https://image.tmdb.org/t/p/") ||
+        sized.startsWith("/cinema/")
+      }
       alt={alt}
       width={width}
       height={height}
@@ -42,11 +47,11 @@ export function FixedFillImage({
       className={`absolute inset-0 h-full w-full ${className}`}
       style={{ width: "100%", height: "100%" }}
     />
-  )
+  );
 }
 
 export function portraitFallback(label: string): string {
-  const parts = label.trim().split(/\s+/).filter(Boolean).slice(0, 2)
-  const letters = parts.map((part) => part[0] ?? "").join("")
-  return letters.toUpperCase() || "—"
+  const parts = label.trim().split(/\s+/).filter(Boolean).slice(0, 2);
+  const letters = parts.map((part) => part[0] ?? "").join("");
+  return letters.toUpperCase() || "—";
 }

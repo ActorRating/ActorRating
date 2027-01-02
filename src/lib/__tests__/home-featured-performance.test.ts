@@ -31,10 +31,10 @@ describe("homepage performances", () => {
     expect(new Set(picks.map((p) => p.movie)).size).toBe(5);
     expect(picks.map((p) => p.href)).toEqual([
       "/rate/oppenheimer-2023/cillian-murphy",
-      "/rate/poor-things-2023/emma-stone",
+      "/rate/barbie-2023/margot-robbie",
       "/rate/the-dark-knight-2008/heath-ledger",
-      "/rate/everything-everywhere-all-at-once/michelle-yeoh",
-      "/rate/there-will-be-blood-2007/daniel-day-lewis",
+      "/rate/dune-part-two-2024/zendaya",
+      "/rate/the-godfather-1972/marlon-brando",
     ]);
   });
   it("keeps canonical rating links, uses the 10-point scale and only attaches exact matches", () => {
@@ -63,6 +63,9 @@ describe("homepage performances", () => {
     });
     expect(roles.find((p) => p.actor === "Timothée Chalamet")?.href).toBe(
       "/rate/dune-part-two-2024/timothee-chalamet",
+    );
+    expect(roles.find((p) => p.image === "yeoh")?.href).toBe(
+      "/rate/everything-everywhere-all-at-once/michelle-yeoh",
     );
     expect(new Set(roles.map((r) => r.image)).size).toEqual(roles.length);
   });

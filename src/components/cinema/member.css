@@ -1,0 +1,445 @@
+.ar-member {
+  padding: 0 max(var(--gutter), calc((100vw - 1250px) / 2)) var(--space);
+  background: var(--ink);
+  color: white;
+  font-family: CinemaSans, sans-serif;
+}
+.ar-member-head {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 36%);
+  gap: 30px;
+  align-items: center;
+  padding: clamp(48px, 5vw, 84px) 0;
+}
+.ar-member-head:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  background:
+    linear-gradient(0deg, var(--ink), #0a0b0e33 70%),
+    linear-gradient(90deg, var(--ink) 6%, #0a0b0e66 60%, var(--ink)),
+    url("/cinema/hat-wide.webp") 50% 40% / cover;
+  opacity: 0.69;
+}
+.ar-member .ar-member-head h1 {
+  font:
+    400 clamp(56px, 6vw, 94px) / 1 CinemaDisplay,
+    serif;
+  letter-spacing: -0.035em;
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+.ar-member-head .ar-actions {
+  margin-top: 24px;
+}
+.ar-member-nav,
+.ar-library-head,
+.ar-library-tools,
+.ar-library-tools label,
+.ar-rating-list > li,
+.ar-rating-title,
+.ar-my-score,
+.ar-edit-score,
+.ar-setting,
+.ar-public-counts,
+.ar-top-pairs a {
+  display: flex;
+  align-items: center;
+}
+.ar-member-nav {
+  gap: clamp(16px, 3vw, 44px);
+  border-bottom: 1px solid var(--line);
+}
+.ar-member-nav a {
+  color: var(--quiet);
+  font-weight: 600;
+  font-size: 15px;
+  padding: 15px 0;
+  border-bottom: 2px solid transparent;
+}
+.ar-member-nav a[aria-current] {
+  color: var(--gold);
+  border-color: currentColor;
+}
+.ar-member-nav a:hover,
+.ar-rating-title:hover strong,
+.ar-role-grid a:hover strong,
+.ar-member-actors a:hover,
+.ar-top-pairs a:hover strong,
+.ar-edit-score:hover {
+  color: var(--gold);
+}
+.ar-member-section,
+.ar-top-pairs {
+  margin-top: clamp(32px, 4vw, 66px);
+}
+.ar-member h2 {
+  font:
+    600 clamp(24px, 2.1vw, 34px) / 1.18 CinemaSans,
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.ar-member-section p,
+.ar-rating-list time,
+.ar-member-section small,
+.ar-identity dt,
+.ar-top-pairs p {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--quiet);
+  margin-top: 5px;
+}
+.ar-library-head,
+.ar-setting {
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.ar-library-tools {
+  gap: 10px;
+  max-width: 100%;
+}
+.ar-library-tools label,
+.ar-library-tools select {
+  height: 44px;
+  padding: 0 14px;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+  background: var(--canvas);
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+.ar-library-tools input {
+  width: 100%;
+  min-width: 0;
+  background: none;
+  outline: none;
+}
+.ar-library-tools label:focus-within,
+.ar-library-tools select:focus-visible {
+  border-color: var(--gold);
+}
+.ar-library-tools select {
+  flex: none;
+  cursor: pointer;
+}
+.ar-rating-list {
+  margin-top: 22px;
+}
+.ar-rating-list > li,
+.ar-setting {
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ar-rating-list > li {
+  gap: clamp(15px, 4vw, 68px);
+  row-gap: 8px;
+  flex-wrap: wrap;
+}
+.ar-rating-list > li:first-child {
+  border-top: 1px solid var(--line);
+}
+.ar-rating-title {
+  gap: 18px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ar-member-section strong {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.26;
+}
+.ar-member-section small {
+  display: block;
+}
+.ar-mini-art {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  width: 56px;
+  height: 70px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #43352a, #1c1916);
+  color: var(--gold);
+  font:
+    32px CinemaDisplay,
+    serif;
+}
+.ar-rating-list time {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ar-my-score {
+  color: var(--gold);
+  font-size: 19px;
+  min-width: 62px;
+  gap: 8px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  justify-content: flex-end;
+}
+.ar-edit-score {
+  gap: 7px;
+  font-size: 14px;
+  padding: 10px;
+  color: #dfdfe7;
+}
+.ar-rating-list details {
+  flex-basis: 100%;
+  padding-left: 74px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--quiet);
+}
+.ar-rating-list summary {
+  cursor: pointer;
+}
+.ar-rating-list details p {
+  white-space: pre-line;
+}
+.ar-role-grid,
+.ar-member-actors,
+.ar-identity,
+.ar-social-settings,
+.ar-top-pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.ar-role-grid {
+  grid-template-columns: repeat(auto-fit, minmax(21%, 1fr));
+  gap: var(--column-gap);
+}
+.ar-role-grid a {
+  position: relative;
+  width: 100%;
+  justify-self: stretch;
+  overflow: hidden;
+  aspect-ratio: 1.38;
+  max-height: 295px;
+  border-radius: 16px;
+  background: var(--canvas);
+}
+.ar-role-grid a img {
+  object-position: 50% 32%;
+}
+.ar-role-grid a > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(14px, 1.5vw, 24px);
+  background: linear-gradient(transparent 18%, #08090df5);
+}
+.ar-role-grid small {
+  color: #ececf3;
+}
+.ar-member-actors {
+  grid-template-columns: repeat(auto-fit, minmax(14%, 1fr));
+}
+.ar-member-actors a {
+  padding: 14px 0;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+.ar-member-actors .ar-mini-art {
+  border-radius: 50%;
+  width: 94px;
+  height: 94px;
+}
+.ar-identity,
+.ar-social-settings {
+  margin-top: 20px;
+}
+.ar-identity > div,
+.ar-social-settings > div,
+.ar-top-pairs section {
+  border: 1px solid var(--line);
+  background: linear-gradient(130deg, #191a21, var(--canvas));
+  border-radius: 18px;
+  padding: clamp(18px, 2vw, 30px);
+  min-width: 0;
+}
+.ar-social-settings input:not([type="checkbox"]) {
+  min-height: 44px;
+}
+.ar-social-settings input {
+  min-width: 0;
+}
+.ar-identity dd {
+  font-size: 19px;
+  font-weight: 550;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.ar-identity dt {
+  margin: 0;
+}
+.ar-setting .ar-actions {
+  margin: 0;
+}
+.ar-setting .ar-danger,
+.ar-member [role="alert"] {
+  color: #ff9b93;
+}
+.ar-setting button:disabled {
+  opacity: 0.55;
+}
+.ar-public-counts {
+  justify-content: space-evenly;
+  color: var(--quiet);
+  gap: 25px;
+}
+.ar-public-counts strong {
+  display: block;
+  color: var(--gold);
+  font:
+    60px CinemaDisplay,
+    serif;
+}
+.ar-top-pairs ol {
+  margin-top: 15px;
+}
+.ar-top-pairs a {
+  gap: 16px;
+  min-height: 54px;
+  padding: 10px 0;
+}
+.ar-top-pairs li + li {
+  border-top: 1px solid var(--line);
+}
+.ar-top-pairs strong {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+.ar-top-pairs small {
+  color: var(--quiet);
+}
+.ar-top-pairs a span {
+  color: var(--quiet);
+  font-size: 12px;
+}
+.ar-top-pairs b {
+  color: var(--gold);
+  text-align: right;
+  min-width: 34px;
+}
+@media (max-width: 930px) {
+  .ar-member-head,
+  .ar-social-settings,
+  .ar-top-pairs {
+    grid-template-columns: 1fr;
+  }
+  .ar-member-head {
+    padding: 38px 0 18px;
+  }
+  .ar-member-head:before {
+    background-position: center top;
+  }
+  .ar-member-actors {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .ar-role-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ar-public-counts {
+    justify-content: start;
+  }
+}
+@media (max-width: 680px) {
+  .ar-member .ar-member-head h1 {
+    font-size: clamp(42px, 12vw, 64px);
+  }
+  .ar-member-nav a {
+    font-size: 14px;
+  }
+  .ar-member-head .ar-actions {
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .ar-member-head :is(.ar-outline, .ar-gold) {
+    font-size: 14px;
+    padding: 0 13px;
+    min-height: 44px;
+  }
+  .ar-member-head .ar-progress {
+    gap: 12px;
+  }
+  .ar-rating-list time,
+  .ar-edit-score span,
+  .ar-top-pairs small {
+    display: none;
+  }
+  .ar-rating-list > li {
+    gap: 7px;
+  }
+  .ar-rating-title {
+    gap: 12px;
+  }
+  .ar-rating-title strong,
+  .ar-role-grid strong {
+    font-size: 15px;
+  }
+  .ar-member-section small,
+  .ar-member-actors a {
+    font-size: 13px;
+  }
+  .ar-mini-art {
+    width: 44px;
+    height: 60px;
+  }
+  .ar-rating-list details {
+    padding-left: 56px;
+  }
+  .ar-my-score {
+    font-size: 16px;
+    min-width: 0;
+    gap: 4px;
+  }
+  .ar-edit-score {
+    min-height: 44px;
+    min-width: 40px;
+    justify-content: center;
+  }
+  .ar-identity {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .ar-library-tools {
+    width: 100%;
+  }
+  .ar-library-tools label,
+  .ar-library-tools select {
+    font-size: 13px;
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .ar-role-grid a {
+    max-height: none;
+    aspect-ratio: 0.88;
+  }
+  .ar-member-actors {
+    gap: 8px;
+  }
+  .ar-member-actors .ar-mini-art {
+    width: 74px;
+    height: 74px;
+  }
+  .ar-member-head .ar-actions .ar-badge {
+    font-size: 13px;
+  }
+}

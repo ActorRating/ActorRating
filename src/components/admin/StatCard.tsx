@@ -1,15 +1,39 @@
-type StatCardProps = {
-  title: string
-  value: string | number
-  subtitle?: string
-}
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { ArrowUpRight } from "lucide-react";
 
-export default function StatCard({ title, value, subtitle }: StatCardProps) {
-  return (
-    <div className="rounded-2xl border border-border/70 bg-secondary/30 p-6 shadow-sm">
-      <p className="text-sm font-medium text-muted-foreground">{title}</p>
-      <p className="mt-2 text-3xl font-bold tracking-tight text-foreground">{value}</p>
-      {subtitle ? <p className="mt-2 text-xs text-muted-foreground">{subtitle}</p> : null}
-    </div>
-  )
+type StatCardProps = {
+  title: string;
+  value: string | number;
+  subtitle?: string;
+  icon?: ReactNode;
+  href?: string;
+};
+export default function StatCard({
+  title,
+  value,
+  subtitle,
+  icon,
+  href,
+}: StatCardProps) {
+  const content = (
+    <>
+      <span>
+        {icon}
+        {title}
+        {href && <ArrowUpRight className="ar-open-report" />}
+      </span>
+      <strong data-long={String(value).length > 10}>
+        {typeof value === "number" ? value.toLocaleString("en-US") : value}
+      </strong>
+      {subtitle && <small>{subtitle}</small>}
+    </>
+  );
+  return href ? (
+    <Link className="ar-metric" prefetch={false} href={href}>
+      {content}
+    </Link>
+  ) : (
+    <div className="ar-metric">{content}</div>
+  );
 }

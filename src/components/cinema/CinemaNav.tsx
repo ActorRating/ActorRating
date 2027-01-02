@@ -21,6 +21,7 @@ import {
 import { useSession } from "@/components/providers/SessionProvider";
 import type { HomeRole } from "@/lib/home-featured-performance";
 import { trackSearchUsed, trackFaceOff } from "@/lib/analytics";
+import { CatalogMatches } from "./CatalogSearch";
 import "./cinema.css";
 
 const saveKey = "ar:bookmarks:v1";
@@ -246,13 +247,20 @@ export function CinemaNav({
           >
             <Bookmark />
           </button>
+          {status === "unauthenticated" && (
+            <Link className="nav-signin" href="/auth/signin">
+              Sign in
+            </Link>
+          )}
           <button
             aria-label="Account and menu"
-            className="profile"
+            className={
+              status === "unauthenticated" ? "profile guest-menu" : "profile"
+            }
             onClick={() => setPanel("menu")}
           >
             <UserRound />
-            <ChevronDown />
+            {status === "unauthenticated" ? <Menu /> : <ChevronDown />}
           </button>
           <button
             aria-label="Menu"
@@ -268,6 +276,9 @@ export function CinemaNav({
           {panel === "menu" ? (
             <div className="box">
               <h2 id="panelTitle">ActorRating</h2>
+              <button className="line" onClick={() => setPanel("saved")}>
+                Saved performances <Bookmark />
+              </button>
               {[
                 ...(status === "authenticated"
                   ? [
@@ -287,7 +298,30 @@ export function CinemaNav({
               ].map(([name, url]) => nav(name, url, "line"))}
             </div>
           ) : (
-            <div className="box">
+            <div
+              className="box"
+              onKeyDown={(e) => {
+                if (
+                  panel !== "search" ||
+                  !["ArrowDown", "ArrowUp"].includes(e.key)
+                )
+                  return;
+                const nodes = Array.from(
+                  e.currentTarget.querySelectorAll<HTMLElement>(
+                    'input[type="search"],a[href]',
+                  ),
+                );
+                if (nodes.length <= 1) return;
+                e.preventDefault();
+                const index = nodes.indexOf(
+                  document.activeElement as HTMLElement,
+                );
+                nodes[
+                  (index + (e.key === "ArrowDown" ? 1 : -1) + nodes.length) %
+                    nodes.length
+                ]?.focus();
+              }}
+            >
               <h2 id="panelTitle">
                 {panel === "search"
                   ? "Find a performance"
@@ -299,7 +333,7 @@ export function CinemaNav({
                   role="search"
                   action="/search"
                   onSubmit={(e) => {
-                    if (!query.trim()) e.preventDefault();
+                    if (query.trim().length < 2) e.preventDefault();
                     else
                       trackSearchUsed({
                         query: query.trim(),
@@ -310,6 +344,9 @@ export function CinemaNav({
                   <Search />
                   <input
                     autoFocus
+                    minLength={2}
+                    maxLength={100}
+                    autoComplete="off"
                     type="search"
                     aria-label="Search actors and movies"
                     name="q"
@@ -324,6 +361,20 @@ export function CinemaNav({
                 </form>
               ) : (
                 <p className="hint">Bookmarks are stored on this device.</p>
+              )}
+              {panel === "search" && (
+                <CatalogMatches
+                  query={query}
+                  hasMatches={!!results.length}
+                  close={() => setPanel(null)}
+                />
+              )}
+              {panel === "search" && results.length > 0 && (
+                <p className="ar-label quick-picks">
+                  {query.trim()
+                    ? "Matching performances"
+                    : "Featured performances"}
+                </p>
               )}
               {results.map((p) => (
                 <div key={p.image} className="row">
@@ -351,13 +402,14 @@ export function CinemaNav({
                   {bookmark(p, true)}
                 </div>
               ))}
-              {!results.length && (
-                <p className="empty">
-                  {panel === "search"
-                    ? "Press Enter to search the full catalog."
-                    : "Save a performance to rate it later."}
-                </p>
-              )}
+              {!results.length &&
+                (panel === "saved" || query.trim().length < 2) && (
+                  <p className="empty">
+                    {panel === "search"
+                      ? "Enter at least two characters to search."
+                      : "Save a performance to rate it later."}
+                  </p>
+                )}
             </div>
           )}
         </Overlay>

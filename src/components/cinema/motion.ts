@@ -1,3 +1,4 @@
+import type { homeSpotlights } from "@/lib/home-featured-performance";
 // A faceted metal star projected from a solid mesh with a raised central ridge.
 export function renderStar(
   el: HTMLCanvasElement,
@@ -85,9 +86,13 @@ export function renderStar(
   }
 }
 
-export function animateSpotlight(hero: HTMLElement, slide: number) {
+export function animateSpotlight(
+  hero: HTMLElement,
+  slide: (typeof homeSpotlights)[number],
+) {
   const air = hero.querySelector<HTMLCanvasElement>("#air")!;
   const ctx = air.getContext("2d")!;
+  if (!ctx) return () => {};
   const heroStar = hero.querySelector<HTMLCanvasElement>(".sculpt")!;
   const layer = hero.querySelector("#scene")!.lastElementChild!;
   const smoke = layer.querySelector<HTMLElement>(".smoke");
@@ -115,7 +120,7 @@ export function animateSpotlight(hero: HTMLElement, slide: number) {
     p: rand() * 6.28,
   }));
   // Draw each ember's halo once. Only the small resulting bitmaps move.
-  const sparks = Array.from({ length: 9 }, (_, i) => {
+  const sparks = Array.from({ length: slide === "atom" ? 9 : 0 }, (_, i) => {
     const bmp = document.createElement("canvas");
     bmp.width = bmp.height = 44;
     const c = bmp.getContext("2d")!;
@@ -133,9 +138,128 @@ export function animateSpotlight(hero: HTMLElement, slide: number) {
     c.fill();
     return bmp;
   });
+  // One canvas shared by the five atmospheres. Coordinates wrap offscreen.
+  function environment(t: number) {
+    const mobile = W <= 720;
+    const center = mobile ? 0.5 : 0.73;
+    const faceY = mobile ? 0.27 : 0.39;
+    const count =
+      slide === "ledger"
+        ? 175
+        : slide === "paul"
+          ? 255
+          : slide === "vito"
+            ? 74
+            : 55;
+    ctx.save();
+    if (slide === "vito") {
+      // Amber shafts through the office blinds, with slow drifting dust.
+      const beam = ctx.createLinearGradient(W * 0.42, 0, W * 0.68, H * 0.8);
+      beam.addColorStop(0, "#ffd69d21");
+      beam.addColorStop(1, "#d68c2800");
+      ctx.fillStyle = beam;
+      const offset =
+        W * (mobile ? 0.13 : 0.43) + Math.sin(0.29 * t) * 8 + x * 14;
+      for (let i = 0; i < 4; i++) {
+        const base = offset + i * W * 0.038;
+        ctx.beginPath();
+        ctx.moveTo(base, 0);
+        ctx.lineTo(base + W * 0.014, 0);
+        ctx.lineTo(base - W * 0.21, H);
+        ctx.lineTo(base - W * 0.27, H);
+        ctx.fill();
+      }
+    }
+    if (slide === "ledger") {
+      // Reflections of passing street lights over the rain.
+      const glow = ctx.createLinearGradient(0, 0, W, 0);
+      glow.addColorStop(0, "#6676c7");
+      glow.addColorStop(0.6, "#246cd400");
+      glow.addColorStop(1, "#b3183b");
+      ctx.globalAlpha = 0.07 + 0.06 * Math.sin(t * 1.4);
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+    }
+    for (let i = 0; i < (mobile ? count * 0.62 : count); i++) {
+      const f = flecks[i];
+      const z = 0.23 + f.z;
+      const wobble = Math.sin(f.p + t * (0.48 + f.z * 0.4));
+      let u = f.x,
+        v = f.y;
+      if (slide === "barbie") {
+        v = (f.y + 1 - ((t * 0.035 * z) % 1)) % 1;
+        u += 0.02 * wobble;
+      }
+      if (slide === "ledger") {
+        v = (f.y + t * (0.27 + z * 0.42)) % 1;
+        u = (f.x + v * 0.092) % 1;
+      }
+      if (slide === "paul") {
+        u = (f.x + t * (0.045 + z * 0.21)) % 1;
+        v += wobble * 0.046 - Math.sin(u * 6 + t * 0.4) * 0.05;
+      }
+      if (slide === "vito") {
+        v = (f.y + 1 - ((t * 0.019 * z) % 1)) % 1;
+        u += 0.036 * wobble;
+      }
+      const px = u * W - x * 42 * z,
+        py = v * H - y * 29 * z;
+      const edge = Math.min(
+        1,
+        Math.max(
+          0,
+          (Math.hypot((u - center) * (mobile ? 1.1 : 2), v - faceY) - 0.16) * 7,
+        ),
+      );
+      const alpha =
+        edge *
+        Math.min(1, v * 9, (1 - v) * 7) *
+        (mobile
+          ? Math.min(1, Math.max(0, (0.62 - v) * 5))
+          : Math.min(1, u * 1.5));
+      if (alpha < 0.02) continue;
+      ctx.globalAlpha = alpha * (0.21 + z * 0.35);
+      if (slide === "ledger") {
+        ctx.strokeStyle = "#c3deff";
+        ctx.globalAlpha *= 0.58;
+        ctx.lineWidth = 0.4 + z * 0.55;
+        const len = 7 + z * 21;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + len * 0.18, py + len);
+        ctx.stroke();
+      } else if (slide === "barbie") {
+        // Four-point, candy-coloured camera glints.
+        const pulse = Math.max(0, wobble) ** 4;
+        if (pulse < 0.04) continue;
+        ctx.globalAlpha = alpha * pulse;
+        const l = (3 + z * 8) * pulse;
+        ctx.fillStyle = f.u > 0.5 ? "#fff8fd" : "#ffabed";
+        ctx.beginPath();
+        ctx.moveTo(px - l, py);
+        ctx.quadraticCurveTo(px, py, px, py - l * 1.48);
+        ctx.quadraticCurveTo(px, py, px + l, py);
+        ctx.quadraticCurveTo(px, py, px, py + l * 1.48);
+        ctx.quadraticCurveTo(px, py, px - l, py);
+        ctx.fill();
+      } else if (slide === "paul") {
+        ctx.fillStyle = f.u > 0.35 ? "#ffda88" : "#be7835";
+        ctx.fillRect(px, py, z * 4.2, z * 1.35);
+      } else {
+        ctx.fillStyle = "#ffeac1";
+        ctx.beginPath();
+        ctx.arc(px, py, 0.55 + z * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
   function particles(t: number) {
     ctx.clearRect(0, 0, W, H);
-    if (slide !== 0 && slide !== 3) return;
+    if (slide !== "atom") {
+      environment(t);
+      return;
+    }
     const small = W <= 720,
       base = Math.min(1.25, W / 875),
       count = small ? 165 : flecks.length;
@@ -192,7 +316,7 @@ export function animateSpotlight(hero: HTMLElement, slide: number) {
     const drift = Math.sin(phase * 0.29);
     move(smoke, x * 26 + drift * 9, y * 15 + sc * 0.18, 1.02 + 0.017 * drift);
     move(lead, -x * 16, -y * 8 + sc * 0.065, 1);
-    move(backdrop, -x * 19, -y * 11 + sc * 0.07, 1.02);
+    move(backdrop, -x * 14, -y * 9 + sc * 0.07, 1.024);
     particles(phase);
     renderStar(
       heroStar,

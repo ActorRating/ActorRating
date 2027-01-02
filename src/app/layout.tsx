@@ -78,11 +78,23 @@ export async function generateMetadata(): Promise<Metadata> {
         { url: "/logos/favicon.ico", sizes: "any" },
       ],
       apple: [
-        { url: "/logos/apple-touch-icon-V2.png", sizes: "180x180", type: "image/png" },
+        {
+          url: "/logos/apple-touch-icon-V2.png",
+          sizes: "180x180",
+          type: "image/png",
+        },
       ],
       other: [
-        { url: "/logos/android-chrome-192x192.png", sizes: "192x192", type: "image/png" },
-        { url: "/logos/android-chrome-512x512.png", sizes: "512x512", type: "image/png" },
+        {
+          url: "/logos/android-chrome-192x192.png",
+          sizes: "192x192",
+          type: "image/png",
+        },
+        {
+          url: "/logos/android-chrome-512x512.png",
+          sizes: "512x512",
+          type: "image/png",
+        },
       ],
     },
     openGraph: {
@@ -129,11 +141,9 @@ export default async function RootLayout({
   const session = isDevMode ? buildDevNextAuthSession() : null;
 
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-    >
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://image.tmdb.org" />
         {/*
           GA4 in the root layout so every route inherits it (rate/movie/actor/
           stories/news included). Loaded via next/script afterInteractive.
@@ -163,36 +173,36 @@ export default async function RootLayout({
       <body className="antialiased" suppressHydrationWarning>
         {/* App Providers */}
         <TurnstileSiteKeyProvider siteKey={NEXT_PUBLIC_TURNSTILE_SITE_KEY}>
-        <SessionProvider session={session}>
-          <CookieConsentProvider>
-            <MixpanelAnalyticsProvider>
-              <NavigationProgressProvider>
-                <Suspense fallback={null}>
-                  <RouteChangeScroll />
-                </Suspense>
-                <Suspense fallback={null}>
-                  <GaPageViewTracker measurementId={GA_MEASUREMENT_ID} />
-                </Suspense>
-                <Suspense fallback={null}>
-                  <FirstPartyPageViewTracker />
-                </Suspense>
-                <Suspense fallback={null}>
-                  <QualifiedVisitTracker />
-                </Suspense>
-                <SearchPreloadTrigger />
-                <ChunkErrorReload />
-                {/*
+          <SessionProvider session={session}>
+            <CookieConsentProvider>
+              <MixpanelAnalyticsProvider>
+                <NavigationProgressProvider>
+                  <Suspense fallback={null}>
+                    <RouteChangeScroll />
+                  </Suspense>
+                  <Suspense fallback={null}>
+                    <GaPageViewTracker measurementId={GA_MEASUREMENT_ID} />
+                  </Suspense>
+                  <Suspense fallback={null}>
+                    <FirstPartyPageViewTracker />
+                  </Suspense>
+                  <Suspense fallback={null}>
+                    <QualifiedVisitTracker />
+                  </Suspense>
+                  <SearchPreloadTrigger />
+                  <ChunkErrorReload />
+                  {/*
                   Do NOT wrap {children} in <Suspense>: it makes Next stream the whole
                   page into `<div hidden id="S:n">` chunks that only a JS swap reveals.
                   Crawlers that skip JS (SEO tools, AI bots) then see an empty body, and
                   notFound() can no longer change the HTTP status (soft-404s).
                   Same rule for loading.tsx on indexable routes.
                 */}
-                {children}
-              </NavigationProgressProvider>
-            </MixpanelAnalyticsProvider>
-          </CookieConsentProvider>
-        </SessionProvider>
+                  {children}
+                </NavigationProgressProvider>
+              </MixpanelAnalyticsProvider>
+            </CookieConsentProvider>
+          </SessionProvider>
         </TurnstileSiteKeyProvider>
       </body>
     </html>

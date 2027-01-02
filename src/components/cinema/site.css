@@ -1974,3 +1974,71 @@ body {
     height: 100% !important;
   }
 }
+
+.ar-live-search,
+.ar-query-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ar-live-search {
+  padding: 5px 6px 5px 22px;
+}
+.ar-live-search input {
+  min-width: 0;
+  flex: 1;
+  color: white;
+  font: 500 17px CinemaSans;
+  outline: 0;
+  background: none;
+  height: 44px;
+}
+.ar-live-search button {
+  border-radius: 50%;
+  background: var(--button-gold);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.ar-live-search button:disabled {
+  opacity: 0.52;
+}
+.ar-query-filter {
+  margin: 24px var(--gutter) 0;
+  gap: 6px;
+}
+.ar-query-filter button {
+  font: 600 15px CinemaSans;
+  padding: 0 16px;
+  min-height: 44px;
+  color: var(--quiet);
+  border-radius: 28px;
+}
+.ar-query-filter span {
+  font-size: 13px;
+  opacity: 0.82;
+}
+.ar-query-filter [aria-pressed="true"] {
+  color: var(--gold);
+  background: #ffd0641a;
+  box-shadow: inset 0 0 0 1px #ffd06442;
+}
+.ar-query-filter button:disabled {
+  opacity: 0.55;
+}
+.ar-search-status {
+  padding: 42px var(--gutter);
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+.ar-search-results .ar-block {
+  margin-top: 28px;
+}
+@media (max-width: 420px) {
+  .ar-query-filter button {
+    padding: 0 11px;
+    font-size: 14px;
+  }
+}

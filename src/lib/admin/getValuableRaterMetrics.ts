@@ -179,7 +179,7 @@ export async function getValuableRaterMetrics(
                   AND k."createdAt" < c.first_at + INTERVAL '7 days'
               ) >= 3
           ),
-          returning AS (
+          returning_cohort AS (
             SELECT
               c.rater,
               COALESCE(NULLIF(BTRIM(c.utm_source), ''), '(none)') AS key
@@ -198,13 +198,13 @@ export async function getValuableRaterMetrics(
             UNION
             SELECT key FROM engaged
             UNION
-            SELECT key FROM returning
+            SELECT key FROM returning_cohort
           )
           SELECT
             k.key,
             (SELECT COUNT(*) FROM new_in_window n WHERE n.key = k.key)::bigint AS new_raters,
             (SELECT COUNT(*) FROM engaged e WHERE e.key = k.key)::bigint AS engaged_raters,
-            (SELECT COUNT(*) FROM returning r WHERE r.key = k.key)::bigint AS returning_raters
+            (SELECT COUNT(*) FROM returning_cohort r WHERE r.key = k.key)::bigint AS returning_raters
           FROM keys k
           ORDER BY new_raters DESC, engaged_raters DESC
           LIMIT 25
@@ -251,7 +251,7 @@ export async function getValuableRaterMetrics(
                   AND k."createdAt" < c.first_at + INTERVAL '7 days'
               ) >= 3
           ),
-          returning AS (
+          returning_cohort AS (
             SELECT
               c.rater,
               COALESCE(NULLIF(BTRIM(c.utm_campaign), ''), '(none)') AS key
@@ -270,13 +270,13 @@ export async function getValuableRaterMetrics(
             UNION
             SELECT key FROM engaged
             UNION
-            SELECT key FROM returning
+            SELECT key FROM returning_cohort
           )
           SELECT
             k.key,
             (SELECT COUNT(*) FROM new_in_window n WHERE n.key = k.key)::bigint AS new_raters,
             (SELECT COUNT(*) FROM engaged e WHERE e.key = k.key)::bigint AS engaged_raters,
-            (SELECT COUNT(*) FROM returning r WHERE r.key = k.key)::bigint AS returning_raters
+            (SELECT COUNT(*) FROM returning_cohort r WHERE r.key = k.key)::bigint AS returning_raters
           FROM keys k
           ORDER BY new_raters DESC, engaged_raters DESC
           LIMIT 25

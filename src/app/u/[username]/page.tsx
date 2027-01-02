@@ -1,19 +1,24 @@
-import { TWITTER_CREATOR } from "@/lib/seo/social"
-import type { Metadata } from "next"
-import Link from "next/link"
-import { notFound } from "next/navigation"
-import { prisma } from "@/lib/prisma"
-import { getActorUrl, getMovieUrl } from "@/lib/slugHelper"
-import { normalizeUsername } from "@/lib/validation/username"
-import CopyProfileLinkButton from "./CopyProfileLinkButton"
+import { TWITTER_CREATOR } from "@/lib/seo/social";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { HomeLayout } from "@/components/layout/HomeLayout";
+import { Badge } from "@/components/badges/Badge";
+import { getLevelBadge } from "@/lib/badges";
+import { ratingOutOfTen } from "@/lib/rating-display";
+import "@/components/cinema/member.css";
+import { getActorUrl, getMovieUrl, getRateUrl } from "@/lib/slugHelper";
+import { normalizeUsername } from "@/lib/validation/username";
+import CopyProfileLinkButton from "./CopyProfileLinkButton";
 
-export const revalidate = 300
+export const revalidate = 300;
 
-type Props = { params: Promise<{ username: string }> }
+type Props = { params: Promise<{ username: string }> };
 
 async function getPublicUser(usernameParam: string) {
-  const username = normalizeUsername(usernameParam)
-  if (!username) return null
+  const username = normalizeUsername(usernameParam);
+  if (!username) return null;
 
   return prisma.user.findUnique({
     where: { username },
@@ -29,7 +34,7 @@ async function getPublicUser(usernameParam: string) {
         },
       },
     },
-  })
+  });
 }
 
 async function getPublicProfileData(userId: string) {
@@ -59,60 +64,68 @@ async function getPublicProfileData(userId: string) {
         movie: { select: { id: true, title: true, year: true, slug: true } },
       },
     }),
-  ])
+  ]);
 
-  const actorIds = topActorsRaw.map((x) => x.actorId)
-  const movieIds = topMoviesRaw.map((x) => x.movieId)
+  const actorIds = topActorsRaw.map((x) => x.actorId);
+  const movieIds = topMoviesRaw.map((x) => x.movieId);
   const [actorRows, movieRows] = await Promise.all([
-    prisma.actor.findMany({ where: { id: { in: actorIds } }, select: { id: true, name: true, slug: true } }),
-    prisma.movie.findMany({ where: { id: { in: movieIds } }, select: { id: true, title: true, year: true, slug: true } }),
-  ])
+    prisma.actor.findMany({
+      where: { id: { in: actorIds } },
+      select: { id: true, name: true, slug: true },
+    }),
+    prisma.movie.findMany({
+      where: { id: { in: movieIds } },
+      select: { id: true, title: true, year: true, slug: true },
+    }),
+  ]);
 
-  const actorById = new Map(actorRows.map((a) => [a.id, a]))
-  const movieById = new Map(movieRows.map((m) => [m.id, m]))
+  const actorById = new Map(actorRows.map((a) => [a.id, a]));
+  const movieById = new Map(movieRows.map((m) => [m.id, m]));
 
   const topActors = topActorsRaw
     .map((x) => {
-      const actor = actorById.get(x.actorId)
-      if (!actor) return null
+      const actor = actorById.get(x.actorId);
+      if (!actor) return null;
       return {
         actor,
-        avgScore: Number(x._avg.weightedScore ?? 0),
+        avgScore: x._avg.weightedScore,
         ratingCount: x._count.actorId,
-      }
+      };
     })
-    .filter(Boolean)
+    .filter((x) => x !== null);
 
   const topMovies = topMoviesRaw
     .map((x) => {
-      const movie = movieById.get(x.movieId)
-      if (!movie) return null
+      const movie = movieById.get(x.movieId);
+      if (!movie) return null;
       return {
         movie,
-        avgScore: Number(x._avg.weightedScore ?? 0),
+        avgScore: x._avg.weightedScore,
         ratingCount: x._count.movieId,
-      }
+      };
     })
-    .filter(Boolean)
+    .filter((x) => x !== null);
 
-  return { topActors, topMovies, recentRatings }
+  return { topActors, topMovies, recentRatings };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { username } = await params
-  const user = await getPublicUser(username)
+  const { username } = await params;
+  const user = await getPublicUser(username);
   if (!user) {
     return {
       title: "User Profile",
       description: "Public ActorRating profile.",
       robots: { index: false, follow: false },
-    }
+    };
   }
 
-  const base = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "") || "https://actorrating.com"
-  const profileUrl = `${base}/u/${user.username}`
-  const displayName = user.name || `@${user.username}`
-  const description = `${displayName}'s public ActorRating profile. Explore ratings and activity.`
+  const base =
+    process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "") ||
+    "https://actorrating.com";
+  const profileUrl = `${base}/u/${user.username}`;
+  const displayName = user.name || `@${user.username}`;
+  const description = `${displayName}'s public ActorRating profile. Explore ratings and activity.`;
 
   return {
     title: displayName,
@@ -132,108 +145,129 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: `${displayName} | ActorRating`,
       description,
     },
-  }
+  };
 }
 
 export default async function UserProfilePage({ params }: Props) {
-  const { username } = await params
-  const user = await getPublicUser(username)
-  if (!user) notFound()
-  const { topActors, topMovies, recentRatings } = await getPublicProfileData(user.id)
+  const { username } = await params;
+  const user = await getPublicUser(username);
+  if (!user) notFound();
+  const { topActors, topMovies, recentRatings } = await getPublicProfileData(
+    user.id,
+  );
 
-  const displayName = user.name || `@${user.username}`
-  const base = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "") || "https://actorrating.com"
-  const profileUrl = `${base}/u/${user.username}`
+  const displayName = user.name || `@${user.username}`;
+  const base =
+    process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "") ||
+    "https://actorrating.com";
+  const profileUrl = `${base}/u/${user.username}`;
 
+  const level = getLevelBadge(user._count.ratings);
+  const lists = [
+    {
+      title: "Top actors",
+      rows: topActors.map(({ actor, avgScore, ratingCount }) => ({
+        label: actor.name,
+        href: getActorUrl(actor),
+        avgScore,
+        ratingCount,
+      })),
+    },
+    {
+      title: "Top films",
+      rows: topMovies.map(({ movie, avgScore, ratingCount }) => ({
+        label: movie.title,
+        href: getMovieUrl(movie),
+        avgScore,
+        ratingCount,
+      })),
+    },
+  ];
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">{displayName}</h1>
-          <p className="mt-2 text-muted-foreground">@{user.username}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-            <Link href="/discover" className="text-muted-foreground hover:text-foreground hover:underline">
-              Discover
-            </Link>
-            <Link href="/search" className="text-muted-foreground hover:text-foreground hover:underline">
-              Search
-            </Link>
-            <Link href="/rate" className="text-muted-foreground hover:text-foreground hover:underline">
-              Rate
-            </Link>
+    <HomeLayout>
+      <div className="ar-member">
+        <header className="ar-member-head">
+          <div>
+            <p className="ar-label">
+              @{user.username} · Joined {user.createdAt.getUTCFullYear()}
+            </p>
+            <h1>{displayName}</h1>
+            <div className="ar-actions">
+              {level && <Badge badge={level} />}
+              <CopyProfileLinkButton profileUrl={profileUrl} />
+            </div>
           </div>
+          <div className="ar-public-counts">
+            <div>
+              <strong>{user._count.ratings}</strong>Ratings
+            </div>
+            <div>
+              <strong>{user._count.performances}</strong>Performances added
+            </div>
+          </div>
+        </header>
+        <div className="ar-top-pairs">
+          {lists.map(({ title, rows }) => (
+            <section key={title}>
+              <h2>{title}</h2>
+              {rows.length ? (
+                <ol>
+                  {rows.map(({ label, href, avgScore, ratingCount }, index) => (
+                    <li key={href}>
+                      <Link href={href}>
+                        <span>0{index + 1}</span>
+                        <strong>{label}</strong>
+                        <small>
+                          {ratingCount}{" "}
+                          {ratingCount === 1 ? "rating" : "ratings"}
+                        </small>
+                        <b>
+                          {avgScore === null ? "—" : (avgScore / 10).toFixed(1)}
+                        </b>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p>No scores yet.</p>
+              )}
+            </section>
+          ))}
         </div>
-        <CopyProfileLinkButton profileUrl={profileUrl} />
-      </header>
-
-      <div className="mt-6 grid grid-cols-2 gap-4">
-        <section className="rounded-xl border border-border bg-secondary p-4">
-          <h2 className="text-sm text-muted-foreground">Ratings</h2>
-          <p className="mt-1 text-2xl font-semibold text-foreground">{user._count.ratings}</p>
-        </section>
-        <section className="rounded-xl border border-border bg-secondary p-4">
-          <h2 className="text-sm text-muted-foreground">Performances</h2>
-          <p className="mt-1 text-2xl font-semibold text-foreground">{user._count.performances}</p>
+        <section className="ar-member-section">
+          <h2>Recent ratings</h2>
+          {recentRatings.length ? (
+            <ul className="ar-rating-list">
+              {recentRatings.map((r) => (
+                <li key={r.id}>
+                  <Link
+                    className="ar-rating-title"
+                    href={getRateUrl(r.actor, r.movie)}
+                  >
+                    <span>
+                      <strong>{r.actor.name}</strong>
+                      <small>
+                        {r.movie.title} · {r.movie.year}
+                      </small>
+                    </span>
+                  </Link>
+                  <time dateTime={r.createdAt.toISOString()}>
+                    {r.createdAt.toLocaleDateString("en-US", {
+                      dateStyle: "medium",
+                      timeZone: "UTC",
+                    })}
+                  </time>
+                  <span className="ar-my-score">
+                    {ratingOutOfTen(r).toFixed(1)} / 10
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No ratings yet.</p>
+          )}
         </section>
       </div>
-
-      <section className="mt-8">
-        <h2 className="text-xl font-semibold text-foreground">Top rated actors</h2>
-        <ul className="mt-3 space-y-2">
-          {topActors.map((entry) => (
-            <li key={entry.actor.id} className="rounded-lg border border-border bg-secondary p-3">
-              <Link href={getActorUrl(entry.actor)} className="font-medium text-foreground hover:underline">
-                {entry.actor.name}
-              </Link>
-              <p className="text-sm text-muted-foreground">
-                Avg score: {entry.avgScore.toFixed(1)} ({entry.ratingCount} ratings)
-              </p>
-            </li>
-          ))}
-          {topActors.length === 0 ? <li className="text-sm text-muted-foreground">No actor ratings yet.</li> : null}
-        </ul>
-      </section>
-
-      <section className="mt-8">
-        <h2 className="text-xl font-semibold text-foreground">Top rated movies</h2>
-        <ul className="mt-3 space-y-2">
-          {topMovies.map((entry) => (
-            <li key={entry.movie.id} className="rounded-lg border border-border bg-secondary p-3">
-              <Link href={getMovieUrl(entry.movie)} className="font-medium text-foreground hover:underline">
-                {entry.movie.title} ({entry.movie.year})
-              </Link>
-              <p className="text-sm text-muted-foreground">
-                Avg score: {entry.avgScore.toFixed(1)} ({entry.ratingCount} ratings)
-              </p>
-            </li>
-          ))}
-          {topMovies.length === 0 ? <li className="text-sm text-muted-foreground">No movie ratings yet.</li> : null}
-        </ul>
-      </section>
-
-      <section className="mt-8">
-        <h2 className="text-xl font-semibold text-foreground">Recent ratings</h2>
-        <ul className="mt-3 space-y-2">
-          {recentRatings.map((rating) => (
-            <li key={rating.id} className="rounded-lg border border-border bg-secondary p-3">
-              <p className="text-sm text-muted-foreground">
-                <Link href={getActorUrl(rating.actor)} className="hover:underline text-foreground">
-                  {rating.actor.name}
-                </Link>{" "}
-                in{" "}
-                <Link href={getMovieUrl(rating.movie)} className="hover:underline text-foreground">
-                  {rating.movie.title}
-                </Link>
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Score: {Math.round(Number(rating.weightedScore ?? 0))} • {new Date(rating.createdAt).toLocaleDateString()}
-              </p>
-            </li>
-          ))}
-          {recentRatings.length === 0 ? <li className="text-sm text-muted-foreground">No recent ratings yet.</li> : null}
-        </ul>
-      </section>
-    </main>
-  )
+    </HomeLayout>
+  );
 }
-

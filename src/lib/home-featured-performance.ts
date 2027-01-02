@@ -80,8 +80,16 @@ export const homeSelection = [
     "plainview",
     55,
   ),
+  still("Margot Robbie", "Barbie", 2023, "Barbie", "barbie", 65),
+  still("Marlon Brando", "The Godfather", 1972, "Vito Corleone", "vito", 65),
 ];
-export const homeSpotlights = ["atom", "stone", "ledger", "yeoh", "plainview"];
+export const homeSpotlights = [
+  "atom",
+  "barbie",
+  "ledger",
+  "paul",
+  "vito",
+] as const;
 export const HOME_PRIMARY_RATE_HREF = "/discover";
 
 export function homePerformances(rows: EnrichedPerformance[]) {
